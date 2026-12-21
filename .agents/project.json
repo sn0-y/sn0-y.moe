@@ -1,0 +1,129 @@
+{
+  "name": "sn0-y.moe",
+  "slug": "portfolio",
+  "repo": "sn0-y/snowy-project-portfolio",
+  "default_branch": "main",
+  "stack": "bun",
+  "owner_operations": "DNS, Dokploy, live credentials and third-party accounts, publishing the CV, approvals, releases and merges",
+  "checks": [
+    {
+      "name": "install",
+      "run": "bun install --frozen-lockfile",
+      "gates": [
+        "fast",
+        "full"
+      ],
+      "when_exists": "package.json"
+    },
+    {
+      "name": "lint",
+      "run": "bunx biome check .",
+      "gates": [
+        "fast",
+        "full"
+      ],
+      "when_exists": "package.json"
+    },
+    {
+      "name": "types",
+      "run": "bun run check-types",
+      "gates": [
+        "fast",
+        "full"
+      ],
+      "when_exists": "package.json"
+    },
+    {
+      "name": "test",
+      "run": "bun test",
+      "gates": [
+        "fast",
+        "full"
+      ],
+      "when_exists": "apps/web/tests"
+    },
+    {
+      "name": "build",
+      "run": "bun run build",
+      "gates": [
+        "full"
+      ],
+      "when_exists": "package.json"
+    }
+  ],
+  "ci": {
+    "setup": [
+      {
+        "uses": "oven-sh/setup-bun@v2"
+      }
+    ]
+  },
+  "services": {
+    "compose_file": "",
+    "env": {},
+    "setup": []
+  },
+  "workspace": {
+    "pass_env": [
+      "TERM",
+      "HOME",
+      "PATH",
+      "CI",
+      "LANG",
+      "LC_ALL",
+      "USER",
+      "TMPDIR",
+      "BUN_INSTALL"
+    ],
+    "env": {}
+  },
+  "guard": {
+    "deny": [
+      {
+        "pattern": "\\bgit\\s+reset\\s+--hard\\b",
+        "example": "git reset --hard HEAD~1",
+        "reason": "Discards work. Stash or commit to a branch instead."
+      },
+      {
+        "pattern": "\\bgit\\s+clean\\s+-\\w*f",
+        "example": "git clean -fdx",
+        "reason": "Deletes untracked work. Remove specific files instead."
+      },
+      {
+        "pattern": "\\bdocker\\s+(system\\s+prune|volume\\s+(rm|prune))\\b|\\bdocker\\s+compose\\s+down\\b",
+        "example": "docker compose down -v",
+        "reason": "Shared services. Use .agents/bin/workspace clean for this checkout's own services."
+      },
+      {
+        "pattern": "\\b(pkill|killall)\\b",
+        "example": "pkill node",
+        "reason": "Other sessions' processes. Stop only processes you started, by PID."
+      },
+      {
+        "pattern": "\\b(prisma\\s+(migrate|db\\s+push)|drizzle-kit\\s+(push|generate|migrate)|alembic\\s+(upgrade|downgrade|revision)|manage\\.py\\s+(makemigrations|migrate)|sqlx\\s+migrate|diesel\\s+migration|goose\\s+(up|down|create))\\b",
+        "example": "npx prisma migrate dev",
+        "reason": "Migrations are an owner operation. Disposable test databases are migrated by the test setup."
+      }
+    ],
+    "protected_paths": []
+  },
+  "ui": {
+    "enabled": true,
+    "paths": [
+      "apps/web/src/"
+    ],
+    "widths": [
+      390,
+      768,
+      1440
+    ]
+  },
+  "review": {
+    "bot": "",
+    "rerun": ""
+  },
+  "usage": {
+    "command": "bunx cclimits@latest",
+    "limit": 80
+  }
+}
