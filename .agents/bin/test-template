@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Initialise a throwaway copy of the template for one stack and check the result.
+# Usage: .agents/bin/test-template STACK     (project init deletes this file)
+set -euo pipefail
+stack=${1:?stack}
+src=$(git rev-parse --show-toplevel)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+git -C "$src" ls-files -z | (cd "$src" && xargs -0 cp --parents -t "$work")
+cd "$work"
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
+git init -q -b main
+python3 .agents/bin/project init --yes --name "Demo App" --stack "$stack" --ui --ui-paths web/ --compose "" --no-github
+[[ ! -e .github/workflows/template.yml && ! -e .agents/bin/test-template ]]
+for skill in usage define task verify ui-check review handoff release; do
+  grep -q "^name: demo-app-$skill$" ".agents/skills/demo-app-$skill/SKILL.md"
+done
+! grep -rn '{{' AGENTS.md README.md .agents/skills .github/workflows/verify.yml | grep -v '\${{'
+[[ -L .claude/skills && -f .claude/skills/demo-app-task/SKILL.md ]]
+.agents/bin/test-hooks
+# Notes below the keep line survive a re-render; turning the UI off removes its skill.
+echo "Bun's toMatchObject ignores dates." >> .agents/skills/demo-app-verify/SKILL.md
+python3 - <<'PY'
+import json; p=".agents/project.json"; c=json.load(open(p)); c["ui"]["enabled"]=False; json.dump(c,open(p,"w"),indent=2)
+PY
+python3 .agents/bin/project render
+grep -q "toMatchObject ignores dates" .agents/skills/demo-app-verify/SKILL.md
+[[ ! -e .agents/skills/demo-app-ui-check ]]
+! grep -q 'ui-check' AGENTS.md
+git add -A && git commit -qm bootstrap
+GITHUB_ACTIONS=true .agents/bin/workspace fast
+GITHUB_ACTIONS=true .agents/bin/test-workspace
+echo "template OK ($stack)"

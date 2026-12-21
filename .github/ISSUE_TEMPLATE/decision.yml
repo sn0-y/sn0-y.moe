@@ -1,0 +1,19 @@
+name: Decision
+description: A hard-to-reverse choice for the owner to accept
+labels: [decision, needs-owner]
+body:
+  - type: textarea
+    id: context
+    attributes: {label: Context, description: The situation and the problem.}
+    validations: {required: true}
+  - type: textarea
+    id: options
+    attributes: {label: Options, description: Each option with pros and cons.}
+    validations: {required: true}
+  - type: textarea
+    id: decision
+    attributes: {label: Proposed decision, description: What and why.}
+    validations: {required: true}
+  - type: textarea
+    id: consequences
+    attributes: {label: Consequences, description: What changes, good and bad.}

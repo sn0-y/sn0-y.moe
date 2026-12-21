@@ -1,0 +1,26 @@
+name: Retro
+description: Retrospective after a release
+labels: [retro]
+body:
+  - type: input
+    id: release
+    attributes: {label: Release or milestone}
+  - type: textarea
+    id: worked
+    attributes: {label: What worked}
+  - type: textarea
+    id: didnt
+    attributes: {label: What didn't}
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Numbers
+      value: |
+        - Review findings (actionable):
+        - Reopened issues:
+        - Owner interventions:
+        - Setup failures:
+        - Elapsed time and usage per comparable task (one provider):
+  - type: textarea
+    id: changes
+    attributes: {label: Method changes, description: At most a few. Only these may change PROJECT_METHOD.md.}

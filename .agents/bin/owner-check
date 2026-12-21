@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Read-only. Run from an authenticated owner terminal before and after configuring GitHub.
+set -euo pipefail
+repo=repos/$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+main=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("default_branch","main"))' "$(dirname "$0")/../project.json")
+gh api "$repo/rules/branches/$main" --jq '
+  [ .[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context ] as $checks |
+  [ .[] | select(.type=="pull_request") ] as $pr |
+  (["pull request required", (if ($pr|length) > 0 then "yes" else "not in rulesets" end)] | @tsv),
+  (["verify (fast)", "verify (full)"][] as $name |
+  [$name, (if ($checks|index($name)) != null then "required" else "not listed in rulesets" end)] | @tsv)'
+gh api "$repo" --jq '
+  .security_and_analysis as $s |
+  ["secret_scanning", "secret_scanning_push_protection"][] as $key |
+  [$key, ($s[$key].status // "unreported")] | @tsv'
+echo "Unreported settings need manual confirmation. Rulesets only; legacy branch protection is not read."
+echo "Verify hook trust and broad command approvals manually in each agent client."

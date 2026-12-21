@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Per-worktree test services and a credential-free environment for checks.
+
+  workspace new BRANCH PATH   linked worktree from the default branch, then setup
+  workspace setup             worktree hooks and this checkout's own services
+  workspace check             hook path and service ports
+  workspace fast [BASE]       task gate (before every commit)
+  workspace full [BASE]       integration gate (PR checks, gate tasks)
+  workspace exec COMMAND...   any command with only the allowed environment
+  workspace clean             remove this checkout's containers and volumes
+"""
+import hashlib
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from agentlib import ROOT, SECRET_ALLOWED, SECRET_FILE, die, git, load  # noqa: E402
+
+BIN = ROOT / ".agents" / "bin"
+DIGEST = hashlib.sha256(str(ROOT).encode()).hexdigest()
+
+
+def new(branch=None, path=None):
+    if not branch or not path:
+        die(__doc__)
+    cfg = load()
+    main = cfg.get("default_branch", "main")
+    start = main
+    if git("remote", "get-url", "origin", check=False):
+        git("fetch", "origin", main, cwd=ROOT)
+        start = f"origin/{main}"
+    git("worktree", "add", "--no-track", "-b", branch, path, start, cwd=ROOT)
+    target = Path(path).resolve()
+    os.execv(sys.executable, [sys.executable, str(target / ".agents/bin/workspace"), "setup"])
+
+
+class Compose:
+    """The project's compose file, rewritten so each checkout gets private ports and volumes."""
+
+    def __init__(self, cfg):
+        services = cfg.get("services", {})
+        name = services.get("compose_file") or ""
+        self.file = ROOT / name if name else None
+        self.project = f"{cfg['slug']}-{DIGEST[:16]}"
+        git_dir = git("rev-parse", "--absolute-git-dir", cwd=ROOT)
+        self.rendered = Path(git_dir) / "agent-compose.yml"
+
+    def __bool__(self):
+        return self.file is not None
+
+    def command(self):
+        return ["docker", "compose", "-p", self.project, "--project-directory",
+                str(self.file.parent), "-f", str(self.rendered)]
+
+    def write(self):
+        text = self.file.read_text()
+        text = re.sub(r"(?m)^\s*container_name:.*\n", "", text)
+        text = re.sub(r"(?m)^(\s*-\s*)[\"']?(?:[\d.]+:)?\d+:(\d+)(/\w+)?[\"']?\s*$",
+                      r'\1"127.0.0.1::\2\3"', text)
+        text = re.sub(r"(?m)^(\s*restart:).*$", r'\1 "no"', text)
+        self.rendered.write_text(text)
+
+    def run(self, *args, **kwargs):
+        if not self.rendered.exists():
+            self.write()
+        return subprocess.run([*self.command(), *args], **kwargs)
+
+    def port(self, service, port):
+        result = self.run("port", service, str(port), text=True, capture_output=True)
+        match = re.search(r":(\d+)\s*$", result.stdout or "")
+        if result.returncode or not match:
+            die(f"No local port for {service}. Check Docker and run .agents/bin/workspace setup.")
+        return match.group(1)
+
+
+def service_env(cfg, compose):
+    base = 20000 + int(DIGEST[:4], 16) % 5000 * 5
+
+    def fill(value):
+        def sub(match):
+            key, arg = match.group(1), match.group(2)
+            if key == "slot":
+                return str(base + int(arg))
+            if not arg and key != "compose":
+                return match.group(0)
+            if key == "compose":
+                return shlex.join(compose.command()) if compose else "false"
+            return compose.port(key, arg) if compose else die(f"{{{key}:{arg}}} needs services.compose_file")
+        return re.sub(r"\{(\w[\w-]*):?(\d*)\}", sub, value)
+
+    env = {k: fill(v) for k, v in cfg.get("workspace", {}).get("env", {}).items()}
+    env.update({k: fill(v) for k, v in cfg.get("services", {}).get("env", {}).items()})
+    return env, fill
+
+
+def clean_env(cfg, extra):
+    allowed = cfg.get("workspace", {}).get("pass_env", [])
+    env = {k: os.environ[k] for k in allowed if k in os.environ}
+    env.update(extra)
+    return env
+
+
+def refuse_secrets():
+    skip = {".git", "node_modules", ".venv", "venv", "target", "dist", "build", ".next"}
+    for folder, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in skip]
+        for name in files:
+            rel = (Path(folder) / name).relative_to(ROOT).as_posix()
+            if re.search(SECRET_FILE, rel) and not re.search(SECRET_ALLOWED, rel):
+                die(f"Refusing environment file in agent checkout: {rel}")
+
+
+def main(argv):
+    if not argv:
+        die(__doc__)
+    cmd, args = argv[0], argv[1:]
+    os.chdir(ROOT)
+    if cmd == "new":
+        return new(*args)
+    cfg = load()
+    linked = (ROOT / ".git").is_file()
+    if not linked and os.environ.get("GITHUB_ACTIONS") != "true":
+        die("Use a linked worktree: .agents/bin/workspace new BRANCH PATH")
+    compose = Compose(cfg)
+    if cmd == "clean":
+        if compose:
+            compose.run("down", "-v")
+        return
+    refuse_secrets()
+    if cmd == "setup":
+        if linked:
+            git("config", "extensions.worktreeConfig", "true")
+            git("config", "--worktree", "core.hooksPath", str(BIN))
+        if compose:
+            compose.write()
+            if compose.run("up", "-d", "--wait").returncode:
+                die("Services did not start. Is Docker running?")
+            env, fill = service_env(cfg, compose)
+            for step in cfg.get("services", {}).get("setup", []):
+                result = subprocess.run(["bash", "-c", fill(step)], env=clean_env(cfg, env))
+                if result.returncode:
+                    die(f"Service setup step failed: {step}")
+        return
+    if cmd not in {"check", "fast", "full", "exec"}:
+        die(__doc__)
+    if linked and git("config", "--get", "core.hooksPath", check=False) != str(BIN):
+        die("Missing worktree hooks. Run .agents/bin/workspace setup before starting a session.")
+    env, _ = service_env(cfg, compose)
+    if cmd == "check":
+        if compose:
+            compose.run("ps")
+        for key in env:
+            print(f"{key} set")
+        return
+    if cmd == "exec":
+        if not args:
+            die("workspace exec COMMAND...")
+        command = args
+    else:
+        command = [sys.executable, str(BIN / "verify"), *(["--fast"] if cmd == "fast" else []), *args]
+    try:
+        os.execvpe(command[0], command, clean_env(cfg, env))
+    except FileNotFoundError:
+        die(f"Command not found: {command[0]}", 127)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

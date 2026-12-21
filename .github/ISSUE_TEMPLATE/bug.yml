@@ -1,0 +1,18 @@
+name: Bug
+description: Behaviour that differs from the spec
+labels: [bug]
+body:
+  - type: input
+    id: requirement
+    attributes: {label: Requirement ID, description: The criterion it breaks, or "none" if the spec needs a new one.}
+  - type: textarea
+    id: steps
+    attributes: {label: Steps to reproduce}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected and actual}
+    validations: {required: true}
+  - type: markdown
+    attributes:
+      value: Never paste secrets, tokens or real user data.

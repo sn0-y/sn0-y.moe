@@ -1,0 +1,21 @@
+# Tests the template itself. project init deletes this file.
+name: template
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  init:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [later, bun, pnpm, node, python, go, rust]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: .agents/bin/test-template ${{ matrix.stack }}

@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Run the checks in .agents/project.json and print one PASS / FAIL / BLOCKED / NOT RUN line each.
+
+Usage: verify [--fast] [BASE]      (BASE defaults to origin/<default branch>)
+  --fast   task gate: checks whose gates include "fast", scoped to the diff where configured
+  (none)   integration gate: checks whose gates include "full"
+Exit: 0 every required check passed, 1 a check failed, 2 a required check could not run.
+Run it through .agents/bin/workspace fast|full so checks get the per-worktree services.
+"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from agentlib import ROOT, git, load  # noqa: E402
+
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def resolve_base(requested, default_branch):
+    candidates = [requested] if requested else [f"origin/{default_branch}", default_branch]
+    for ref in candidates:
+        if git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False, cwd=ROOT):
+            fork = git("merge-base", ref, "HEAD", check=False, cwd=ROOT)
+            if not fork:
+                sys.exit(f"No common commit with {ref}")
+            return ref, fork
+    if requested:
+        sys.exit(f"Unknown base ref: {requested}")
+    return "(none yet: every file counts as changed)", EMPTY_TREE
+
+
+def main(argv):
+    mode = "full"
+    if argv[:1] == ["--fast"]:
+        mode, argv = "fast", argv[1:]
+    if argv[:1] and argv[0].startswith("-"):
+        sys.exit(f"Unknown option: {argv[0]}")
+    cfg = load()
+    os.chdir(ROOT)
+    base, fork = resolve_base(argv[0] if argv else None, cfg.get("default_branch", "main"))
+    diff_from = fork
+    changed = (git("diff", "--name-only", diff_from, check=False) or "").splitlines()
+    changed += (git("ls-files", "--others", "--exclude-standard") or "").splitlines()
+    logs = Path(tempfile.mkdtemp(prefix="verify-"))
+    summary, code = [], 0
+
+    def note(name, result, detail=""):
+        summary.append(f"{name:<14} {result:<8} {detail}".rstrip())
+
+    checks = cfg.get("checks", [])
+    if not checks:
+        note("checks", "NOT RUN", "no checks in .agents/project.json yet; prove the change another way")
+    for check in checks:
+        name, gates = check["name"], check.get("gates", ["fast", "full"])
+        if mode not in gates:
+            note(name, "NOT RUN", f"{'/'.join(gates)} gate only")
+            continue
+        exists = check.get("when_exists")
+        if exists and not (ROOT / exists).exists():
+            note(name, "NOT RUN", f"{exists} not present yet")
+            continue
+        pattern = check.get("when_changed")
+        if mode == "fast" and pattern and not any(re.search(pattern, f) for f in changed):
+            note(name, "NOT RUN", f"this diff does not touch {pattern}")
+            continue
+        missing = [v for v in check.get("needs", []) if not os.environ.get(v)]
+        if missing:
+            note(name, "BLOCKED", f"needs {', '.join(missing)}; run through .agents/bin/workspace after setup")
+            code = code or 2
+            continue
+        command = check["run"].replace("{base}", fork)
+        log = logs / f"{name}.log"
+        print(f"· {name}: {command}", flush=True)
+        with log.open("w") as out:
+            result = subprocess.run(["bash", "-c", command], stdout=out, stderr=subprocess.STDOUT)
+        if result.returncode == 0:
+            note(name, "PASS", str(log))
+        else:
+            note(name, "FAIL", str(log))
+            code = 1
+            print("".join(log.read_text().splitlines(keepends=True)[-40:]))
+
+    whitespace = subprocess.run(["git", "diff", "--check", diff_from], capture_output=True, text=True)
+    if whitespace.returncode:
+        print(whitespace.stdout)
+        note("whitespace", "FAIL")
+        code = 1
+    else:
+        note("whitespace", "PASS")
+
+    head = git("rev-parse", "--short", "HEAD", check=False) or "no commits"
+    dirty = " + uncommitted" if git("status", "--porcelain") else ""
+    print(f"\n{cfg['name']} checks ({mode}) · {head}{dirty} · base {base}")
+    print("\n".join(summary))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

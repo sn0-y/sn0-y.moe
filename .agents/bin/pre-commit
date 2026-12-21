@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Git pre-commit hook for agent worktrees: no secrets, no owner-only paths, then the task gate."""
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from agentlib import ROOT, SECRET_ALLOWED, SECRET_FILE, die, load  # noqa: E402
+
+
+def out(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True).stdout
+
+
+def require_staged_tree():
+    if subprocess.run(["git", "diff", "--quiet"]).returncode or out("ls-files", "--others", "--exclude-standard"):
+        die("Verification needs a worktree matching the index. Stage intended edits or move unrelated changes aside.")
+
+
+if subprocess.run(["git", "diff", "--cached", "--check"]).returncode:
+    sys.exit(1)
+cfg = load(required=False) or {}
+staged = out("diff", "--cached", "--name-only").splitlines()
+secrets = [f for f in staged if re.search(SECRET_FILE, f) and not re.search(SECRET_ALLOWED, f)]
+if secrets:
+    die(f"Keep secrets out of Git: {', '.join(secrets)}")
+for pattern in cfg.get("guard", {}).get("protected_paths", []):
+    hits = [f for f in staged if re.search(pattern, f)]
+    if hits:
+        die(f"Owner-only path ({pattern}): {', '.join(hits)}. These changes belong in the owner checkout.")
+require_staged_tree()
+if cfg:
+    result = subprocess.run([sys.executable, str(ROOT / ".agents/bin/workspace"), "fast"])
+    if result.returncode:
+        sys.exit(result.returncode)
+    require_staged_tree()

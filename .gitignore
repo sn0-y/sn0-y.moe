@@ -1,0 +1,21 @@
+# Secrets never enter Git. Commit an .env.example instead.
+.env
+.env.*
+!.env.example
+!.env.schema
+!.env.sample
+
+# Local evidence, screenshots and scratch output
+tmp/
+
+# Dependencies and builds
+node_modules/
+.venv/
+__pycache__/
+target/
+dist/
+build/
+.next/
+.turbo/
+coverage/
+.DS_Store

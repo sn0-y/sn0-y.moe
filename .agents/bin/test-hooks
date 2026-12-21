@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Exercise the hook adapters and git hooks without invoking a model or any service.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+for config in .agents/project.json .agents/hooks.json .codex/hooks.json .claude/settings.json; do
+  python3 -m json.tool "$config" >/dev/null
+done
+for script in .agents/bin/{pre-push,status,owner-check,test-workspace}; do bash -n "$script"; done
+for script in .agents/bin/{agentlib.py,hook.py,workspace,verify,pre-commit,project}; do
+  python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' "$script"
+done
+hook() { python3 .agents/bin/hook.py "$@"; }
+hook start <<< '{}' | grep -q -- '-usage'
+hook before <<< '{"tool_input":{"command":"echo ok"}}'
+# Every guard example must be refused, in both the Claude/Codex and the Antigravity shapes.
+python3 -c 'import json; [print(r["example"]) for r in json.load(open(".agents/project.json"))["guard"]["deny"] if r.get("example")]' |
+while IFS= read -r example; do
+  payload=$(python3 -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]}}))' "$example")
+  code=0; hook before <<< "$payload" 2>/dev/null || code=$?
+  [[ $code == 2 ]] || { echo "Guard did not refuse: $example" >&2; exit 1; }
+  payload=$(python3 -c 'import json,sys; print(json.dumps({"hookEventName":"PreToolUse","toolCall":{"args":{"CommandLine":sys.argv[1]}}}))' "$example")
+  hook before <<< "$payload" | grep -q '"deny"' || { echo "Antigravity guard did not refuse: $example" >&2; exit 1; }
+done
+hook stop <<< '{"stop_hook_active":true}'
+main=$(python3 -c 'import json; print(json.load(open(".agents/project.json")).get("default_branch","main"))')
+if .agents/bin/pre-push <<< "refs/heads/topic a refs/heads/$main b" 2>/dev/null; then exit 1; fi
+.agents/bin/pre-push <<< 'refs/heads/topic a refs/heads/topic b'
+
+# A partial commit must fail before any service or check runs, and secrets must never be staged.
+root=$PWD
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+(
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  cd "$fixture"
+  git init -q
+  echo broken > sample
+  git add sample
+  echo repaired > sample
+  if output=$("$root/.agents/bin/pre-commit" 2>&1); then exit 1; fi
+  grep -q 'matching the index' <<< "$output"
+  git add sample
+  echo TOKEN=x > .env.local
+  git add .env.local
+  if output=$("$root/.agents/bin/pre-commit" 2>&1); then exit 1; fi
+  grep -q 'Keep secrets out of Git' <<< "$output"
+)
+echo "hooks OK"

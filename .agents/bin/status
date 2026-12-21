@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Ready and claimed tasks, open PRs with their checks, and recent verification outcomes.
+set -eu
+milestone=$(gh api 'repos/{owner}/{repo}/milestones?state=open&sort=due_on&direction=asc' --jq '.[0].title // empty' 2>/dev/null || true)
+echo "Open milestone: ${milestone:-none (Define or Plan phase)}"
+echo "-- ready tasks"
+gh issue list --label task --search "is:open -is:blocked -label:needs-owner -label:in-progress${milestone:+ milestone:\"$milestone\"}" --limit 100
+echo "-- in progress"
+gh issue list --label in-progress --json number,title,updatedAt --jq '.[] | [.number,.title,.updatedAt] | @tsv'
+echo "-- needs owner"
+gh issue list --label needs-owner --json number,title --jq '.[] | [.number,.title] | @tsv'
+echo "-- pull requests"
+gh pr list --json number,title,mergeable,reviewDecision,statusCheckRollup --jq '.[] | [.number,.title,.mergeable,.reviewDecision,([.statusCheckRollup[]|.conclusion // .state // "pending"]|join(","))]|@tsv'
+if ! gh workflow list --json path --jq '.[].path' | grep -Fxq .github/workflows/verify.yml; then
+  echo "Verification history unavailable until the verify workflow has run"; exit 0
+fi
+echo "-- last 30 verify runs by result and attempt"
+gh run list --workflow verify.yml --limit 30 --json attempt,conclusion --jq 'group_by(.conclusion, .attempt)[] | {result:.[0].conclusion,attempt:.[0].attempt,count:length}'

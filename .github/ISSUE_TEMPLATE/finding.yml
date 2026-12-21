@@ -1,0 +1,16 @@
+name: Review finding
+description: A review finding deferred out of a pull request
+labels: [finding]
+body:
+  - type: input
+    id: source
+    attributes: {label: Pull request, placeholder: "#42"}
+    validations: {required: true}
+  - type: textarea
+    id: finding
+    attributes: {label: Finding, description: What the reviewer found and where.}
+    validations: {required: true}
+  - type: textarea
+    id: why
+    attributes: {label: Why it was deferred}
+    validations: {required: true}

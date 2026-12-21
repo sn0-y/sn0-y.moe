@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# The workspace wrapper must drop inherited credentials and insist on worktree hooks.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+export AGENT_PRIVATE_CANARY=should-not-propagate
+.agents/bin/workspace exec bash -eu -c '[[ ! -v AGENT_PRIVATE_CANARY ]]'
+if [[ -f .git ]]; then
+  if output=$(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null .agents/bin/workspace check 2>&1); then exit 1; fi
+  grep -q 'Missing worktree hooks' <<< "$output"
+fi
+echo "workspace OK"

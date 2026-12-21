@@ -1,0 +1,431 @@
+#!/usr/bin/env python3
+"""Initialise and maintain this project's agent workflow.
+
+  project init [options]   ask about the project, write .agents/project.json, render, set up GitHub
+  project render           regenerate skills, hooks, AGENTS.md and CI from .agents/project.json
+  project github           create labels, the pinned Build gate and the Intake issue (idempotent)
+
+Edit .agents/project.json when the stack changes (checks, services, guards) and run render again.
+Text below a "keep: project notes" line in a generated file survives rendering.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from agentlib import CONFIG, ROOT, die  # noqa: E402
+
+TEMPLATES = ROOT / ".agents" / "templates"
+KEEP = "<!-- keep: project notes -->"
+GENERATED = "Generated from .agents/templates by .agents/bin/project render"
+TEMPLATE_ONLY = [".github/workflows/template.yml", ".agents/bin/test-template"]
+
+BASE_ENV = ["TERM", "HOME", "PATH", "CI", "LANG", "LC_ALL", "USER", "TMPDIR"]
+
+
+def chk(name, run, gates=("fast", "full"), **extra):
+    return {"name": name, "run": run, "gates": list(gates), **extra}
+
+
+PRESETS = {
+    "later": {
+        "label": "Decide later: no checks until Design picks the stack",
+        "detect": None, "checks": [], "ci": [], "env": [],
+    },
+    "bun": {
+        "label": "Bun (TypeScript/JavaScript)", "detect": ["bun.lock", "bun.lockb"],
+        "checks": [
+            chk("install", "bun install --frozen-lockfile", when_exists="package.json"),
+            chk("lint", "bun run lint", when_exists="package.json"),
+            chk("types", "bun run typecheck", when_exists="package.json"),
+            chk("test", "bun test", when_exists="package.json"),
+            chk("build", "bun run build", ["full"], when_exists="package.json"),
+        ],
+        "ci": [{"uses": "oven-sh/setup-bun@v2"}], "env": ["BUN_INSTALL"],
+        "usage": "bunx cclimits@latest",
+    },
+    "pnpm": {
+        "label": "Node.js with pnpm", "detect": ["pnpm-lock.yaml"],
+        "checks": [
+            chk("install", "pnpm install --frozen-lockfile", when_exists="package.json"),
+            chk("lint", "pnpm run --if-present lint", when_exists="package.json"),
+            chk("types", "pnpm run --if-present typecheck", when_exists="package.json"),
+            chk("test", "pnpm test", when_exists="package.json"),
+            chk("build", "pnpm run --if-present build", ["full"], when_exists="package.json"),
+        ],
+        "ci": [{"uses": "pnpm/action-setup@v4"},
+               {"uses": "actions/setup-node@v4", "with": {"node-version": "lts/*", "cache": "pnpm"}}],
+        "env": ["PNPM_HOME"],
+    },
+    "node": {
+        "label": "Node.js with npm", "detect": ["package-lock.json", "package.json"],
+        "checks": [
+            chk("install", "npm ci", when_exists="package.json"),
+            chk("lint", "npm run --if-present lint", when_exists="package.json"),
+            chk("types", "npm run --if-present typecheck", when_exists="package.json"),
+            chk("test", "npm test", when_exists="package.json"),
+            chk("build", "npm run --if-present build", ["full"], when_exists="package.json"),
+        ],
+        "ci": [{"uses": "actions/setup-node@v4", "with": {"node-version": "lts/*"}}], "env": [],
+    },
+    "python": {
+        "label": "Python with uv", "detect": ["pyproject.toml", "uv.lock"],
+        "checks": [
+            chk("install", "uv sync --locked", when_exists="pyproject.toml"),
+            chk("lint", "uv run ruff check . && uv run ruff format --check .", when_exists="pyproject.toml"),
+            chk("types", "uv run mypy .", when_exists="pyproject.toml"),
+            chk("test", "uv run pytest", when_exists="pyproject.toml"),
+        ],
+        "ci": [{"uses": "astral-sh/setup-uv@v6"}], "env": ["UV_CACHE_DIR"],
+    },
+    "go": {
+        "label": "Go", "detect": ["go.mod"],
+        "checks": [
+            chk("format", 'test -z "$(gofmt -l .)"', when_exists="go.mod"),
+            chk("vet", "go vet ./...", when_exists="go.mod"),
+            chk("test", "go test ./...", when_exists="go.mod"),
+            chk("build", "go build ./...", ["full"], when_exists="go.mod"),
+        ],
+        "ci": [{"uses": "actions/setup-go@v5", "with": {"go-version-file": "go.mod"}}],
+        "env": ["GOPATH", "GOCACHE", "GOMODCACHE", "GOFLAGS"],
+    },
+    "rust": {
+        "label": "Rust with Cargo", "detect": ["Cargo.toml"],
+        "checks": [
+            chk("format", "cargo fmt --check", when_exists="Cargo.toml"),
+            chk("lint", "cargo clippy --all-targets -- -D warnings", when_exists="Cargo.toml"),
+            chk("test", "cargo test", when_exists="Cargo.toml"),
+            chk("build", "cargo build --release", ["full"], when_exists="Cargo.toml"),
+        ],
+        "ci": [{"uses": "dtolnay/rust-toolchain@stable", "with": {"components": "rustfmt, clippy"}}],
+        "env": ["CARGO_HOME", "RUSTUP_HOME"],
+    },
+}
+
+DENY = [
+    {"pattern": r"\bgit\s+reset\s+--hard\b", "example": "git reset --hard HEAD~1",
+     "reason": "Discards work. Stash or commit to a branch instead."},
+    {"pattern": r"\bgit\s+clean\s+-\w*f", "example": "git clean -fdx",
+     "reason": "Deletes untracked work. Remove specific files instead."},
+    {"pattern": r"\bdocker\s+(system\s+prune|volume\s+(rm|prune))\b|\bdocker\s+compose\s+down\b",
+     "example": "docker compose down -v",
+     "reason": "Shared services. Use .agents/bin/workspace clean for this checkout's own services."},
+    {"pattern": r"\b(pkill|killall)\b", "example": "pkill node",
+     "reason": "Other sessions' processes. Stop only processes you started, by PID."},
+    {"pattern": r"\b(prisma\s+(migrate|db\s+push)|drizzle-kit\s+(push|generate|migrate)|alembic\s+(upgrade|downgrade|revision)"
+                r"|manage\.py\s+(makemigrations|migrate)|sqlx\s+migrate|diesel\s+migration|goose\s+(up|down|create))\b",
+     "example": "npx prisma migrate dev",
+     "reason": "Migrations are an owner operation. Disposable test databases are migrated by the test setup."},
+]
+
+LABELS = [
+    ("intake", "5319e7", "Phase 0: go/no-go, track and appetite"),
+    ("epic", "3e4b9e", "One increment of a milestone"),
+    ("task", "1d76db", "A deliverable of a day or less with criteria"),
+    ("gate", "b60205", "Pinned Build gate or a verification gate task"),
+    ("decision", "fbca04", "A hard-to-reverse choice awaiting the owner"),
+    ("accepted", "0e8a16", "Accepted by the owner"),
+    ("in-progress", "c2e0c6", "Claimed by a session; see the claim comment"),
+    ("needs-owner", "d93f0b", "Waiting on an owner approval or action"),
+    ("finding", "e99695", "Deferred review finding"),
+    ("bug", "d73a4a", "Behaviour differs from the spec"),
+    ("backlog", "cfd3d7", "Future scope, outside every milestone"),
+    ("retro", "bfdadc", "Retrospective after a release"),
+]
+
+
+# ---------------------------------------------------------------- rendering
+
+def render_text(text, ctx):
+    pattern = re.compile(r"\{\{([#^])(\w+)\}\}(.*?)\{\{/\2\}\}", re.S)
+
+    def section(match):
+        kind, key, body = match.groups()
+        return body if bool(ctx.get(key)) == (kind == "#") else ""
+
+    previous = None
+    while previous != text:
+        previous, text = text, pattern.sub(section, text)
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: str(ctx[m.group(1)]), text)
+
+
+def write(path, text, executable=False):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and KEEP in text:
+        old = path.read_text()
+        if KEEP in old:
+            text = text.split(KEEP)[0] + KEEP + old.split(KEEP, 1)[1]
+    path.write_text(text)
+    if executable:
+        path.chmod(0o755)
+
+
+def yaml_steps(steps):
+    lines = []
+    for step in steps:
+        first = True
+        for key in ("name", "uses", "run"):
+            if key in step:
+                lines.append(f"      {'- ' if first else '  '}{key}: {step[key]}")
+                first = False
+        if step.get("with"):
+            lines.append("        with:")
+            lines += [f"          {k}: {json.dumps(v) if isinstance(v, str) and ':' in v else v}"
+                      for k, v in step["with"].items()]
+    return "\n".join(lines)
+
+
+def hook_entry(phase):
+    return {"hooks": [{"type": "command",
+                       "command": f'python3 "$(git rev-parse --show-toplevel)/.agents/bin/hook.py" {phase}'}]}
+
+
+def context(cfg):
+    review = cfg.get("review", {})
+    ui = cfg.get("ui", {})
+    usage = cfg.get("usage", {})
+    return {
+        "name": cfg["name"], "slug": cfg["slug"],
+        "repo": cfg.get("repo") or "this repository",
+        "default_branch": cfg.get("default_branch", "main"),
+        "owner_ops": cfg.get("owner_operations"),
+        "ui": ui.get("enabled", False), "ui_paths": ", ".join(ui.get("paths", [])) or "the UI code",
+        "ui_widths": ", ".join(str(w) for w in ui.get("widths", [])),
+        "review_bot": review.get("bot", ""), "review_rerun": review.get("rerun", ""),
+        "usage_command": usage.get("command", "npx -y cclimits@latest"),
+        "usage_limit": usage.get("limit", 80),
+        "has_services": bool(cfg.get("services", {}).get("compose_file")),
+        "ci_setup": yaml_steps(cfg.get("ci", {}).get("setup", [])),
+        "generated": f"<!-- {GENERATED}. Add notes below the keep line; they survive rendering. -->",
+        "keep": KEEP,
+    }
+
+
+def render(cfg):
+    ctx = context(cfg)
+    slug = cfg["slug"]
+    wanted = set()
+    for template in sorted((TEMPLATES / "skills").glob("*.md")):
+        skill = template.stem
+        if skill == "ui-check" and not ctx["ui"]:
+            continue
+        target = ROOT / ".agents/skills" / f"{slug}-{skill}" / "SKILL.md"
+        wanted.add(target.parent.name)
+        write(target, render_text(template.read_text(), ctx))
+    for folder in (ROOT / ".agents/skills").iterdir():
+        skill_file = folder / "SKILL.md"
+        if folder.name not in wanted and skill_file.exists() and GENERATED in skill_file.read_text():
+            shutil.rmtree(folder)
+            print(f"removed stale skill {folder.name}")
+
+    write(ROOT / "AGENTS.md", render_text((TEMPLATES / "AGENTS.md").read_text(), ctx))
+    for alias in ("CLAUDE.md", "GEMINI.md"):
+        write(ROOT / alias, "@AGENTS.md\n")
+    write(ROOT / ".github/workflows/verify.yml", render_text((TEMPLATES / "verify.yml").read_text(), ctx))
+
+    hooks = {"PreToolUse": [hook_entry("before")], "Stop": [hook_entry("stop")],
+             "SessionStart": [hook_entry("start")]}
+    claude = ROOT / ".claude/settings.json"
+    settings = json.loads(claude.read_text()) if claude.exists() else {}
+    settings["hooks"] = hooks
+    write(claude, json.dumps(settings, indent=2) + "\n")
+    write(ROOT / ".codex/hooks.json", json.dumps({"hooks": hooks}, indent=2) + "\n")
+    agy = {slug: {"PreToolUse": [{"matcher": "run_command",
+                                  "hooks": [{"command": "python3 .agents/bin/hook.py before"}]}],
+                  "Stop": [{"command": "python3 .agents/bin/hook.py stop"}],
+                  "SessionStart": [{"command": "python3 .agents/bin/hook.py start"}]}}
+    write(ROOT / ".agents/hooks.json", json.dumps(agy, indent=2) + "\n")
+    link = ROOT / ".claude/skills"
+    if not link.exists() and not link.is_symlink():
+        link.symlink_to("../.agents/skills")
+    print(f"rendered {len(wanted)} skills, AGENTS.md, hooks and .github/workflows/verify.yml")
+
+
+# ---------------------------------------------------------------- GitHub
+
+def gh(*args, check=True):
+    result = subprocess.run(["gh", *args], text=True, capture_output=True)
+    if check and result.returncode:
+        die(f"gh {' '.join(args[:3])} failed: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def github(cfg):
+    if shutil.which("gh") is None or subprocess.run(["gh", "auth", "status"], capture_output=True).returncode:
+        die("GitHub CLI is missing or signed out. Run gh auth login, then .agents/bin/project github.")
+    repo = gh("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner", check=False)
+    if not repo:
+        die("No GitHub repository for this checkout. Push it first, then run .agents/bin/project github.")
+    if cfg.get("repo") != repo:
+        cfg["repo"] = repo
+        save(cfg)
+        render(cfg)
+    for name, color, description in LABELS:
+        gh("label", "create", name, "--color", color, "--description", description, "--force")
+    print(f"labels ready on {repo}")
+
+    gate = gh("issue", "list", "--label", "gate", "--state", "open", "--search", "in:title Build gate",
+              "--json", "number", "--jq", ".[0].number // empty")
+    if not gate:
+        body = (TEMPLATES / "github/build-gate.md").read_text()
+        url = gh("issue", "create", "--title", "Build gate", "--label", "gate", "--body", render_text(body, context(cfg)))
+        gate = url.rsplit("/", 1)[-1]
+        gh("issue", "pin", gate, check=False)
+        print(f"pinned Build gate: {url}")
+    intake = gh("issue", "list", "--label", "intake", "--state", "all", "--json", "number", "--jq", ".[0].number // empty")
+    if not intake:
+        body = (TEMPLATES / "github/intake.md").read_text()
+        url = gh("issue", "create", "--title", f"Intake: {cfg['name']}", "--label", "intake",
+                 "--body", render_text(body, context(cfg)))
+        print(f"opened Intake issue: {url}")
+
+
+# ---------------------------------------------------------------- init
+
+def save(cfg):
+    CONFIG.write_text(json.dumps(cfg, indent=2) + "\n")
+
+
+def detect_stack():
+    for key, preset in PRESETS.items():
+        if preset["detect"] and any((ROOT / f).exists() for f in preset["detect"]):
+            return key
+    return "later"
+
+
+def detect_compose():
+    for name in ("compose.yaml", "compose.yml", "docker-compose.yml", "docker-compose.yaml"):
+        if (ROOT / name).exists():
+            return name
+    return ""
+
+
+def ask(prompt, default, interactive):
+    if not interactive:
+        return default
+    answer = input(f"{prompt} [{default}]: ").strip()
+    return answer or default
+
+
+def ask_bool(prompt, default, interactive):
+    answer = ask(prompt + " (y/n)", "y" if default else "n", interactive)
+    return answer.lower().startswith("y")
+
+
+def slugify(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:24] or "project"
+
+
+def init(args):
+    if CONFIG.exists() and not args.force:
+        die("Already initialised. Edit .agents/project.json and run .agents/bin/project render.")
+    interactive = not args.yes
+    if interactive and not sys.stdin.isatty():
+        die("No terminal for questions. Pass --yes with --name, --stack and the other options.")
+
+    name = args.name or ask("Project name", ROOT.name.replace("-", " ").title(), interactive)
+    slug = args.slug or ask("Skill prefix (skills become <prefix>-task, <prefix>-verify...)", slugify(name), interactive)
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
+        die("The prefix may use lower-case letters, digits and hyphens.")
+    if interactive and not args.stack:
+        print("Stacks: " + "; ".join(f"{k} = {v['label']}" for k, v in PRESETS.items()))
+    stack = args.stack or ask("Stack", detect_stack(), interactive)
+    if stack not in PRESETS:
+        die(f"Unknown stack {stack}. Choose one of: {', '.join(PRESETS)}.")
+    ui = args.ui if args.ui is not None else ask_bool("Does it have a user interface to check in a browser?", False, interactive)
+    ui_paths = []
+    if ui:
+        raw = args.ui_paths or ask("UI source folders, comma separated", "src/", interactive)
+        ui_paths = [p.strip() for p in raw.split(",") if p.strip()]
+    compose = args.compose if args.compose is not None else ask(
+        "Compose file for per-worktree test services (blank for none)", detect_compose(), interactive)
+    if compose and not (ROOT / compose).exists():
+        print(f"note: {compose} does not exist yet; workspace setup will need it")
+    bot = args.review_bot if args.review_bot is not None else ask(
+        "Review bot login that comments on PRs (blank for human review only)", "qodo-code-review[bot]", interactive)
+    branch = git_default_branch()
+
+    preset = PRESETS[stack]
+    cfg = {
+        "name": name, "slug": slug, "repo": git_repo(), "default_branch": branch, "stack": stack,
+        "owner_operations": "migration generation and execution outside disposable tests, live credentials and "
+                            "third-party accounts, approvals, releases and merges",
+        "checks": preset["checks"],
+        "ci": {"setup": preset["ci"]},
+        "services": {"compose_file": compose, "env": {}, "setup": []},
+        "workspace": {"pass_env": BASE_ENV + preset["env"], "env": {}},
+        "guard": {"deny": DENY, "protected_paths": []},
+        "ui": {"enabled": ui, "paths": ui_paths, "widths": [390, 768, 1440]},
+        "review": {"bot": bot, "rerun": "/review" if "qodo" in bot else ""},
+        "usage": {"command": preset.get("usage", "npx -y cclimits@latest"), "limit": 80},
+    }
+    save(cfg)
+    render(cfg)
+    for leftover in TEMPLATE_ONLY:
+        (ROOT / leftover).unlink(missing_ok=True)
+    readme = TEMPLATES / "README.md"
+    write(ROOT / "README.md", render_text(readme.read_text(), context(cfg)))
+
+    if args.no_github:
+        print("Skipped GitHub. Run .agents/bin/project github once the repository is pushed.")
+    elif cfg["repo"]:
+        github(cfg)
+    else:
+        print("No GitHub remote yet. Push, then run .agents/bin/project github.")
+    print(f"""
+Next:
+  1. Review the changes, then commit and push this bootstrap commit to {branch}.
+     It is the only direct push: after it, add a ruleset that requires pull requests
+     and the "verify (fast)" and "verify (full)" checks (see .agents/README.md).
+  2. Run .agents/bin/project github if it was skipped, then .agents/bin/owner-check.
+  3. Start the first session from a linked worktree:
+       .agents/bin/workspace new define/intake ../{ROOT.name}-intake
+     and ask the agent to use {slug}-define on the Intake issue.""")
+
+
+def git_out(*args):
+    result = subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True)
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def git_default_branch():
+    head = git_out("symbolic-ref", "--short", "refs/remotes/origin/HEAD")
+    return head.split("/", 1)[1] if head else (git_out("branch", "--show-current") or "main")
+
+
+def git_repo():
+    url = git_out("remote", "get-url", "origin")
+    match = re.search(r"github\.com[:/](.+?)(\.git)?$", url)
+    return match.group(1) if match else ""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("init", help="first-time setup")
+    p.add_argument("--yes", action="store_true", help="accept defaults without asking")
+    p.add_argument("--name")
+    p.add_argument("--slug")
+    p.add_argument("--stack", choices=list(PRESETS))
+    p.add_argument("--ui", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--ui-paths")
+    p.add_argument("--compose")
+    p.add_argument("--review-bot")
+    p.add_argument("--no-github", action="store_true")
+    p.add_argument("--force", action="store_true", help="overwrite an existing project.json")
+    sub.add_parser("render", help="regenerate from .agents/project.json")
+    sub.add_parser("github", help="labels, Build gate and Intake issue")
+    args = parser.parse_args()
+    if args.command == "init":
+        return init(args)
+    cfg = json.loads(CONFIG.read_text()) if CONFIG.exists() else die("Run .agents/bin/project init first.")
+    render(cfg) if args.command == "render" else github(cfg)
+
+
+if __name__ == "__main__":
+    main()
