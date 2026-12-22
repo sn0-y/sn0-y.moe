@@ -1,0 +1,17 @@
+// The moving first screen, and the clear glass of the menu on every page.
+import type { Stop } from "../parts";
+import { startEmblem } from "./emblem";
+import { startGlass } from "./glass";
+import { startIce } from "./ice";
+
+/** These are only for looking at, so one that can't start is left out and the demos still run. */
+const extra = (start: () => Stop) => (): Stop => {
+	try {
+		return start();
+	} catch (error) {
+		console.error("Part of the first screen couldn't start.", error);
+		return () => {};
+	}
+};
+
+export const firstScreen = [startIce, startEmblem, startGlass].map(extra);

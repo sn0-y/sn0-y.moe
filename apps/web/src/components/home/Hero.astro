@@ -13,7 +13,7 @@ import IceEmblem from "../IceEmblem.astro";
 			<p class="hero__go"><a class="s-button label" href="#work">See the work</a></p>
 			<p class="hero__by label">Sheikh Showhanur Rahman, United Arab Emirates</p>
 		</div>
-		{/* Pressing the emblem turns Live on. The switch in the menu does the same for keyboards and screen readers. */}
+		{/* Pressing the emblem turns Live on, and in Live it bursts. The switch in the menu turns Live on for keyboards and screen readers. */}
 		<div class="hero__emblem">
 			<div class="s-shards" aria-hidden="true"><IceEmblem id="emblem" /></div>
 		</div>
@@ -53,9 +53,15 @@ import IceEmblem from "../IceEmblem.astro";
 		right: 16px;
 		width: min(30vw, 200px);
 	}
-	/* A press does something only while the page is Frozen and its script runs. */
-	:global(html:not([data-theme^="frozen"])) .s-shards {
+	/* A press does something only while the page's script runs. */
+	:global(html:not([data-theme])) .s-shards {
 		cursor: default;
+	}
+	/* In Live a press only moves the emblem. */
+	@media (prefers-reduced-motion: reduce) {
+		:global(html[data-theme^="live"]) .s-shards {
+			cursor: default;
+		}
 	}
 	@media (min-width: 768px) {
 		.hero__line {
