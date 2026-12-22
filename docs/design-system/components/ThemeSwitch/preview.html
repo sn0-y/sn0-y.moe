@@ -1,0 +1,10 @@
+<!-- @dsCard group="Mode" height=108 subtitle="Press it" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../../tokens.css"><link rel="stylesheet" href="../bundle.css"><style>.pv{padding:32px}.pv-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.pv-stack{display:grid;gap:24px;justify-items:start}</style></head><body><div class="pv">
+<button class="s-theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"></circle><path d="M10 1v3M10 16v3M1 10h3M16 10h3M3.6 3.6l2.2 2.2M14.2 14.2l2.2 2.2M3.6 16.4l2.2-2.2M14.2 5.8l2.2-2.2"></path></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2.5A7.5 7.5 0 1 0 17.5 12 6.2 6.2 0 0 1 8 2.5Z"></path></svg></button>
+</div><script>
+(function(){var r=document.documentElement;function g(){var t=r.dataset.theme||'frozen';return[t.indexOf('live')===0,/-dark$/.test(t)]}
+function set(l,d){r.dataset.theme=(l?'live':'frozen')+(d?'-dark':'')}
+function sync(){var s=g();document.querySelectorAll('.s-switch').forEach(function(x){x.setAttribute('aria-checked',s[0])});document.querySelectorAll('.s-theme').forEach(function(x){x.setAttribute('aria-checked',s[1])})}
+document.addEventListener('click',function(e){var s=g();if(e.target.closest('.s-switch'))set(!s[0],s[1]);if(e.target.closest('.s-theme'))set(s[0],!s[1])});
+new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']});sync()})();
+</script></body></html>
