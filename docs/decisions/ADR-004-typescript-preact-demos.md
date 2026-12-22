@@ -1,5 +1,5 @@
 # ADR-004: Demos in TypeScript and Preact
-Status: Proposed. Accepted when its PR is merged
+Status: Accepted
 Date: 2026-12-22
 Decision issue: #21
 

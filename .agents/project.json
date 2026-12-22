@@ -49,6 +49,14 @@
         "full"
       ],
       "when_exists": "package.json"
+    },
+    {
+      "name": "e2e",
+      "run": "bun run test:e2e",
+      "gates": [
+        "full"
+      ],
+      "when_exists": "apps/web/playwright.config.ts"
     }
   ],
   "ci": {

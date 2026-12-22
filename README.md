@@ -3,8 +3,8 @@
 The gallery of sn0-y (Snowy), who builds and runs the software that online communities depend on. It
 opens as a fast, still page. A switch breaks the ice and turns every project into a working demo.
 
-**Status:** Define. The design is approved; the requirements are drafted and waiting for owner
-sign-off. The approved page is in `docs/site`. No app code yet.
+**Status:** Build. The design and requirements are approved. The site is being built in `apps/web`; until
+it is done, `docs/site` shows how it will look and work.
 
 | Read | For |
 | --- | --- |
@@ -30,4 +30,6 @@ See [.agents/README.md](.agents/README.md) for agent setup. In short:
 
     .agents/bin/workspace new feat/issue-123 ../portfolio-123
     cd ../portfolio-123
+    bun install
+    bun run dev
     .agents/bin/workspace fast

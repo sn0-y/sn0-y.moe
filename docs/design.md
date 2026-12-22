@@ -28,7 +28,7 @@ visitor types is sent anywhere.
 
 ## Stack
 
-Proposed in [ADR-004](decisions/ADR-004-typescript-preact-demos.md).
+Decided in [ADR-004](decisions/ADR-004-typescript-preact-demos.md).
 
 | Part | Choice |
 | --- | --- |
@@ -51,7 +51,7 @@ bun create better-t-stack@latest portfolio --frontend astro --backend none --run
 ```
 
 Then make these changes. A trial run on 22 December 2026 passed install, lint, types, tests and build
-with them. Playwright wasn't part of it.
+with them, and issue 5 added Playwright.
 
 **Remove**
 
@@ -69,7 +69,8 @@ with them. Playwright wasn't part of it.
 - In `astro.config.mjs`: `site: 'https://sn0-y.moe'` and the `preact()` integration.
 - In `apps/web/tsconfig.json`: `"jsx": "react-jsx"`, `"jsxImportSource": "preact"` and
   `"types": ["bun"]`. Without the last one, `bun:test` isn't found.
-- In `biome.json`: leave out `docs` and `public`. The prototype was never written to pass lint.
+- In `biome.json`: check only `apps`, `packages` and the root JSON files. Otherwise Biome also rewrites
+  the project method, skills and issue templates, and fails on the prototype.
 
 **Keep**
 
@@ -168,4 +169,4 @@ backups in S3. It never shows addresses, host names, port numbers or which clien
 - [ADR-001](decisions/ADR-001-static-astro.md): static Astro site, demos loaded on request
 - [ADR-002](decisions/ADR-002-no-client-names.md): no client names (superseded)
 - [ADR-003](decisions/ADR-003-named-clients.md): four clients may be named, any other stays confidential
-- [ADR-004](decisions/ADR-004-typescript-preact-demos.md): demos in TypeScript and Preact (proposed)
+- [ADR-004](decisions/ADR-004-typescript-preact-demos.md): demos in TypeScript and Preact
