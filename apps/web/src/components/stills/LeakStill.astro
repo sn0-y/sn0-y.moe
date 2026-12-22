@@ -1,0 +1,93 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+type Props = Pick<CollectionEntry<"work">["data"], "image" | "imageAlt">;
+const { image, imageAlt } = Astro.props;
+
+const testers = [
+	{ name: "Amna", match: 0 },
+	{ name: "Bilal", match: 0 },
+	{ name: "Chen", match: 46, found: true },
+	{ name: "Dana", match: 1 },
+];
+---
+
+<div class="leak">
+	<img
+		src={image.src}
+		width={image.width}
+		height={image.height}
+		alt={imageAlt}
+		loading="lazy"
+	/>
+	<div>
+		<p class="heading">It was Chen's copy</p>
+		<ul>
+			{
+				testers.map(({ name, match, found }) => (
+					<li class:list={{ found }}>
+						<span>{name}</span>
+						<span class="bar" aria-hidden="true">
+							<span style={`width:${match}%`} />
+						</span>
+						<span class="match">{match}%</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</div>
+
+<style>
+	.leak {
+		display: grid;
+		gap: 24px;
+	}
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-picture);
+	}
+	ul {
+		margin-top: 8px;
+	}
+	li {
+		display: grid;
+		grid-template-columns: 52px 1fr 40px;
+		gap: 10px;
+		align-items: center;
+		color: var(--ink-muted);
+		font-size: 15px;
+		line-height: 28px;
+	}
+	.bar {
+		height: 6px;
+		overflow: hidden;
+		border-radius: 3px;
+		background: var(--line);
+	}
+	.bar span {
+		display: block;
+		height: 100%;
+		border-radius: 3px;
+		background: var(--ink-muted);
+	}
+	.match {
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+	.found {
+		color: var(--ink);
+		font-weight: 650;
+	}
+	.found .bar span {
+		background: var(--mark);
+	}
+	@media (min-width: 760px) {
+		.leak {
+			grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+			gap: 32px;
+		}
+	}
+</style>

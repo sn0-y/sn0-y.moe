@@ -1,0 +1,93 @@
+---
+import IceEmblem from "../IceEmblem.astro";
+---
+
+<section class="hero" id="top">
+	<div class="s-ice" aria-hidden="true"></div>
+	<div class="wrap hero__in">
+		<div>
+			<h1 class="brand">sn0-y</h1>
+			<p class="lead hero__line">
+				I build and run the software that online communities depend on.
+			</p>
+			<p class="hero__go"><a class="s-button label" href="#work">See the work</a></p>
+			<p class="hero__by label">Sheikh Showhanur Rahman, United Arab Emirates</p>
+		</div>
+		<div class="hero__ice">
+			<div class="hero__emblem"><IceEmblem /></div>
+			{/* Room for the Frozen and Live switch and its message, which issue 13 adds. */}
+			<div class="hero__switch"></div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		isolation: isolate;
+		padding-block: 112px var(--space-7);
+	}
+	.hero__in {
+		display: grid;
+		gap: 28px;
+		align-items: center;
+	}
+	.brand {
+		margin-left: -0.05em;
+	}
+	.hero__line {
+		max-width: 300px;
+		margin-top: var(--space-5);
+	}
+	.hero__go {
+		margin-top: var(--space-6);
+	}
+	.hero__by {
+		max-width: 20em;
+		margin-top: var(--space-5);
+		color: var(--ink-muted);
+		font-weight: 400;
+	}
+	.hero__emblem {
+		position: absolute;
+		top: 92px;
+		right: 16px;
+		width: min(30vw, 200px);
+	}
+	.hero__switch {
+		min-height: var(--target);
+	}
+	@media (min-width: 768px) {
+		.hero__line {
+			max-width: 400px;
+		}
+		.hero__by {
+			max-width: none;
+		}
+	}
+	@media (min-width: 900px) {
+		.hero {
+			display: grid;
+			align-items: center;
+			min-height: min(820px, 100vh);
+			padding-block: 96px 48px;
+		}
+		.hero__in {
+			grid-template-columns: 7fr 5fr;
+			gap: 40px;
+			width: 100%;
+		}
+		.hero__by {
+			margin-top: 40px;
+		}
+		.hero__ice {
+			display: grid;
+			justify-items: center;
+		}
+		.hero__emblem {
+			position: static;
+			width: 300px;
+			margin-bottom: 36px;
+		}
+	}
+</style>

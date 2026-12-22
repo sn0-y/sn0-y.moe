@@ -1,29 +1,21 @@
 ---
+import Contact from "../components/home/Contact.astro";
+import Experience from "../components/home/Experience.astro";
+import Hero from "../components/home/Hero.astro";
+import Servers from "../components/home/Servers.astro";
+import Work from "../components/home/Work.astro";
 import Layout from "../layouts/Layout.astro";
-
-// Only enough to show the layout. Issue 10 builds the home page here.
 ---
 
 <Layout
 	title="sn0-y"
 	description="sn0-y builds and runs the software that online communities depend on: leak tracing, playtest access, support desks and the servers under them."
 >
+	<Hero />
 	<div class="wrap">
-		<section class="part part--first" id="top">
-			<h1 class="brand">sn0-y</h1>
-			<p class="lead">
-				I build and run the software that online communities depend on.
-			</p>
-		</section>
+		<Work />
+		<Servers />
+		<Experience />
+		<Contact />
 	</div>
 </Layout>
-
-<style>
-	h1 {
-		margin-left: -0.05em;
-	}
-	.lead {
-		max-width: 400px;
-		margin-top: var(--space-5);
-	}
-</style>
