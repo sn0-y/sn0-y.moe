@@ -1,4 +1,4 @@
-sn0-y is Snowy's brand: a developer who builds and runs the software that online communities depend on. The site is a gallery of that work. It opens as a still page called **Frozen**. One switch breaks the ice, and the page goes **Live**: everything on it can be used.
+sn0-y is Snowy's brand: a developer who builds and runs the software that online communities depend on. The site is a gallery of that work. It opens as a quiet, light page called **Frozen**. One switch breaks the ice, and the page goes **Live**: everything on it moves and can be used.
 
 ## Three rules
 
@@ -11,14 +11,14 @@ sn0-y is Snowy's brand: a developer who builds and runs the software that online
 | | Frozen | Live |
 | --- | --- | --- |
 | What it is | Plain HTML, CSS and pictures | The same page, with every demo running |
-| Movement | None at all | Answers the pointer and the visitor |
+| Movement | The emblem, and small answers to the visitor | The whole page answers the pointer and the visitor |
 | Heading letters | Cut at an angle, like split ice | Flat and soft |
 | Glass | Frosted | Clear, bending what is behind it |
-| First screen | A solid sheet of ice | Floes that part around the pointer |
+| First screen | A solid sheet of ice, with the emblem glinting on it | Floes that part around the pointer |
 
-Going Live shows the emblem turning until the code has loaded. Going back is instant.
+The change looks the same in both directions: the emblem turns once, and a soft gradient edge spreads the new mode from the control that was pressed. Going Live takes longer only while its code loads.
 
-Frozen is a finished page, not a preview. Every word, picture and link is there without JavaScript.
+Frozen is a finished page, not a preview, and it is the light one: it loads fast and leaves the work to Live. Every word, picture and link is there without JavaScript.
 
 ## Themes
 
@@ -62,17 +62,23 @@ One family, Geologica, in one 29 KB file. Its sharpness axis, `SHRP`, cuts the e
 
 A project page is a spec sheet, not an article. It uses the parts that already exist:
 
+- It opens with the project's scene on the ice: title and summary on one side, the scene on the other, and the steps under it.
 - Facts are a two-column list with hairlines: label in `ink-muted`, value in `ink`. No box and no icons.
-- The diagram is a Picker laid out in a row. `mark` shows the chosen step, and only that.
+- The diagram is a Picker laid out in a row. `mark` shows the chosen step, and only that. Choosing a step changes the scene.
+- A scene is one drawing with a state for each step, in the site's own colours. It shows what happens, not a logo or a screenshot.
 - Questions are Folds.
 - The demo is the one from the home page, not a second version.
 
 ## Motion
 
-- Frozen never moves. The stylesheet enforces it.
-- In Live, move only in answer to the visitor. Nothing loops, except typing dots while someone is "typing".
-- Canvases stop drawing when nothing changes.
-- With reduced motion, every change is immediate and every demo still gives its result.
+- **Frozen is light.** Only three things move: the emblem, the change to another mode or page, and small answers such as a marker sliding. All of it is CSS or a few lines of script.
+- **Live is alive.** Every section answers: panels blend, roles unfold, headings soften, scenes act out their steps.
+- **Movement ends.** What starts by itself rests within 5 seconds: the emblem's glints, one request between the servers. Nothing loops, except the emblem while Live loads and typing dots while someone is "typing". Anything longer has a button that starts and stops it.
+- **The visitor comes first.** Movement never delays, blocks or takes over scrolling. A press, a key or a scroll finishes the change between modes at once.
+- **Text is always there.** Only decoration may wait for scrolling. Words and controls never fade in.
+- Move with `transform` and `opacity`. Anything else, such as the gradient edge, has to be measured on a slowed CPU first.
+- Canvases stop drawing when nothing changes, off screen and in a hidden tab.
+- With reduced motion, every change is immediate, the emblem and scenes hold still, and every demo still gives its result.
 
 ## Words
 
@@ -94,7 +100,9 @@ A demo does the real thing in small. The leak tracer really marks the picture an
 
 ## Never
 
-Fake terminals, falling snow, skill bars, typing headlines, glow gradients, game characters, logos of technologies, statistics about the site itself, arrows after link text, or entrances triggered by scrolling.
+Fake terminals, falling snow, skill bars, typing headlines, glow gradients, game characters, logos of technologies, statistics about the site itself, arrows after link text, text that stays hidden until you scroll to it, or scrolling that is slowed or held.
+
+A glow gradient is a coloured blur behind something to make it look exciting. The gradient edge between Frozen and Live isn't one: it is there only during the change.
 
 ## Using these files
 

@@ -116,9 +116,13 @@ Email me, LinkedIn, GitHub. The CV joins them when it is ready.
 
 ## Project pages
 
-Each project page is a spec sheet: facts, a diagram you step through, and five rows that open. What each
+Each project page is a spec sheet: a scene with steps you go through, the demo, facts, and five rows that open. What each
 part does is in [design.md](design.md#project-pages). The facts, steps and rows together are 300 to 400
 words. The summary under the title is the copy from the Work table.
+
+Button under the steps, in Live only: **Play the steps**, and **Stop** while they play. Playtest access has
+versions instead of steps, so it has no button. The page ends with a link to the next project in the order of
+the Work table, "Next: Playtest access", and the last one leads back to the first.
 
 ### Leak tracing
 

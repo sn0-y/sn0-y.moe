@@ -1,5 +1,7 @@
-The emblem turns while Live loads, then grows and clears to show the page.
+The emblem turns during the change between Frozen and Live, in both directions, while the gradient edge spreads.
 
-Show it for as long as the code takes, and for at least one full turn (about 1.3 seconds) so a fast connection doesn't flash it. It covers the page in the `ground` of the theme you're leaving. Set `data-done` to clear it and remove it after `duration-thaw`.
+One turn, about 1.3 seconds, is the whole change. Going Live keeps the emblem turning for as long as the code takes, and Escape gives up on it. Once the code is there, a press, a key or a scroll finishes the change at once.
 
-With reduced motion the emblem stays still and there is no minimum wait. No percentage, no message: the only words are for screen readers.
+A page that opens with Live already chosen doesn't show it: it opens in Live's colours, and the demos replace their stills when they are ready.
+
+With reduced motion the emblem stays still, there is no gradient and no minimum wait. No percentage, no message: the only words are for screen readers.
