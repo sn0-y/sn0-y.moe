@@ -31,7 +31,7 @@ Button: **See the work**. Switch: **Frozen / Live**.
 | 1 | Leak tracing | Every picture is marked for the person who receives it. If it leaks, the mark says who had it. | FR-09 | General technique, never client code |
 | 2 | Playtest access | Staff import the sign-up sheet, chosen testers get their role, and each one collects their own key. | FR-12 | Used for Fate Trigger and Strinova |
 | 3 | Honeypot | Catches hacked accounts that post scams. A trap channel gives them away, and known scam pictures are recognised even after someone changes them. I built it, and it will soon run in Game Test Pilot and Ordinary Oddness. | FR-11 | Own work, inspired by communities the owner has worked for. Not in use yet on 22 December 2026; change the last sentence when it is |
-| 4 | Floe Modmail | A support desk for Discord communities, in development. Members write to one bot, and staff answer from a dashboard. | FR-08 | Own product |
+| 4 | Floe Modmail | A support desk for Discord communities, in development. Members write to one bot, and staff answer from a dashboard. | FR-08 | Own product. _confirm:_ today staff answer in Discord, and the dashboard is for reading and settings |
 | 5 | Prize draw | A fair draw for a community challenge. Every day you check in is one more ticket, and the result is fixed before the race is shown. | FR-07 | Made for Game Test Pilot |
 | 6 | Map Assistant | A map planner for Strinova players. I am its second-highest contributor. This small version is drawn for this site. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
 
@@ -123,11 +123,11 @@ words. The summary under the title is the copy from the Work table.
 | Kind | Discord bot |
 | Handles | Images only |
 | A trace gives | The picture, whose copy it was, and when they opened it |
-| Stack | _confirm_ |
+| Stack | TypeScript, discord.js, Sapphire, PostgreSQL, S3, sharp |
 
 **Follow a picture**
 
-1. **Upload.** A tester posts a screenshot. The bot takes it and stores it in the database under a media ID.
+1. **Upload.** A tester posts a screenshot. The bot takes it and stores it under a media ID.
 2. **Button.** The chat gets a message with a button. The picture itself isn't shown.
 3. **Open.** Another tester presses the button, and the bot queues a watermark job for them.
 4. **Mark.** The job marks their copy with a viewer ID, made for that one person and that one picture.
@@ -157,7 +157,8 @@ so the bot does one thing, and does it for pictures only.
 
 **What happened next**
 
-Testers can share screenshots again (_confirm_), and a leaked one can be traced. Video is still unsolved. The demo on this page uses a general technique I
+Testers can share screenshots again (_confirm_), and a leaked one can be traced. Video is still unsolved.
+The demo on this page uses a general technique I
 wrote for this site, not the one the bot uses. You can mark a picture, leak it, and then try to hide who
 did it.
 
@@ -170,7 +171,7 @@ did it.
 | Kind | Discord bot |
 | Versions | Three |
 | Gives out | Roles, test accounts or keys |
-| Stack | _confirm_ |
+| Stack | TypeScript, discord.js, Spraxium |
 
 **Choose a version**
 
@@ -217,7 +218,7 @@ tester collecting a key.
 | Kind | Discord bot |
 | Watches | One trap channel, and every picture posted anywhere else |
 | Compares | Picture hashes |
-| Stack | _confirm_ |
+| Stack | discord.js, sharp, SQLite |
 
 **Follow a scam**
 
@@ -262,16 +263,16 @@ this page you can change a scam picture and see whether the bot still recognises
 | Status | In development |
 | For | Communities of any size |
 | Kind | Discord bot, API and dashboard |
-| Works now | Basic modmail, dashboard, cache and configuration |
+| Works now | Private messages, reading and settings on the dashboard |
 | Built for | Millions of members |
-| Stack | _confirm_ |
+| Stack | TypeScript, Bun, Spraxium, Next.js, Elysia, PostgreSQL, Redis |
 
 **Follow a message**
 
 1. **Write.** A member sends the bot a message. They don't need to know who is on duty.
 2. **Look up.** The API finds what belongs to that member. Lookups are built to stay quick as a community grows.
-3. **Read.** The conversation opens on the dashboard, where staff can see it together.
-4. **Answer.** Staff reply from the dashboard, and the bot delivers the reply to the member.
+3. **Answer.** Staff reply from a private forum post in Discord, and the bot delivers the reply to the member.
+4. **Read back.** The whole conversation is on the dashboard, notes between staff included.
 
 **Who needed it**
 
@@ -286,8 +287,9 @@ of the essentials behind a paywall.
 
 **What I built**
 
-A support desk in three parts. The bot talks to members, the dashboard is where staff work, and an API sits
-between them. The basics work today: conversations, the dashboard, a cache and the configuration.
+A support desk in three parts: a bot, a dashboard and an API. The bot carries messages between members and
+staff. The dashboard is where staff find past conversations and change the settings. Not everything on my own
+list is there yet. Snippets, for example, aren't built.
 
 **One hard decision**
 
@@ -310,45 +312,44 @@ at the same time, and see what each side sees.
 | Kind | Web app |
 | Takes in | A CSV file: user ID, username, days |
 | Shortlist | 40 people |
-| Race groups | 8 people each |
-| Stack | _confirm_ |
+| Races | Five, with eight people in each |
+| Winners | 20, the first four in each race |
+| Stack | TypeScript, React, Elysia, SQLite |
 
 **Follow a ticket**
 
 1. **Check in.** A member posts a screenshot of their score for the day.
 2. **Count.** Our utility bot exports the messages to a zip file, small enough for an AI agent to read. That gives a tally of the days each person checked in.
 3. **Shortlist.** The site takes the list and draws 40 people from it. More days means a better chance.
-4. **Group.** The 40 are divided into groups of eight.
-5. **Roll.** When the start button is pressed, everyone rolls a random number, and that settles the winner.
-6. **Race.** The race plays out the result.
+4. **Group.** The 40 are shuffled into five groups of eight.
+5. **Roll.** When the start button is pressed, random numbers settle that race's finishing order.
+6. **Race.** Eight minecarts play out that result, and the first four win.
 
 **Who needed it**
 
 Game Test Pilot, during an event it ran with partner communities. Everyone played the same daily game and
-competed for a prize pool. This draw was for the bonus competition beside it, a giveaway for people who
-checked in every day.
+competed for a prize pool. This draw was for the bonus beside it, a giveaway that rewarded daily check-ins.
 
 **What was going wrong**
 
 The check-ins were screenshots in a chat. Before anyone could win, somebody had to work out who had posted
-and on how many days. The draw also had to reward people who kept coming back, without shutting out those
-who missed a day.
+and on how many days. The draw also had to favour people who kept coming back.
 
 **What I built**
 
-The path from chat to winner. The bot gets the messages out, the tally becomes a small CSV file, and the
-site does the rest: it imports the list, draws the shortlist, makes the groups and runs the race.
+The path from chat to winner. Each day checked in is one ticket for the shortlist. After that everyone is equal, with
+the same chance in their race. If a winner turns out not to be eligible, the place goes to the next one in that race.
 
 **One hard decision**
 
 Settling the result before anything moves. A race is more fun to watch than a name on a screen, but it must
-not decide who wins. So the random numbers come first and the race only shows them. It can be as dramatic as
-it likes and change nothing.
+not decide who wins. So the random numbers come first and the race only shows them. A cart can be a front
+runner or a closer, but that only changes how it gets to its place, never which place it gets.
 
 **What happened next**
 
-_confirm: how the draw went._ It was a fun side project, and I made the race look like a horse racing game
-to keep people watching. The demo on this page is a small version. Enter some names and start it.
+_confirm: how the draw went._ It was a fun side project, and I borrowed the running styles from horse racing
+games to keep people watching. The demo on this page is a small version. Enter some names and start it.
 
 ### Map Assistant
 
