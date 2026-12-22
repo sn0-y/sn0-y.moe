@@ -1,0 +1,69 @@
+/* The honeypot, as a still and as a demo. */
+.honeypot {
+	display: grid;
+	gap: 28px;
+}
+.post {
+	display: grid;
+	gap: 18px;
+	align-content: start;
+	min-width: 0;
+}
+.post :is(img, canvas) {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--radius-picture);
+}
+.label {
+	margin-bottom: 8px;
+	color: var(--ink-muted);
+	font-size: 14px;
+}
+.post :global(.s-chip) {
+	min-height: var(--target);
+}
+.hashes {
+	display: flex;
+	gap: 28px;
+	margin-bottom: 16px;
+}
+.squares {
+	display: grid;
+	grid-template-columns: repeat(8, 1fr);
+	gap: 2px;
+	width: 112px;
+	height: 112px;
+}
+.squares i {
+	border-radius: 2px;
+	background: var(--line);
+	transition: background-color 0.2s;
+}
+.squares [data-dark="true"] {
+	background: var(--ink);
+}
+.squares [data-differs="true"] {
+	box-shadow:
+		0 0 0 2px var(--ground),
+		0 0 0 3.5px var(--danger);
+}
+.verdict {
+	margin-block: 18px 8px;
+}
+.log li {
+	margin-top: 4px;
+}
+@media (min-width: 760px) {
+	.honeypot {
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+		gap: 40px;
+	}
+	.post :global(.s-chip) {
+		min-height: 40px;
+	}
+	.squares {
+		width: 132px;
+		height: 132px;
+	}
+}

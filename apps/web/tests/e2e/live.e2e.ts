@@ -11,6 +11,8 @@ const slot = (page: Page, name: string) =>
 	page.locator(`[data-demo="${name}"]`);
 const demo = (page: Page, name: string) =>
 	slot(page, name).getByRole("button", { name: "Press" });
+const mirror = (page: Page) =>
+	slot(page, "honeypot").getByRole("button", { name: "Mirror" });
 const loading = (page: Page) => page.locator(".s-loading");
 const savedMode = (page: Page) =>
 	page.evaluate(() => localStorage.getItem("mode"));
@@ -361,7 +363,7 @@ test("when Live fails partway, everything already started is stopped", async ({
 
 	await page.evaluate(() => Object.assign(window, { mended: true }));
 	await goLive(page);
-	await expect(demo(page, "honeypot")).toBeVisible();
+	await expect(mirror(page)).toBeVisible();
 });
 
 for (const [when, breakIt] of [
@@ -415,8 +417,8 @@ for (const [when, breakIt] of [
 		await expect(mode(page)).toBeChecked();
 		await expect(page.getByText(FAILED)).toHaveCount(0);
 		await page.getByRole("radio", { name: "Honeypot" }).check();
-		await demo(page, "honeypot").click();
-		await expect(slot(page, "honeypot")).toContainText("Pressed 1 time");
+		await mirror(page).click();
+		await expect(slot(page, "honeypot")).toContainText("Slipped past");
 
 		await mode(page).click();
 		await expectFrozen(page);
@@ -446,7 +448,7 @@ test("one demo that can't stop doesn't keep the others running", async ({
 		["Prize draw", "race"],
 	] as const) {
 		await page.getByRole("radio", { name: title }).check();
-		await expect(demo(page, name)).toBeVisible();
+		await expect(slot(page, name).getByRole("button").first()).toBeVisible();
 	}
 	await mode(page).click();
 	await expectFrozen(page);
@@ -463,7 +465,7 @@ test("a demo keeps its state while another project or theme is chosen", async ({
 	await demo(page, "leak").click();
 	await demo(page, "leak").click();
 	await page.getByRole("radio", { name: "Honeypot" }).check();
-	await expect(slot(page, "honeypot")).toContainText("Pressed 0 times");
+	await expect(slot(page, "honeypot")).toContainText("Caught by its picture");
 	await page.getByRole("switch", { name: "Dark theme" }).click();
 	expect(await themeOf(page)).toBe("live-dark");
 	await page.getByRole("radio", { name: "Leak tracing" }).check();
