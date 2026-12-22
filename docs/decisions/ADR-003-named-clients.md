@@ -26,3 +26,6 @@ this repo. Any other client is "one more under NDA".
 The owner cleared two more names: Marvel Rivals and Neverness to Everness. They are games whose official
 Discord servers the owner moderated, not clients, so name them only for that public role. The list of
 clients above doesn't change.
+
+The owner also cleared Wuthering Waves, for their current role as a moderator of its official Discord
+server. Name it only for that role.
