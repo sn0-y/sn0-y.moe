@@ -18,7 +18,7 @@ export default function floe(el, live = true) {
   let timer; add(() => clearTimeout(timer));
   function draw() {
     const t = T[cur];
-    q('.fl__tabs').innerHTML = live ? T.map((x, i) => '<button type="button" data-t="' + i + '" aria-pressed="' + (i === cur) + '">' + x.who + (x.open ? (x.log[x.log.length - 1][0] === 'them' ? '<i aria-label="waiting"></i>' : '') : '<em>closed</em>') + '</button>').join('') : '<p class="q">Staff, on the dashboard</p>';
+    q('.fl__tabs').innerHTML = live ? T.map((x, i) => '<button type="button" data-t="' + i + '" aria-pressed="' + (i === cur) + '">' + x.who + (x.open ? (x.log[x.log.length - 1][0] === 'them' ? '<i aria-label="waiting"></i>' : '') : '<em>closed</em>') + '</button>').join('') : '<p class="q">Staff, in a Discord ticket</p>';
     const bubble = (m, side) => m[0] === 'sys' ? '<p class="fl__sys">' + m[1] + '</p>' : '<div class="fl__b" data-k="' + m[0] + '" data-mine="' + ((side === 'm') === (m[0] === 'them') ? 'yes' : 'no') + '">' + (m[0] === 'note' ? '<small>Staff only, not sent</small>' : m[0] === 'staff' ? '<small>' + (side === 'm' && m[3] ? 'Staff' : m[2] + (m[3] ? ', sent anonymously' : '')) + '</small>' : '') + '<span>' + esc(m[1]) + '</span></div>';
     q('[data-l=m]').innerHTML = t.log.filter((m) => m[0] !== 'note').map((m) => bubble(m, 'm')).join('');
     q('[data-l=s]').innerHTML = t.log.map((m) => bubble(m, 's')).join('') + (typing ? '<div class="fl__b fl__dots" data-k="them" data-mine="no"><span><i></i><i></i><i></i></span></div>' : '');

@@ -58,6 +58,15 @@ One family, Geologica, in one 29 KB file. Its sharpness axis, `SHRP`, cuts the e
 - Lines of text stop at `measure`.
 - Pages fit from 320px up, with no sideways scrolling.
 
+## Spec sheets
+
+A project page is a spec sheet, not an article. It uses the parts that already exist:
+
+- Facts are a two-column list with hairlines: label in `ink-muted`, value in `ink`. No box and no icons.
+- The diagram is a Picker laid out in a row. `mark` shows the chosen step, and only that.
+- Questions are Folds.
+- The demo is the one from the home page, not a second version.
+
 ## Motion
 
 - Frozen never moves. The stylesheet enforces it.
@@ -72,7 +81,7 @@ Write as Snowy, in the first person, in plain words. Say what was built and for 
 - The brand leads. The full name is a small line on the first screen.
 - It is a gallery, so never ask for work: no "looking for", no "hire me", no job title under the name.
 - Name actions exactly: "Start race", "Close thread". Problems say what to do next.
-- Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness may be named. Any other client is "one more under NDA", in text, alt text, file names and source.
+- Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness may be named. Any other client is "one more under NDA", in text, alt text, file names and source. Partners listed in [ADR-003](../decisions/ADR-003-named-clients.md) may be named with the Prize draw only.
 - People in demos are made up: Amna, Bilal, Chen, Dana, Emir, Farah.
 
 ## Demos
