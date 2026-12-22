@@ -1,0 +1,100 @@
+.planner {
+	display: grid;
+	gap: 14px;
+}
+.tools {
+	min-width: 0;
+}
+.tools button {
+	min-height: var(--target);
+}
+.map {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.board {
+	position: relative;
+}
+/* As large as the map, so that focusing it brings the whole map into view. */
+.aim {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	pointer-events: none;
+}
+.aim:focus-visible + .map {
+	outline: 3px solid var(--link);
+	outline-offset: 3px;
+}
+/* Only here: a finger dragged across the still has to scroll the page. */
+.live {
+	cursor: crosshair;
+	touch-action: none;
+	user-select: none;
+}
+.map text {
+	fill: var(--ink-muted);
+	font: 600 15px var(--font-sans);
+}
+.room {
+	fill: var(--ice);
+}
+.hall {
+	fill: none;
+	stroke: var(--ice);
+	stroke-width: 26;
+}
+.map [data-colour] {
+	color: var(--ink);
+}
+.map [data-colour="1"] {
+	color: var(--link);
+}
+.map [data-colour="2"] {
+	color: var(--danger);
+}
+.route {
+	fill: none;
+	stroke: currentColor;
+	stroke-dasharray: 1 10;
+	stroke-linecap: round;
+	stroke-width: 4;
+}
+.start {
+	fill: currentColor;
+}
+.smoke {
+	fill: var(--ink-muted);
+	opacity: 0.35;
+}
+.smokeCentre {
+	fill: var(--ink-muted);
+}
+.goal {
+	fill: var(--mark);
+	stroke: var(--ink);
+	stroke-linejoin: round;
+	stroke-width: 3;
+}
+.danger {
+	fill: var(--danger);
+}
+.dangerMark {
+	stroke: var(--ground);
+	stroke-linecap: round;
+	stroke-width: 3;
+}
+.player {
+	fill: var(--mark);
+	stroke: var(--ground);
+	stroke-width: 3;
+}
+.cross {
+	stroke: var(--ink);
+	stroke-linecap: round;
+	stroke-width: 3;
+}
