@@ -1,0 +1,87 @@
+.access {
+	display: grid;
+	gap: 32px;
+}
+.sheet {
+	margin-top: 8px;
+}
+.sheet li {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	min-height: 52px;
+	border-top: 1px solid var(--line);
+}
+.name {
+	flex: 1;
+	font: 500 17px var(--font-sans);
+}
+button.name {
+	min-height: var(--target);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	text-align: left;
+	cursor: pointer;
+}
+.me .name {
+	font-weight: 700;
+}
+/* Underlined too, so it isn't only the weight that says who you are. */
+button.name[aria-pressed="true"] {
+	text-decoration: underline;
+	text-decoration-thickness: 3px;
+	text-decoration-color: var(--mark);
+	text-underline-offset: 0.36em;
+}
+.role {
+	min-width: 58px;
+	text-align: right;
+}
+.message {
+	margin-top: 8px;
+	padding-left: 16px;
+	border-left: 3px solid var(--mark);
+}
+.message p {
+	margin-top: 2px;
+}
+.actions {
+	margin-top: 14px;
+}
+/* As tall as its longest answer, so nothing below it moves. */
+.answer {
+	min-height: 104px;
+	margin-block: 20px;
+	border-color: var(--line);
+}
+.answer code {
+	display: inline-block;
+	margin-top: 4px;
+	font: 700 22px var(--font-sans);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.04em;
+}
+.log {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	min-height: var(--target);
+}
+.log span {
+	margin-left: auto;
+}
+.access :global(.s-chip) {
+	min-height: var(--target);
+}
+.lines {
+	font-size: 15px;
+	line-height: 1.7;
+}
+@media (min-width: 760px) {
+	.access {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: 48px;
+	}
+}

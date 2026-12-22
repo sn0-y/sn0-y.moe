@@ -1,0 +1,217 @@
+.map {
+	--cube: 42px;
+	position: relative;
+	/* Up a little, because the captions hang below the lowest cubes. */
+	top: -14px;
+	height: 470px;
+}
+.lines {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.lines line {
+	opacity: 0.45;
+	stroke: var(--line-strong);
+	stroke-width: 1.5;
+	vector-effect: non-scaling-stroke;
+	transition:
+		opacity 0.25s,
+		stroke-width 0.25s;
+}
+.lines line[data-cut] {
+	opacity: 0.4;
+	stroke-dasharray: 3 7;
+}
+.lines line[data-followed] {
+	opacity: 1;
+	stroke: var(--mark);
+	stroke-width: 3;
+}
+
+.dots i {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	margin: -5px;
+	border-radius: 50%;
+	background: var(--mark);
+	opacity: 0;
+	/* The third dot arrives when TRIP in Demo.tsx is over. */
+	animation: go 1.12s linear;
+}
+.dots[data-refused] i {
+	background: var(--danger);
+	animation-name: turned-away;
+}
+.dots i:nth-child(2) {
+	animation-delay: 0.14s;
+}
+.dots i:nth-child(3) {
+	animation-delay: 0.28s;
+}
+@keyframes go {
+	from {
+		left: var(--x0);
+		top: var(--y0);
+		opacity: 1;
+	}
+	to {
+		left: var(--x1);
+		top: var(--y1);
+		opacity: 1;
+	}
+}
+@keyframes turned-away {
+	from,
+	to {
+		left: var(--x0);
+		top: var(--y0);
+		opacity: 1;
+	}
+	60% {
+		left: calc(var(--x0) + (var(--x1) - var(--x0)) * 0.6);
+		top: calc(var(--y0) + (var(--y1) - var(--y0)) * 0.6);
+		opacity: 1;
+	}
+}
+
+/* The middle of the cube stands on the spot, where the lines meet. */
+.part {
+	position: absolute;
+	width: 104px;
+	margin-left: -52px;
+	font-size: 12.5px;
+	line-height: 1.35;
+	text-align: center;
+	transform: translateY(calc(var(--cube) / -2));
+}
+.part,
+.part button {
+	display: grid;
+	justify-items: center;
+}
+.part button {
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.part svg {
+	width: var(--cube);
+	height: var(--cube);
+	overflow: visible;
+	transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.part g {
+	transition: opacity 0.3s;
+}
+.part strong,
+.part span {
+	padding: 0 6px;
+	border-radius: 6px;
+	background: var(--ground);
+}
+.part strong {
+	margin-top: 6px;
+	font-size: 14px;
+	font-weight: 650;
+}
+.part span {
+	color: var(--ink-muted);
+}
+.server {
+	--cube: 70px;
+	width: 140px;
+	margin-left: -70px;
+}
+.part[data-arrival="arrived"] svg {
+	animation: arrive 0.7s ease-out;
+}
+.part[data-arrival="refused"] svg {
+	animation: shake 0.4s;
+}
+@keyframes arrive {
+	40% {
+		transform: scale(1.14);
+	}
+}
+@keyframes shake {
+	25% {
+		transform: translateX(-5px);
+	}
+	75% {
+		transform: translateX(5px);
+	}
+}
+.part button:hover svg {
+	transform: scale(1.07);
+}
+.part button[aria-checked="false"] svg {
+	transform: scale(0.86) rotate(-14deg);
+}
+.part button[aria-checked="false"] g {
+	opacity: 0.28;
+}
+.part button[aria-checked="false"] strong {
+	text-decoration: line-through;
+}
+.stories {
+	margin-top: 36px;
+}
+.stories button {
+	min-height: var(--target);
+}
+.say {
+	max-width: 36em;
+	margin-top: 58px;
+	font-size: 18px;
+	line-height: 1.5;
+}
+/* Room for the longest answer, so the page below doesn't jump. */
+.stories + .say {
+	min-height: 135px;
+	margin-top: 22px;
+}
+
+@media (max-width: 359px) {
+	/* Captions take three lines here. */
+	.stories {
+		margin-top: 54px;
+	}
+	.part:not(.server) {
+		width: 88px;
+		margin-left: -44px;
+	}
+	/* So the two workers don't cover each other. */
+	.server {
+		width: 124px;
+		margin-left: -62px;
+	}
+}
+@media (min-width: 760px) {
+	.map {
+		--cube: 52px;
+		top: -8px;
+		height: 500px;
+	}
+	.part {
+		width: 190px;
+		margin-left: -95px;
+		font-size: 14px;
+	}
+	.part strong {
+		font-size: 16px;
+	}
+	.server {
+		--cube: 86px;
+	}
+	.stories + .say {
+		min-height: 81px;
+	}
+}

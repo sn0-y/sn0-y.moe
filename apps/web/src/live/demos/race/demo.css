@@ -1,0 +1,80 @@
+/* Side by side once the demo itself has the room, because the list of projects takes some of the page. */
+.race {
+	container-type: inline-size;
+}
+.race__sides {
+	display: grid;
+	gap: 28px;
+}
+.race__people {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.race__people legend {
+	margin-bottom: 8px;
+	padding: 0;
+	color: var(--ink-muted);
+}
+.race__people ul {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.race__people li {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 1ch;
+	gap: 10px;
+	align-items: center;
+	font-variant-numeric: tabular-nums;
+}
+.race__people .s-input {
+	width: 100%;
+	padding-inline: 10px;
+}
+.race__people [type="range"] {
+	width: 100%;
+	height: var(--target);
+	margin: 0;
+	accent-color: var(--mark);
+	cursor: pointer;
+}
+.race canvas {
+	display: block;
+	width: 100%;
+	height: 56cqi;
+	min-height: 270px;
+	max-height: 330px;
+}
+/* Room for two lines, so the page below stays where it is when the message changes. */
+.race__bar {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	min-height: 50px;
+	margin-top: 12px;
+}
+.race__bar button {
+	flex: none;
+}
+.race__bar p {
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+@container (min-width: 640px) {
+	.race__sides {
+		grid-template-columns: 240px minmax(0, 1fr);
+		gap: 32px;
+	}
+	.race__people li {
+		grid-template-columns: 104px minmax(0, 1fr) 1ch;
+	}
+	/* 56% of its own column, not of the whole demo. */
+	.race canvas {
+		height: calc((100cqi - 272px) * 0.56);
+	}
+}
