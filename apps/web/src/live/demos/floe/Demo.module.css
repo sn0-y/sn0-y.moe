@@ -1,0 +1,160 @@
+.desk {
+	display: grid;
+	gap: 28px;
+}
+.side {
+	position: relative;
+	display: grid;
+	grid-template-rows: minmax(44px, auto) 1fr;
+	align-content: start;
+	gap: 12px;
+	min-width: 0;
+}
+.side > p:first-child {
+	align-self: center;
+}
+
+/* The still shows its whole conversation. Live keeps its height as the conversation grows. */
+.log {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.scrolls {
+	height: 210px;
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+.bubble {
+	align-self: flex-start;
+	max-width: 86%;
+}
+.bubble small {
+	display: block;
+	margin: 0 14px 2px;
+	color: var(--ink-muted);
+	font-size: 13px;
+}
+.bubble > span {
+	display: block;
+	padding: 8px 14px;
+	border-radius: var(--radius-bubble);
+	background: var(--ice);
+	font-size: 15px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+.mine {
+	align-self: flex-end;
+}
+.mine small {
+	text-align: right;
+}
+.mine > span {
+	background: var(--ink);
+	color: var(--ground);
+}
+.note > span {
+	border: 1.5px dashed var(--line-strong);
+	background: none;
+	color: var(--ink);
+}
+.system {
+	align-self: center;
+	color: var(--ink-muted);
+	font-size: 14px;
+	text-align: center;
+}
+
+.threads {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 20px;
+	min-width: 0;
+}
+.threads button {
+	position: relative;
+	min-height: var(--target);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink-muted);
+	font: 600 16px var(--font-sans);
+	cursor: pointer;
+}
+.threads button[aria-pressed="true"] {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: var(--mark);
+	text-decoration-thickness: 3px;
+	text-underline-offset: 0.36em;
+}
+.threads i {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-left: 6px;
+	border-radius: 50%;
+	background: var(--mark);
+	vertical-align: middle;
+}
+.threads em {
+	margin-left: 6px;
+	font: 400 13px var(--font-sans);
+}
+.send {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+}
+.send button {
+	padding-inline: 18px;
+}
+
+/* A small moving mark for a person writing. It stands still with reduced motion. */
+.typing > span {
+	position: relative;
+	display: flex;
+	gap: 4px;
+	padding: 14px;
+}
+.typing i {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--ink-muted);
+	animation: dot 1s infinite;
+}
+.typing i:nth-of-type(2) {
+	animation-delay: 0.15s;
+}
+.typing i:nth-of-type(3) {
+	animation-delay: 0.3s;
+}
+@keyframes dot {
+	40% {
+		transform: translateY(-4px);
+	}
+}
+
+@media (max-width: 759px) {
+	/* Easier to press with a thumb. */
+	.side :global(.s-chip) {
+		min-height: var(--target);
+	}
+}
+@media (min-width: 760px) {
+	.desk {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	}
+	.scrolls {
+		height: 260px;
+	}
+}
+@media (min-width: 900px) {
+	.desk {
+		gap: 40px;
+	}
+}
