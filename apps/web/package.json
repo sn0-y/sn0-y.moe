@@ -1,0 +1,26 @@
+{
+	"name": "web",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"check-types": "astro check",
+		"preview": "astro preview",
+		"astro": "astro",
+		"test:e2e": "playwright install --only-shell chromium && playwright test"
+	},
+	"dependencies": {
+		"@astrojs/preact": "^6.1.7",
+		"astro": "^7.5.2",
+		"preact": "^11.3.0"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@playwright/test": "^1.66.1",
+		"@portfolio/config": "workspace:*",
+		"@types/bun": "^1.5.0",
+		"typescript": "catalog:"
+	}
+}

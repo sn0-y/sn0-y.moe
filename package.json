@@ -1,0 +1,30 @@
+{
+	"name": "sn0-y-moe",
+	"private": true,
+	"workspaces": {
+		"packages": [
+			"apps/*",
+			"packages/*"
+		],
+		"catalog": {
+			"typescript": "^6.0.3"
+		}
+	},
+	"type": "module",
+	"scripts": {
+		"dev": "turbo run dev",
+		"build": "turbo run build",
+		"check-types": "turbo run check-types",
+		"dev:web": "turbo run dev -F web --",
+		"check": "biome check --write .",
+		"test:e2e": "bun run --cwd apps/web test:e2e"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.11",
+		"@portfolio/config": "workspace:*",
+		"@types/node": "^26.6.12",
+		"turbo": "^2.11.15",
+		"typescript": "catalog:"
+	},
+	"packageManager": "bun@1.4.5"
+}

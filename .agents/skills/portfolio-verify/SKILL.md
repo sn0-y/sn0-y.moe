@@ -57,4 +57,5 @@ Stack-specific traps learned on this project:
 - `astro check` doesn't support TypeScript 7 yet. Keep `typescript` on 6.
 - `bun:test` types need `@types/bun` and `"types": ["bun"]` in `tsconfig.json`.
 - `bun test` also runs `*.spec.ts`. Name Playwright files `*.e2e.ts`.
-- Biome leaves out `docs`: the prototype there isn't shipped.
+- Biome checks only `apps`, `packages` and the root JSON files. Don't widen it: it would rewrite the
+  method, skills and issue templates.

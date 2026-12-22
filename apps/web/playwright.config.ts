@@ -1,0 +1,24 @@
+import { createHash } from "node:crypto";
+import { defineConfig, devices } from "@playwright/test";
+
+// Each checkout gets its own port, so sessions in different worktrees don't collide.
+const hash = createHash("sha256")
+	.update(import.meta.dirname)
+	.digest();
+const port = 20000 + (hash.readUInt16BE() % 10000);
+const url = `http://127.0.0.1:${port}`;
+
+export default defineConfig({
+	testDir: "tests/e2e",
+	// Not *.spec.ts: `bun test` would run those too.
+	testMatch: "*.e2e.ts",
+	forbidOnly: Boolean(process.env.CI),
+	reporter: "list",
+	use: { baseURL: url },
+	projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
+	webServer: {
+		command: `bun run build && bun run preview --host 127.0.0.1 --port ${port}`,
+		url,
+		reuseExistingServer: false,
+	},
+});

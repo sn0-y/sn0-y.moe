@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: draft, frozen when its PR is merged · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: frozen on 22 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
