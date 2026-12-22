@@ -361,7 +361,7 @@ def init(args):
         "workspace": {"pass_env": BASE_ENV + preset["env"], "env": {}},
         "guard": {"deny": DENY, "protected_paths": []},
         "ui": {"enabled": ui, "paths": ui_paths, "widths": [390, 768, 1440]},
-        "review": {"bot": bot, "rerun": "/review" if "qodo" in bot else ""},
+        "review": {"bot": bot, "rerun": "/qodo-review" if "qodo" in bot else ""},
         "usage": {"command": preset.get("usage", "npx -y cclimits@latest"), "limit": 80},
     }
     save(cfg)
