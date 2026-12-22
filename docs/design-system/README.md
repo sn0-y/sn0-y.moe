@@ -81,7 +81,7 @@ Write as Snowy, in the first person, in plain words. Say what was built and for 
 - The brand leads. The full name is a small line on the first screen.
 - It is a gallery, so never ask for work: no "looking for", no "hire me", no job title under the name.
 - Name actions exactly: "Start race", "Close thread". Problems say what to do next.
-- Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness may be named. Any other client is "one more under NDA", in text, alt text, file names and source.
+- Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness may be named. Any other client is "one more under NDA", in text, alt text, file names and source. Partners listed in [ADR-003](../decisions/ADR-003-named-clients.md) may be named with the Prize draw only.
 - People in demos are made up: Amna, Bilal, Chen, Dana, Emir, Farah.
 
 ## Demos

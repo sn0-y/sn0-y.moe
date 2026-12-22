@@ -4,7 +4,8 @@ The copy on the approved page, Version 6, 22 December 2026. Change it here first
 Facts marked _confirm_ need the owner's answer before release.
 
 Clients that may be named: Strinova, Fate Trigger, Game Test Pilot, Ordinary Oddness. Any other is
-"one more under NDA". See [ADR-003](decisions/ADR-003-named-clients.md).
+"one more under NDA". Partners of the Prize draw event may be named with it: aimdle.gg, the official Valorant
+Discord server and the Valorant LFG server. See [ADR-003](decisions/ADR-003-named-clients.md).
 
 ## Page order
 
@@ -30,9 +31,9 @@ Button: **See the work**. Switch: **Frozen / Live**.
 | --- | --- | --- | --- | --- |
 | 1 | Leak tracing | Every picture is marked for the person who receives it. If it leaks, the mark says who had it. | FR-09 | General technique, never client code |
 | 2 | Playtest access | Staff import the sign-up sheet, chosen testers get their role, and each one collects their own key. | FR-12 | Used for Fate Trigger and Strinova |
-| 3 | Honeypot | Catches hacked accounts that post scams. A trap channel gives them away, and known scam pictures are recognised even after someone changes them. I built it, and it will soon run in Game Test Pilot and Ordinary Oddness. | FR-11 | Own work, inspired by communities the owner has worked for. Not in use yet on 22 December 2026; change the last sentence when it is |
-| 4 | Floe Modmail | A support desk for Discord communities, in development. Members write to one bot, and staff answer from a dashboard. | FR-08 | Own product. _confirm:_ today staff answer in Discord, and the dashboard is for reading and settings |
-| 5 | Prize draw | A fair draw for a community challenge. Every day you check in is one more ticket, and the result is fixed before the race is shown. | FR-07 | Made for Game Test Pilot |
+| 3 | Honeypot | Catches hacked accounts that post scams. A trap channel gives them away, and known scam pictures are recognised even after someone changes them. I built it, it is in use, and it will soon run in Game Test Pilot and Ordinary Oddness too. | FR-11 | Own work, inspired by communities the owner has worked for. Change the last sentence when it runs in those two |
+| 4 | Floe Modmail | A support desk for Discord communities, in development. Members write to one bot, staff answer in a ticket inside Discord, and a dashboard keeps every conversation. | FR-08 | Own product. Staff never answer from the dashboard |
+| 5 | Prize draw | A fair draw for a community challenge. Every day you check in is one more ticket, and the result is fixed before the race is shown. | FR-07 | Made for Game Test Pilot and its event partners |
 | 6 | Map Assistant | A map planner for Strinova players. I am its second-highest contributor. This small version is drawn for this site. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
 
 Under each still: "Go live to use this one."
@@ -123,12 +124,12 @@ words. The summary under the title is the copy from the Work table.
 | Kind | Discord bot |
 | Handles | Images only |
 | A trace gives | The picture, whose copy it was, and when they opened it |
-| Stack | TypeScript, discord.js, Sapphire, PostgreSQL, S3, sharp |
+| Stack | TypeScript, discord.js, Sapphire, PostgreSQL, S3, sharp, bwip-js |
 
 **Follow a picture**
 
-1. **Upload.** A tester posts a screenshot. The bot takes it and stores it under a media ID.
-2. **Button.** The chat gets a message with a button. The picture itself isn't shown.
+1. **Upload.** A tester posts a screenshot. The bot takes it, keeps it in S3 storage and tracks it in a database under a media ID.
+2. **Button.** The chat gets a message with a button, tied to that media ID. The picture itself isn't shown.
 3. **Open.** Another tester presses the button, and the bot queues a watermark job for them.
 4. **Mark.** The job marks their copy with a viewer ID, made for that one person and that one picture.
 5. **Trace.** If the copy turns up outside, the ID leads back to the picture, the person and the time.
@@ -157,10 +158,9 @@ so the bot does one thing, and does it for pictures only.
 
 **What happened next**
 
-Testers can share screenshots again (_confirm_), and a leaked one can be traced. Video is still unsolved.
-The demo on this page uses a general technique I
-wrote for this site, not the one the bot uses. You can mark a picture, leak it, and then try to hide who
-did it.
+Testers can share screenshots again, through the bot, and a leaked one can be traced. Video is still unsolved.
+The demo on this page uses a general technique I wrote for this site, not the one the bot uses. You can mark
+a picture, leak it, and then try to hide who did it.
 
 ### Playtest access
 
@@ -213,12 +213,12 @@ tester collecting a key.
 
 | Fact | Value |
 | --- | --- |
-| Status | Built, not in use yet |
-| Going to | Game Test Pilot and Ordinary Oddness |
+| Status | In use |
+| Next | Game Test Pilot and Ordinary Oddness |
 | Kind | Discord bot |
 | Watches | One trap channel, and every picture posted anywhere else |
 | Compares | Picture hashes |
-| Stack | discord.js, sharp, SQLite |
+| Stack | discord.js, sharp, Tesseract, SQLite |
 
 **Follow a scam**
 
@@ -248,12 +248,12 @@ picture makes only a small change to the hash.
 **One hard decision**
 
 Checking every picture, and not only the trap. A trap alone is simpler, but it only catches accounts that
-walk into it. Checking pictures means the bot can act on a resemblance, and a resemblance can be wrong. So
-every time it acts on a match, it posts a report that people can check (_confirm_).
+walk into it. Checking pictures means the bot can act on a resemblance, and a resemblance can be wrong. Every
+time it acts on a match, it posts a report of how similar the two pictures were.
 
 **What happened next**
 
-It is finished but not running anywhere yet. Game Test Pilot and Ordinary Oddness are first. In the demo on
+It is running, and Game Test Pilot and Ordinary Oddness are next. In the demo on
 this page you can change a scam picture and see whether the bot still recognises it.
 
 ### Floe Modmail
@@ -263,7 +263,7 @@ this page you can change a scam picture and see whether the bot still recognises
 | Status | In development |
 | For | Communities of any size |
 | Kind | Discord bot, API and dashboard |
-| Works now | Private messages, reading and settings on the dashboard |
+| Works now | Tickets in Discord, with a dashboard for reading and settings |
 | Built for | Millions of members |
 | Stack | TypeScript, Bun, Spraxium, Next.js, Elysia, PostgreSQL, Redis |
 
@@ -271,7 +271,7 @@ this page you can change a scam picture and see whether the bot still recognises
 
 1. **Write.** A member sends the bot a message. They don't need to know who is on duty.
 2. **Look up.** The API finds what belongs to that member. Lookups are built to stay quick as a community grows.
-3. **Answer.** Staff reply from a private forum post in Discord, and the bot delivers the reply to the member.
+3. **Answer.** Staff reply in a private ticket inside Discord, and the bot delivers the reply to the member.
 4. **Read back.** The whole conversation is on the dashboard, notes between staff included.
 
 **Who needed it**
@@ -288,27 +288,28 @@ of the essentials behind a paywall.
 **What I built**
 
 A support desk in three parts: a bot, a dashboard and an API. The bot carries messages between members and
-staff. The dashboard is where staff find past conversations and change the settings. Not everything on my own
-list is there yet. Snippets, for example, aren't built.
+staff. The dashboard is where staff look up conversations and change the settings. Not everything on my own
+list is there yet. Snippets, which the demo shows, aren't built.
 
 **One hard decision**
 
 Building for a community of millions from the start, while keeping it open to small ones. It would be quicker
-to build for small servers first and worry about size later (_confirm_). I am building it carefully instead,
-with efficient lookups and a lot of safeguards, so that one project can serve both.
+to build for small servers first and worry about size later. But I need it for a community that expects a
+large intake, so it has to be just as ready for that, with efficient lookups and a lot of safeguards.
 
 **What happened next**
 
-It is still in development, and it is my main project. The goal is simple to say: once a community has Floe,
-it never needs to look for another modmail bot. In the demo on this page you can be the member and the staff
+It is still in development, and it is what I work on most. The free plan is meant to be generous, and the paid
+one is for servers as they scale. Once a community has Floe, it should never need another modmail bot. In the demo on this page you can be the member and the staff
 at the same time, and see what each side sees.
 
 ### Prize draw
 
 | Fact | Value |
 | --- | --- |
-| Status | Made for one event |
+| Status | Finished, used for one event |
 | For | Game Test Pilot |
+| Partners | aimdle.gg, the official Valorant Discord server, Valorant LFG |
 | Kind | Web app |
 | Takes in | A CSV file: user ID, username, days |
 | Shortlist | 40 people |
@@ -319,7 +320,7 @@ at the same time, and see what each side sees.
 **Follow a ticket**
 
 1. **Check in.** A member posts a screenshot of their score for the day.
-2. **Count.** Our utility bot exports the messages to a zip file, small enough for an AI agent to read. That gives a tally of the days each person checked in.
+2. **Count.** Our utility bot exports the messages to a zip file, small enough for an AI agent to read. The agent tallies each person's days.
 3. **Shortlist.** The site takes the list and draws 40 people from it. More days means a better chance.
 4. **Group.** The 40 are shuffled into five groups of eight.
 5. **Roll.** When the start button is pressed, random numbers settle that race's finishing order.
@@ -327,18 +328,19 @@ at the same time, and see what each side sees.
 
 **Who needed it**
 
-Game Test Pilot, during an event it ran with partner communities. Everyone played the same daily game and
-competed for a prize pool. This draw was for the bonus beside it, a giveaway that rewarded daily check-ins.
+Game Test Pilot, for an event with the official Valorant Discord server and the Valorant LFG server. Everyone
+played on aimdle.gg and competed for 2,000 USD. This draw was the bonus beside it, for daily check-ins.
 
 **What was going wrong**
 
-The check-ins were screenshots in a chat. Before anyone could win, somebody had to work out who had posted
-and on how many days. The draw also had to favour people who kept coming back.
+The check-ins were screenshots in a chat. Somebody had to work out who had posted, and on how many days.
+The draw also had to favour people who kept coming back.
 
 **What I built**
 
-The path from chat to winner. Each day checked in is one ticket for the shortlist. After that everyone is equal, with
-the same chance in their race. If a winner turns out not to be eligible, the place goes to the next one in that race.
+The path from chat to winner. Each day checked in is one ticket for the shortlist. After that everyone in a
+race has the same chance. If a winner turns out not to be eligible, the place goes to the next one in that
+race.
 
 **One hard decision**
 
@@ -348,8 +350,11 @@ runner or a closer, but that only changes how it gets to its place, never which 
 
 **What happened next**
 
-_confirm: how the draw went._ It was a fun side project, and I borrowed the running styles from horse racing
-games to keep people watching. The demo on this page is a small version. Enter some names and start it.
+It went well. Overall engagement rose by 50%, and most members were happy with it. For me it was a fun side
+project, and I borrowed the running styles from horse racing games to keep people watching. The code is open
+source. The demo on this page is a small version: enter some names and start it.
+
+Links: [Repository](https://github.com/sn0-y/aimdle-gtp-giveaway-app)
 
 ### Map Assistant
 

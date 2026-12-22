@@ -38,7 +38,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHERE a CV has been published THE SYSTEM SHALL link to it as a PDF.
 
 ### FR-05 Client privacy
-- THE SYSTEM SHALL name only the clients listed in [ADR-003](decisions/ADR-003-named-clients.md), and refer to any other as "one more under NDA", in text, images, links, file names, alt text, metadata and page source.
+- THE SYSTEM SHALL name only the clients and partners listed in [ADR-003](decisions/ADR-003-named-clients.md), and refer to any other as "one more under NDA", in text, images, links, file names, alt text, metadata and page source.
 - WHERE client work is shown THE SYSTEM SHALL use art and data made up for this site.
 
 ### FR-06 Live switch
@@ -58,7 +58,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - THE SYSTEM SHALL keep entered names in the browser and send them nowhere.
 
 ### FR-08 Support desk demo (Floe)
-- WHEN a visitor writes as a member THE SYSTEM SHALL show the message in the staff view.
+- WHEN a visitor writes as a member THE SYSTEM SHALL show the message in the staff view, a ticket inside Discord.
 - WHEN the visitor replies as staff THE SYSTEM SHALL show the reply in the member view.
 - WHEN the visitor adds a staff note THE SYSTEM SHALL keep it out of the member view.
 
@@ -121,5 +121,8 @@ FR-08 and FR-07. A project whose demo is cut keeps its still. The copy, FR-01 to
 - Q: Who wrote the Honeypot? → A: The owner. It isn't in use yet, but soon will be in Game Test Pilot and Ordinary Oddness (22 Dec 2026).
 - Q: Is the design approved? → A: Yes, Version 6, both the design system and the page (22 Dec 2026).
 - Q: What is a project page? → A: An interactive spec sheet, not an article (22 Dec 2026).
+- Q: Is the Honeypot in use? → A: Yes. Game Test Pilot and Ordinary Oddness are next (22 Dec 2026).
+- Q: Where do Floe's staff answer? → A: In a ticket inside Discord. The dashboard is for reading and settings (22 Dec 2026).
+- Q: May the partners of the Prize draw event be named? → A: Yes, as partners (22 Dec 2026).
 
 Open questions are on the Intake issue.

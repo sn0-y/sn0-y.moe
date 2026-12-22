@@ -21,3 +21,7 @@ this repo. Any other client is "one more under NDA".
 - Naming a client isn't permission to use its art, logos, settings, volumes or security details. Demos
   still use drawings and people made up for this site.
 - Only the owner adds a name to this list.
+
+## Added on 22 December 2026
+The owner cleared the partners of one Game Test Pilot event: aimdle.gg, the official Valorant Discord server
+and the Valorant LFG server. They are partners, not clients. Name them only with the Prize draw.
