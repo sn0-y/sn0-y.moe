@@ -1,0 +1,27 @@
+# The approved page
+
+Version 6 of the home page, approved by the owner on 22 December 2026, as plain HTML, CSS and
+JavaScript. It is the reference for building the Astro site, and it works as it is.
+
+It needs a web server, because browsers don't load JavaScript modules from a double-clicked file:
+
+    python3 -m http.server 8000 --directory docs
+
+Open <http://localhost:8000/site/>.
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The whole Frozen page. Works without JavaScript |
+| `site.css` | Layout and demo styles. Colours, type and components come from `../design-system` |
+| `js/site.js` | The two switches and the loading screen. The only script Frozen loads |
+| `js/live.js` | Loaded by the switch. Starts each demo when it comes near the screen |
+| `js/emblem.js`, `js/glass.js`, `js/kit.js` | The breaking emblem, the clear glass, and shared helpers |
+| `js/demos/` | One file per demo. Each exports a function that takes an element and returns a function that stops it |
+| `img/` | Stills of the demos for Frozen |
+
+## Not here yet
+
+- A page for each project (FR-03)
+- The CV link: there is a comment in `index.html` where it goes (issue 8)
+- The link preview image (NFR-05)
+- Drawing on the map with a keyboard (NFR-02). The ready-made plan can be run with one; drawing a new route needs a pointer

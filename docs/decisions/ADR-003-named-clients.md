@@ -1,0 +1,23 @@
+# ADR-003: Four clients may be named
+Status: Accepted
+Date: 2026-12-22
+Decision issue: none; the owner decided while reviewing the design
+
+## Context
+ADR-002 removed every client name. While reviewing the design, the owner said that most of them can be
+named, and that naming them makes the work easier to believe.
+
+## Options
+1. Keep every name out - simplest rule / hides who relies on the work
+2. Name the clients the owner has cleared - stronger evidence / one client still needs care everywhere
+
+## Decision
+Option 2. Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness may be named, on the site and in
+this repo. Any other client is "one more under NDA".
+
+## Consequences
+- "Under NDA" is all that is ever said. No hints: not its games, its country, its size or its bots.
+- This covers the site, this repo, its issues, commits, file names, alt text and history.
+- Naming a client isn't permission to use its art, logos, settings, volumes or security details. Demos
+  still use drawings and people made up for this site.
+- Only the owner adds a name to this list.

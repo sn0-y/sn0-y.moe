@@ -32,9 +32,11 @@ The parent reviews, verifies and commits. Keep credentials and user data out of 
 
 <!-- keep: project notes -->
 
-- Never name a client in this repo, its issues, commits, screenshots, file names, alt text or page
-  source. The repo may become public, and history stays. See ADR-002. Ask the owner in private when
-  a source would reveal one.
+- Name only the clients listed in ADR-003. Never name any other in this repo, its issues, commits,
+  screenshots, file names, alt text or page source: it is "one more under NDA". The repo may become
+  public, and history stays. Ask the owner in private when a source would reveal one.
+- The look is in docs/design-system and the approved page is docs/site. Change a token or a rule there
+  first, then the code.
 - Text comes from docs/content.md. Don't invent facts, metrics or testimonials; ask the owner.
 - The default page ships no framework JavaScript. See ADR-001 and NFR-01.
 - No fake terminals, falling snow, skill bars, typing headlines, glow gradients, 3D scenes or game

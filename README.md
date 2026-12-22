@@ -1,20 +1,28 @@
 # sn0-y.moe
 
-Portfolio of Sheikh Showhanur Rahman (Snowy), a software engineer working mainly in TypeScript,
-backend first. It opens as a fast, still page. A switch in the hero turns the projects into small
-working demos.
+The gallery of sn0-y (Snowy), who builds and runs the software that online communities depend on. It
+opens as a fast, still page. A switch breaks the ice and turns every project into a working demo.
 
-**Status:** Define. The requirements are drafted and waiting for owner sign-off; no app code yet.
+**Status:** Define. The design is approved; the requirements are drafted and waiting for owner
+sign-off. The approved page is in `docs/site`. No app code yet.
 
 | Read | For |
 | --- | --- |
 | [docs/requirements.md](docs/requirements.md) | What v1 must do, and what it won't |
 | [docs/design.md](docs/design.md) | Stack, structure, visual direction |
+| [docs/design-system](docs/design-system/README.md) | Rules, colours, type, components |
+| [docs/site](docs/site/README.md) | The approved home page, working |
 | [docs/content.md](docs/content.md) | Draft copy, project list, assets |
 | [docs/decisions](docs/decisions) | Accepted decisions |
 | [PROJECT_METHOD.md](PROJECT_METHOD.md) | How work runs, from intake to retro |
 
 All tracking happens in GitHub issues and milestones. Start with the **Build gate** issue.
+
+## See the design
+
+    python3 -m http.server 8000 --directory docs
+
+Then open <http://localhost:8000/site/> or <http://localhost:8000/design-system/>.
 
 ## Working on it
 
