@@ -14,7 +14,7 @@ type Message = {
 export type Thread = {
 	who: string;
 	messages: Message[];
-	/** What the member still has to say, one answer for each staff reply. */
+	/** What the member still has to say. One answer covers every reply sent while they type it. */
 	answers: string[];
 	open: boolean;
 	/** The member is writing an answer. */

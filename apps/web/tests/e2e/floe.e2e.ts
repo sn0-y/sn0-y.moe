@@ -94,6 +94,30 @@ test("a reply on its way arrives after switching conversations", async ({
 	await expect(staff(page)).toContainText("It's back. Thank you!");
 });
 
+test("a draft stays with its own conversation", async ({ page }) => {
+	await open(page);
+	await asMember(page).fill("From Amna");
+	await asStaff(page).fill("For Amna");
+	await thread(page, "Bilal").click();
+	for (const field of [asMember(page), asStaff(page)]) {
+		await expect(field).toHaveValue("");
+	}
+	await button(page, "Reply").click();
+	await button(page, "Send").click();
+	await expect(staff(page)).not.toContainText("Amna");
+	await asStaff(page).fill("For Bilal");
+
+	await thread(page, "Amna").click();
+	await expect(asMember(page)).toHaveValue("From Amna");
+	await expect(asStaff(page)).toHaveValue("For Amna");
+	await button(page, "Reply").click();
+	await expect(member(page)).toContainText("For Amna");
+	await expect(asStaff(page)).toHaveValue("");
+	await expect(asMember(page)).toHaveValue("From Amna");
+	await thread(page, "Bilal").click();
+	await expect(asStaff(page)).toHaveValue("For Bilal");
+});
+
 test("a closed thread takes nothing until it is opened again", async ({
 	page,
 }) => {

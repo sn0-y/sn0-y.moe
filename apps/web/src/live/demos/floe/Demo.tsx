@@ -8,6 +8,7 @@ import {
 	arrive,
 	type Bubble,
 	choose,
+	type Desk,
 	isWaiting,
 	memberView,
 	openDesk,
@@ -91,6 +92,8 @@ export function Demo({ live }: DemoProps) {
 	const [desk, setDesk] = useState(live ? openDesk : stillDesk);
 	const [asNote, setAsNote] = useState(false);
 	const [anonymous, setAnonymous] = useState(false);
+	/** What is typed but not sent, for each side of each conversation. */
+	const [drafts, setDrafts] = useState<Record<string, string>>({});
 	const memberInput = useRef<HTMLInputElement>(null);
 	const staffInput = useRef<HTMLInputElement>(null);
 
@@ -98,16 +101,26 @@ export function Demo({ live }: DemoProps) {
 	if (!thread) return null;
 	const { who, open, typing } = thread;
 
-	/** Sends what is in the field, and leaves the field ready for the next message. */
+	const memberDraft = `member ${who}`;
+	const staffDraft = `staff ${who}`;
+	const setDraft = (key: string, text: string) =>
+		setDrafts((all) => ({ ...all, [key]: text }));
+	const focus = (field: typeof memberInput) =>
+		field.current?.focus({ preventScroll: true });
+
+	/** Sends a draft, and leaves its field ready for the next message. */
 	const send =
-		(field: typeof memberInput, take: (text: string) => void) =>
+		(
+			key: string,
+			field: typeof memberInput,
+			next: (desk: Desk, text: string) => Desk,
+		) =>
 		(event: Event) => {
 			event.preventDefault();
-			const input = field.current;
-			if (!input) return;
-			take(input.value);
-			input.value = "";
-			input.focus({ preventScroll: true });
+			const text = drafts[key] ?? "";
+			setDesk((d) => next(d, text));
+			setDraft(key, "");
+			focus(field);
 		};
 
 	return (
@@ -123,13 +136,15 @@ export function Demo({ live }: DemoProps) {
 				{live && (
 					<form
 						class={css.send}
-						onSubmit={send(memberInput, (text) =>
-							setDesk((d) => write(d, text)),
-						)}
+						onSubmit={send(memberDraft, memberInput, write)}
 					>
 						<input
 							class="s-input"
 							ref={memberInput}
+							value={drafts[memberDraft] ?? ""}
+							onInput={(event) =>
+								setDraft(memberDraft, event.currentTarget.value)
+							}
 							type="text"
 							aria-label="Write as the member"
 							placeholder="Write as the member"
@@ -187,9 +202,8 @@ export function Demo({ live }: DemoProps) {
 									type="button"
 									disabled={!open}
 									onClick={() => {
-										if (!staffInput.current) return;
-										staffInput.current.value = text;
-										staffInput.current.focus({ preventScroll: true });
+										setDraft(staffDraft, text);
+										focus(staffInput);
 									}}
 								>
 									{name}
@@ -198,15 +212,17 @@ export function Demo({ live }: DemoProps) {
 						</div>
 						<form
 							class={css.send}
-							onSubmit={send(staffInput, (text) =>
-								setDesk((d) =>
-									asNote ? addNote(d, text) : reply(d, text, anonymous),
-								),
+							onSubmit={send(staffDraft, staffInput, (d, text) =>
+								asNote ? addNote(d, text) : reply(d, text, anonymous),
 							)}
 						>
 							<input
 								class="s-input"
 								ref={staffInput}
+								value={drafts[staffDraft] ?? ""}
+								onInput={(event) =>
+									setDraft(staffDraft, event.currentTarget.value)
+								}
 								type="text"
 								aria-label="Write as staff"
 								placeholder={
