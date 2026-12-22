@@ -4,7 +4,7 @@ sn0-y is Snowy's brand: a developer who builds and runs the software that online
 
 1. **One thing at a time.** Each screen has one idea and room around it. Show one project, not six. When a page feels crowded, cut something; don't shrink it.
 2. **Only controls have a shape.** Buttons, chips, switches, fields and the menu are shaped, because you press them or type in them. Content has no box: no cards, panels, tags or tinted sections. Space and hairlines separate it. The exceptions are things that are boxes in life: a chat bubble, a picture, a room on a map.
-3. **Glass is for controls, ice is for looking at.** Glass floats above the page: the menu and the Frozen and Live switch. Ice is the emblem, the sheet behind the first screen and the server cubes. Text never sits on glass unless it is a control's label.
+3. **Glass is for controls, ice is for looking at.** Glass floats above the page: the two bars of the menu. Ice is the emblem, the sheet behind the first screen and the server cubes. Text never sits on glass unless it is a control's label.
 
 ## Frozen and Live
 

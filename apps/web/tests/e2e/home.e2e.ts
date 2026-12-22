@@ -83,7 +83,7 @@ test("the first screen fits a phone (FR-01)", async ({ page }) => {
 		),
 		hero.getByRole("link", { name: "See the work" }),
 		name,
-		hero.getByRole("switch", { name: /^Live/ }),
+		page.getByRole("button", { name: "Live and theme" }),
 	]) {
 		await expect(item).toBeInViewport({ ratio: 1 });
 	}

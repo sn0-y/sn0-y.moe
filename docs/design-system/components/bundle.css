@@ -24,8 +24,8 @@ ul{list-style:none}
 [data-theme^="live"] .s-glass{-webkit-backdrop-filter:blur(5px) saturate(1.6);backdrop-filter:blur(5px) saturate(1.6)}
 @media (prefers-reduced-transparency:reduce){.s-glass{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 
-/* Menu */
-.s-menu{position:sticky;top:14px;z-index:20;display:flex;justify-content:center;height:0;padding-inline:12px}
+/* Menu: two bars at the edges of the container, navigation on the left and the switches on the right */
+.s-menu{position:sticky;top:14px;z-index:20;display:flex;justify-content:space-between;height:0;max-width:calc(var(--container) + 2*var(--space-6));margin-inline:auto;padding-inline:var(--space-6)}
 .s-menu__bar{display:flex;align-items:center;gap:4px;height:var(--menu-height);padding:0 6px 0 10px;border-radius:var(--radius-control);background:var(--glass-menu)}
 .s-menu__bar nav{display:contents}
 .s-menu a{display:inline-flex;align-items:center;min-height:var(--target);padding-inline:10px;border-radius:22px;color:var(--ink);text-decoration:none}
@@ -33,6 +33,26 @@ ul{list-style:none}
 .s-emblem{display:block;flex:none;width:26px;height:26px;color:var(--emblem)}
 @media (max-width:767px){.s-menu__bar{gap:0;padding:0 6px}.s-menu a{padding-inline:7px}.s-menu a:first-child{padding-inline:4px}}
 @media (max-width:359px){.s-menu a{padding-inline:5px;font-size:14px}}
+
+/* The switches. Below 768px they are behind one icon, and open over the navigation. */
+.s-controls{position:relative;gap:6px;padding:0 4px}
+.s-controls__in{display:flex;align-items:center;gap:6px}
+.s-controls__open{display:none;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+.s-controls__open:hover{background:var(--rim-soft)}
+.s-controls__open svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.s-controls__open[aria-expanded="false"] svg:last-child,.s-controls__open[aria-expanded="true"] svg:first-child{visibility:hidden}
+.s-controls__note{position:absolute;top:calc(100% + 8px);right:0;width:max-content;max-width:min(20em,calc(100vw - 24px))}
+.s-controls__note:not(:empty){padding:12px 16px;border-radius:var(--radius-bubble);background:var(--surface);box-shadow:0 8px 28px var(--drop)}
+@media (max-width:767px){
+ .s-menu{padding-inline:12px}
+ .s-controls{position:absolute;top:0;right:12px;flex-direction:row-reverse}
+ .s-controls__open{display:grid}
+ .s-controls__open[aria-expanded="false"]+.s-controls__in{display:none}
+ .s-controls__in{animation:s-open var(--duration-open) ease-out}
+ .s-menu:has(.s-controls__open[aria-expanded="true"]) .s-menu__bar:not(.s-controls){visibility:hidden}
+}
+@media (max-width:359px){.s-menu{padding-inline:8px}.s-controls{right:8px}}
+@keyframes s-open{from{opacity:0;translate:24px}}
 
 /* Light and dark */
 .s-theme{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;width:80px;height:44px;padding:0;border:0;border-radius:var(--radius-control);background:var(--rim-soft);color:var(--ink-muted);cursor:pointer}
@@ -44,7 +64,7 @@ ul{list-style:none}
 @media (max-width:359px){.s-theme{width:44px;grid-template-columns:1fr}.s-theme::before,.s-theme svg:first-child{display:none}.s-theme svg:last-child{color:var(--ink)!important}}
 
 /* Frozen and Live */
-.s-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;width:208px;height:44px;padding:0;border-radius:var(--radius-control);color:var(--ink);font:600 15px/1 var(--font-sans);font-variation-settings:"SHRP" var(--shrp);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.s-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;width:176px;height:44px;padding:0;border:0;border-radius:var(--radius-control);background:var(--rim-soft);color:var(--ink);font:600 15px/1 var(--font-sans);font-variation-settings:"SHRP" var(--shrp);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .s-switch::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:var(--radius-control);background:var(--thumb);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.7),inset 0 -10px 18px rgba(255,255,255,.14),0 6px 18px var(--drop)}
 .s-switch span{position:relative;place-self:center}
 .s-switch span:first-child{color:var(--on-thumb)}

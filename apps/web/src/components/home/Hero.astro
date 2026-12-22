@@ -13,25 +13,9 @@ import IceEmblem from "../IceEmblem.astro";
 			<p class="hero__go"><a class="s-button label" href="#work">See the work</a></p>
 			<p class="hero__by label">Sheikh Showhanur Rahman, United Arab Emirates</p>
 		</div>
-		<div class="hero__ice" data-live-control>
-			{/* Pressing the emblem turns Live on. The switch does the same for keyboards and screen readers. */}
-			<div class="hero__emblem">
-				<div class="s-shards" aria-hidden="true"><IceEmblem id="emblem" /></div>
-			</div>
-			<div class="hero__switch">
-				<button
-					class="s-switch s-glass"
-					hidden
-					type="button"
-					role="switch"
-					aria-checked="false"
-					aria-label="Live: break the ice and make the projects work"
-				>
-					<span aria-hidden="true">Frozen</span>
-					<span aria-hidden="true">Live</span>
-				</button>
-			</div>
-			<p class="hero__note" role="status"></p>
+		{/* Pressing the emblem turns Live on. The switch in the menu does the same for keyboards and screen readers. */}
+		<div class="hero__emblem">
+			<div class="s-shards" aria-hidden="true"><IceEmblem id="emblem" /></div>
 		</div>
 	</div>
 </section>
@@ -73,14 +57,6 @@ import IceEmblem from "../IceEmblem.astro";
 	:global(html:not([data-theme^="frozen"])) .s-shards {
 		cursor: default;
 	}
-	.hero__switch {
-		min-width: 208px;
-		min-height: var(--target);
-	}
-	.hero__note:not(:empty) {
-		max-width: 20em;
-		margin-top: var(--space-3);
-	}
 	@media (min-width: 768px) {
 		.hero__line {
 			max-width: 400px;
@@ -104,14 +80,10 @@ import IceEmblem from "../IceEmblem.astro";
 		.hero__by {
 			margin-top: 40px;
 		}
-		.hero__ice {
-			display: grid;
-			justify-items: center;
-		}
 		.hero__emblem {
 			position: static;
+			justify-self: center;
 			width: 300px;
-			margin-bottom: 36px;
 		}
 	}
 </style>

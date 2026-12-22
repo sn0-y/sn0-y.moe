@@ -45,6 +45,11 @@ device.addEventListener('change', (e) => { if (!read('theme')) { dark = e.matche
 one('.s-shards').addEventListener('click', thaw);
 all('[data-go-live]').forEach((b) => b.addEventListener('click', thaw));
 all('[data-pick]').forEach((a) => a.addEventListener('click', () => { one('#p-' + a.dataset.pick).checked = true; }));
+// On phones the switches are behind one icon. Escape and a press outside close them.
+const opener = one('.s-controls__open'), open = (yes) => { opener.setAttribute('aria-expanded', yes); note.textContent = ''; };
+opener.addEventListener('click', () => open(opener.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('pointerdown', (e) => { if (!busy && !e.target.closest('.s-controls')) open(false); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || busy) return; if (one('#controls').contains(document.activeElement)) opener.focus(); open(false); });
 all('.needs-js').forEach((el) => { el.hidden = false; });
 paint();
 if (read('mode') === 'live') thaw();

@@ -138,7 +138,7 @@ Rules for every demo:
 
 | Order | Section | Frozen | Live |
 | --- | --- | --- | --- |
-| 1 | First screen | Brand, one line, emblem, switch | Ice parts around the pointer; the emblem breaks and mends |
+| 1 | First screen | Brand, one line, emblem | Ice parts around the pointer; the emblem breaks and mends |
 | 2 | Work | One project at a time from a list of six, with a still | The same, with each demo running |
 | 3 | Servers | A drawing of the three servers | Follow a request, or switch a server off |
 | 4 | Experience | Roles that open | The same |
@@ -164,12 +164,13 @@ steps stack. For Playtest access the steps are three versions to compare, so not
 
 | Interface | Behaviour |
 | --- | --- |
-| Mode switch | `<button role="switch" aria-checked>`, revealed by script so it is absent without JavaScript |
+| Header | Two bars on every page: navigation on the left, the two switches on the right. Below 768px the switches are behind `<button aria-expanded>`, which opens them over the navigation. Escape, a press outside or a second press closes them. A script reveals the right bar, so it is absent without JavaScript |
+| Mode switch | `<button role="switch" aria-checked>` in the right bar |
 | Theme switch | The same, for light and dark. Follows the device until used |
 | Theme | `data-theme` on `<html>`: `frozen`, `frozen-dark`, `live`, `live-dark` |
 | Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device. `live` is saved once Live has loaded. If a load fails, the choice is kept, but until the visitor goes Live again no page in this tab tries on its own (`sessionStorage["live-failed"]`) |
 | Go live | The switch, the emblem and the link under a still all turn Live on. From the link, focus moves to that project's demo, because the link goes away |
-| Loading screen | Stays for at least one turn of the emblem. It takes the focus and makes the page behind it `inert`, then gives the focus back. On failure, or after 20 seconds, the page stays Frozen and says "Live couldn't load. Check your connection and try again." next to the control that was used |
+| Loading screen | Stays for at least one turn of the emblem. It takes the focus and makes the page behind it `inert`, then gives the focus back. On failure, or after 20 seconds, the page stays Frozen and says "Live couldn't load. Check your connection and try again." next to the link that was used, or under the right bar for the switch, the emblem and a saved choice |
 | Demo component | `Demo({ live })`. With `live` false it is the still, rendered at build time. With `live` true it works |
 | Demo module | `Demo.tsx` in the demo's folder, found by its name, so adding a demo changes no shared file. All demos load with the Live module. Default export `mount(el)`, made with `mount(Demo)` from `live/mount.tsx`, renders the live demo into the element and returns a function that stops it. Starts when it comes near the screen and keeps its state while another project is chosen |
 | Demo failure | If one demo fails to start, or breaks while drawing itself, its still comes back and the others keep running. If Live itself fails, everything already started is stopped |

@@ -13,13 +13,11 @@
 .hero__go{margin-top:32px}
 .hero__by{margin-top:24px;color:var(--ink-muted);font-weight:400}
 .hero__emblem{position:absolute;right:16px;top:92px;width:min(30vw,200px)}
-.hero__note:not(:empty){margin-top:12px;max-width:20em}
 @media (min-width:900px){
  .hero{display:grid;align-items:center;min-height:min(820px,100vh);padding-block:96px 48px}
  .hero__in{grid-template-columns:7fr 5fr;gap:40px;width:100%}
  .hero__by{margin-top:40px}
- .hero__ice{display:grid;justify-items:center}
- .hero__emblem{position:static;width:300px;margin-bottom:36px}
+ .hero__emblem{position:static;justify-self:center;width:300px}
 }
 @media (max-width:767px){.hero__line{max-width:300px}}
 /* Work */

@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: frozen on 22 December 2026, FR-03 changed the same day (#7) · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: frozen on 22 December 2026, FR-03 (#7) and FR-01 (#41) changed the same day · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -14,7 +14,8 @@ The approved design is in [site](site/README.md), and its rules in [design-syste
 
 ### FR-01 First screen
 As a visitor, I want to know whose site this is and what he does, so that I can decide to look further.
-- WHEN a visitor opens the home page on a 390 x 844 screen THE SYSTEM SHALL show the brand sn0-y, one line on what he does, the way to the work and the switch without scrolling.
+- WHEN a visitor opens the home page on a 390 x 844 screen THE SYSTEM SHALL show the brand sn0-y, one line on what he does, the way to the work and the way to the switch without scrolling.
+- THE SYSTEM SHALL offer the Live and theme switches on every page. WHERE the screen is too narrow for them THE SYSTEM SHALL put them behind one icon.
 - THE SYSTEM SHALL show the owner's full name and "United Arab Emirates" smaller than the brand, with no city, job title or call for work.
 
 ### FR-02 Frozen by default
@@ -123,6 +124,7 @@ FR-08 and FR-07. A project whose demo is cut keeps its still. The copy, FR-01 to
 - Q: What is a project page? → A: An interactive spec sheet, not an article (22 Dec 2026).
 - Q: Is the Honeypot in use? → A: Yes. Game Test Pilot and Ordinary Oddness are next (22 Dec 2026).
 - Q: Where do Floe's staff answer? → A: In a ticket inside Discord. The dashboard is for reading and settings (22 Dec 2026).
+- Q: Where are the switches? → A: In a bar of their own at the top right of every page. On phones, one icon that opens to show both (22 Dec 2026).
 - Q: May the partners of the Prize draw event be named? → A: Yes, as partners (22 Dec 2026).
 
 Open questions are on the Intake issue.
