@@ -1,0 +1,16 @@
+# Only what the build needs goes to the image builder. Secrets never do.
+**/node_modules
+**/dist
+**/.astro
+**/.turbo
+**/test-results
+**/playwright-report
+.git
+.github
+.agents
+.claude
+.codex
+docs
+tmp
+**/.env
+**/.env.*
