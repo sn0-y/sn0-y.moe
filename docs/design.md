@@ -97,8 +97,9 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/scripts/site.ts` | The two switches, the loading screen, and the links from a role to its projects. The only script Frozen loads, with the small helper Vite adds to fetch Live |
 | `apps/web/src/live/index.ts` | The Live module: `start()` runs every part of Live and returns a function that stops them |
 | `apps/web/src/live/demos.ts` | Finds each demo's folder, and starts, stops and isolates the demos |
+| `apps/web/src/live/first-screen/` | The ice, the emblem and the clear glass: one file each, their shared loop in `follow.ts` and their movement in `rules.ts` |
 | `apps/web/src/live/mount.tsx`, `kit.ts` | Shared demo code: a Preact component as a demo module; token values, theme changes and reduced motion |
-| `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts` and, where it draws, `draw.ts`. `<name>` is the `demo` of its project, or `servers` |
+| `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts`, `demo.css` and, where it draws, `draw.ts`. Astro puts `demo.css` in every page, so keep it short. `<name>` is the `demo` of its project, or `servers` |
 | `apps/web/src/live/demos/placeholder/` | Runs for every demo that isn't built yet. Deleted with the last one |
 | `apps/web/tests/` | Bun tests for the rules, and Playwright tests in `e2e/` |
 
@@ -173,7 +174,7 @@ steps stack. For Playtest access the steps are three versions to compare, so not
 | Loading screen | Stays for at least one turn of the emblem. It takes the focus and makes the page behind it `inert`, then gives the focus back. On failure, or after 20 seconds, the page stays Frozen and says "Live couldn't load. Check your connection and try again." next to the link that was used, or under the right bar for the switch, the emblem and a saved choice |
 | Demo component | `Demo({ live })`. With `live` false it is the still, rendered at build time, and can be given its picture. With `live` true it works |
 | Demo module | `Demo.tsx` in the demo's folder, found by its name, so adding a demo changes no shared file. All demos load with the Live module. Default export `mount(el)`, made with `mount(Demo)` from `live/mount.tsx`, renders the live demo into the element and returns a function that stops it. Starts when it comes near the screen and keeps its state while another project is chosen |
-| Demo failure | If one demo fails to start, or breaks while drawing itself, its still comes back and the others keep running. If Live itself fails, everything already started is stopped |
+| Demo failure | If one demo fails to start, or breaks while drawing itself, its still comes back and the others keep running. If Live itself fails, everything already started is stopped. The ice, the emblem and the glass are only for looking at: one that can't start is left out |
 | Project list | Radio buttons and CSS, so it works without JavaScript |
 
 ## Visual direction
