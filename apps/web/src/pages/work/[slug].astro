@@ -1,5 +1,6 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
+import LiveDemo from "../../components/LiveDemo.astro";
 import Steps from "../../components/Steps.astro";
 import Still from "../../components/Still.astro";
 import Layout from "../../layouts/Layout.astro";
@@ -58,12 +59,13 @@ const questions = answers(rendered?.html ?? "");
 		/>
 
 		<div class="part">
-			<Still
-				image={data.image}
-				imageDark={data.imageDark}
-				imageAlt={data.imageAlt}
-				demo={data.demo}
-			/>
+			<LiveDemo demo={data.demo}>
+				<Still
+					image={data.image}
+					imageDark={data.imageDark}
+					imageAlt={data.imageAlt}
+				/>
+			</LiveDemo>
 		</div>
 
 		<div class="part">

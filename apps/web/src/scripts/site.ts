@@ -1,52 +1,175 @@
-// The only script a Frozen page loads. It runs the theme switch; the mode switch joins it with issue 13.
+// The only script a Frozen page loads. It runs the two switches and loads Live when a visitor asks for it.
 const root = document.documentElement;
 const device = matchMedia("(prefers-color-scheme: dark)");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const themeSwitch = document.querySelector<HTMLButtonElement>(".s-theme");
+const modeSwitch = document.querySelector<HTMLButtonElement>(".s-switch");
 
-function savedTheme(): "light" | "dark" | null {
+function saved(key: string): string | null {
 	try {
-		const value = localStorage.getItem("theme");
-		return value === "light" || value === "dark" ? value : null;
+		return localStorage.getItem(key);
 	} catch {
 		return null;
 	}
 }
 
+function save(key: string, value: string): void {
+	try {
+		localStorage.setItem(key, value);
+	} catch {
+		// Storage is blocked: the choice lasts for this page.
+	}
+}
+
+function savedTheme(): "light" | "dark" | null {
+	const value = saved("theme");
+	return value === "light" || value === "dark" ? value : null;
+}
+
 // Kept here as well as in storage, so the choice lasts for this page when storage is blocked.
 let chosen = savedTheme();
+let live = false;
 
 function isDark(): boolean {
 	return chosen ? chosen === "dark" : device.matches;
 }
 
-/** Changes light or dark and leaves Frozen or Live as it is. */
-function showTheme(): void {
-	const mode = root.dataset.theme?.startsWith("live") ? "live" : "frozen";
+function paint(): void {
+	const mode = live ? "live" : "frozen";
 	root.dataset.theme = isDark() ? `${mode}-dark` : mode;
 	themeSwitch?.setAttribute("aria-checked", String(isDark()));
+	modeSwitch?.setAttribute("aria-checked", String(live));
+	for (const el of document.querySelectorAll<HTMLElement>(
+		"[data-frozen-only]",
+	)) {
+		el.hidden = live;
+	}
 }
 
 themeSwitch?.addEventListener("click", () => {
 	chosen = isDark() ? "light" : "dark";
-	try {
-		localStorage.setItem("theme", chosen);
-	} catch {
-		// Storage is blocked: the choice lasts for this page.
-	}
-	showTheme();
+	save("theme", chosen);
+	paint();
 });
 
-device.addEventListener("change", showTheme);
+device.addEventListener("change", paint);
 
-// The back button can restore a page from before the theme was changed on another one.
+/** One turn of the emblem and a little more, so a fast connection doesn't flash it. */
+const TURN = 1_300;
+/** How long the loading screen may cover the page before Live counts as failed. */
+const LIMIT = 20_000;
+/** `--duration-thaw`: the loading screen clears. */
+const THAW = 450;
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+/** Covers the page with the turning emblem. Returns a function that clears it. */
+function showLoading(): () => void {
+	const template = document.querySelector<HTMLTemplateElement>("#loading");
+	const screen = template?.content.firstElementChild?.cloneNode(true) as
+		| HTMLElement
+		| undefined;
+	if (!screen) return () => {};
+	document.body.append(screen);
+	return () => {
+		screen.dataset.done = "";
+		setTimeout(() => screen.remove(), calm.matches ? 0 : THAW);
+	};
+}
+
+let loading = false;
+let stopLive: (() => void) | undefined;
+
+/** Turns Live on. If that fails, the message goes next to `used`, the control the visitor used. */
+async function goLive(
+	used = document.querySelector("[data-live-control]"),
+): Promise<void> {
+	if (loading || live) return;
+	loading = true;
+	for (const note of document.querySelectorAll(
+		"[data-live-control] > [role=status]",
+	)) {
+		note.textContent = "";
+	}
+	const clearLoading = showLoading();
+	try {
+		const [{ start }] = await Promise.all([
+			Promise.race([
+				import("../live"),
+				wait(LIMIT).then(() => {
+					throw new Error("Live took too long to load.");
+				}),
+			]),
+			wait(calm.matches ? 0 : TURN),
+		]);
+		// First, because what starts reads the colours of the theme.
+		live = true;
+		paint();
+		stopLive = start();
+		save("mode", "live");
+	} catch (error) {
+		console.error(error);
+		live = false;
+		paint();
+		const note = used?.querySelector(":scope > [role=status]");
+		if (note) {
+			note.textContent =
+				"Live couldn't load. Check your connection and try again.";
+		}
+	}
+	loading = false;
+	clearLoading();
+}
+
+function freeze(): void {
+	if (!live) return;
+	live = false;
+	stopLive?.();
+	stopLive = undefined;
+	paint();
+	save("mode", "frozen");
+}
+
+modeSwitch?.addEventListener("click", () => {
+	if (live) freeze();
+	else goLive();
+});
+
+document
+	.querySelector(".s-shards")
+	?.addEventListener("click", () => void goLive());
+
+for (const link of document.querySelectorAll<HTMLElement>("[data-go-live]")) {
+	link.addEventListener("click", async () => {
+		const control = link.closest("[data-live-control]");
+		await goLive(control);
+		if (!live) return;
+		// The link is gone now, so a keyboard carries on from the demo instead of the top of the page.
+		const demo = control?.querySelector<HTMLElement>("[data-demo]");
+		if (!demo) return;
+		demo.tabIndex = -1;
+		demo.focus({ preventScroll: true });
+		demo.addEventListener("blur", () => demo.removeAttribute("tabindex"), {
+			once: true,
+		});
+	});
+}
+
+// The back button can restore a page from before a choice was changed on another one.
 window.addEventListener("pageshow", (event) => {
 	if (!event.persisted) return;
 	chosen = savedTheme() ?? chosen;
-	showTheme();
+	paint();
+	const mode = saved("mode");
+	if (mode === "live") goLive();
+	else if (mode === "frozen") freeze();
 });
 
-showTheme();
-if (themeSwitch) themeSwitch.hidden = false;
+paint();
+for (const control of [themeSwitch, modeSwitch]) {
+	if (control) control.hidden = false;
+}
+if (saved("mode") === "live") goLive();
 
 // A project named under a role leads to its page. Here that project is already on the page, so show it in Work.
 for (const link of document.querySelectorAll<HTMLAnchorElement>(

@@ -74,9 +74,9 @@ test.describe("theme (FR-10)", () => {
 	test("keeps Live on when the theme changes", async ({ page }) => {
 		await page.emulateMedia({ colorScheme: "light" });
 		await page.goto("/");
-		await page.evaluate(() => {
-			document.documentElement.dataset.theme = "live";
-		});
+		await page.getByRole("switch", { name: /^Live/ }).click();
+		await expect(page.locator("html")).toHaveAttribute("data-theme", "live");
+		await expect(page.locator(".s-loading")).toHaveCount(0);
 		await themeSwitch(page).click();
 		expect(await themeOf(page)).toBe("live-dark");
 		await themeSwitch(page).click();

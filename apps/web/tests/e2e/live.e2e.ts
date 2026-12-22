@@ -1,0 +1,409 @@
+import { expect, type Page, test } from "@playwright/test";
+import { isFrozenScript } from "./frozen";
+
+// These use the placeholder demo, which stands in for every demo that isn't built yet.
+const FAILED = "Live couldn't load. Check your connection and try again.";
+
+const mode = (page: Page) => page.getByRole("switch", { name: /^Live/ });
+const themeOf = (page: Page) =>
+	page.evaluate(() => document.documentElement.dataset.theme);
+const slot = (page: Page, name: string) =>
+	page.locator(`[data-demo="${name}"]`);
+const demo = (page: Page, name: string) =>
+	slot(page, name).getByRole("button", { name: "Press" });
+const loading = (page: Page) => page.locator(".s-loading");
+const savedMode = (page: Page) =>
+	page.evaluate(() => localStorage.getItem("mode"));
+
+async function goLive(page: Page) {
+	await mode(page).click();
+	await expect(mode(page)).toBeChecked();
+	await expect(loading(page)).toHaveCount(0);
+}
+
+async function expectFrozen(page: Page) {
+	await expect(mode(page)).not.toBeChecked();
+	await expect(loading(page)).toHaveCount(0);
+	expect(await themeOf(page)).toMatch(/^frozen/);
+	// Not by role: another project may be chosen, and then this still is hidden.
+	await expect(slot(page, "leak").locator("img")).toHaveCount(1);
+	await expect(page.getByText("Placeholder demo")).toHaveCount(0);
+}
+
+test.beforeEach(({ page }) => page.emulateMedia({ colorScheme: "light" }));
+
+test("asks for demo code only once the switch is on (FR-02, FR-06)", async ({
+	page,
+}) => {
+	const scripts: string[] = [];
+	page.on("request", (request) => {
+		if (request.resourceType() === "script") scripts.push(request.url());
+	});
+	await page.goto("/", { waitUntil: "networkidle" });
+	await page.locator("#servers").scrollIntoViewIfNeeded();
+	await page.locator("#contact").scrollIntoViewIfNeeded();
+	await page.waitForLoadState("networkidle");
+	const frozen = [...scripts];
+	expect(frozen.filter((url) => !isFrozenScript(url))).toEqual([]);
+	const code = await Promise.all(
+		frozen.map(async (url) => (await page.request.get(url)).text()),
+	);
+	expect(code.join("")).toContain("aria-checked");
+	expect(code.join("")).not.toContain("Placeholder demo");
+	expect(code.join("").length).toBeLessThan(6_000);
+
+	await goLive(page);
+	expect(scripts.length).toBeGreaterThan(frozen.length);
+	await expect(demo(page, "leak")).toBeVisible();
+	await expect(slot(page, "leak").locator("img")).toHaveCount(0);
+
+	await mode(page).click();
+	await expectFrozen(page);
+	scripts.length = 0;
+	await page.reload({ waitUntil: "networkidle" });
+	expect(scripts.filter((url) => !frozen.includes(url))).toEqual([]);
+});
+
+test("shows the emblem turning for at least a turn, then Live", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const began = Date.now();
+	await mode(page).click();
+	await expect(loading(page)).toBeVisible();
+	await expect(loading(page)).toHaveRole("status");
+	await expect(loading(page)).toHaveText("Loading the live version");
+	expect(await themeOf(page)).toBe("frozen");
+	await expect(mode(page)).not.toBeChecked();
+	expect(
+		await loading(page)
+			.locator("svg")
+			.evaluate((svg) => getComputedStyle(svg).animationName),
+	).toBe("s-turn");
+	await expect(mode(page)).toBeChecked();
+	expect(Date.now() - began).toBeGreaterThanOrEqual(1150);
+	expect(await themeOf(page)).toBe("live");
+	await expect(loading(page)).toHaveCount(0);
+});
+
+test("the switch works by keyboard and says its state (NFR-02)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await expect(mode(page)).toHaveAttribute("aria-checked", "false");
+	await page.getByRole("link", { name: "See the work" }).focus();
+	await page.keyboard.press("Tab");
+	await expect(mode(page)).toBeFocused();
+	await page.keyboard.press("Space");
+	await expect(mode(page)).toHaveAttribute("aria-checked", "true");
+	await expect(mode(page)).toBeFocused();
+	await expect(loading(page)).toHaveCount(0);
+	await page.keyboard.press("Enter");
+	// At once: no waiting for anything.
+	expect(await mode(page).getAttribute("aria-checked")).toBe("false");
+	await expectFrozen(page);
+});
+
+test("remembers the choice on every page", async ({ page }) => {
+	await page.goto("/");
+	await goLive(page);
+	expect(await savedMode(page)).toBe("live");
+	await page.reload();
+	await expect(mode(page)).toBeChecked();
+	await page.goto("/work/leak-tracing/");
+	await expect(demo(page, "leak")).toBeVisible();
+
+	await page.goto("/");
+	await expect(mode(page)).toBeChecked();
+	await expect(loading(page)).toHaveCount(0);
+	await mode(page).click();
+	expect(await savedMode(page)).toBe("frozen");
+	await page.reload();
+	await expectFrozen(page);
+});
+
+test("blocked storage does not break the switch", async ({ page }) => {
+	const errors: string[] = [];
+	page.on("pageerror", (error) => errors.push(error.message));
+	await page.addInitScript(() => {
+		Object.defineProperty(window, "localStorage", {
+			get() {
+				throw new DOMException("Blocked", "SecurityError");
+			},
+		});
+	});
+	await page.goto("/");
+	await expectFrozen(page);
+	await goLive(page);
+	await expect(demo(page, "leak")).toBeVisible();
+	await mode(page).click();
+	await expectFrozen(page);
+	expect(errors).toEqual([]);
+});
+
+test("catches up when the back button restores an old page", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const restore = (saved: string) =>
+		page.evaluate((value) => {
+			localStorage.setItem("mode", value);
+			dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+		}, saved);
+	await restore("live");
+	await expect(mode(page)).toBeChecked();
+	await expect(loading(page)).toHaveCount(0);
+	await restore("frozen");
+	await expectFrozen(page);
+});
+
+test.describe("when Live can't load", () => {
+	test("the page stays Frozen, says what to do, and that works", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		await page.route("**/*.js", (route) => route.abort());
+		await mode(page).click();
+		await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+		await expectFrozen(page);
+		expect(await savedMode(page)).toBeNull();
+		await expect(mode(page)).toBeFocused();
+
+		await page.unroute("**/*.js");
+		await goLive(page);
+		await expect(page.getByText(FAILED)).toHaveCount(0);
+		await expect(demo(page, "leak")).toBeVisible();
+	});
+
+	test("the message is next to the link that was used", async ({ page }) => {
+		for (const path of ["/", "/work/leak-tracing/"]) {
+			await page.goto(path);
+			await page.route("**/*.js", (route) => route.abort());
+			await page.getByRole("button", { name: "Go live" }).click();
+			await expect(page.getByText(FAILED)).toHaveCount(1);
+			await expect(page.getByText(FAILED)).toBeInViewport();
+			await expect(page.getByRole("button", { name: "Go live" })).toBeVisible();
+			await page.unroute("**/*.js");
+		}
+	});
+
+	test("a stalled connection doesn't cover the page for good", async ({
+		page,
+	}) => {
+		await page.clock.install();
+		await page.goto("/");
+		// Never answered.
+		await page.route("**/*.js", () => {});
+		await mode(page).click();
+		await expect(loading(page)).toBeVisible();
+		await page.clock.runFor(21_000);
+		await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+		await expectFrozen(page);
+	});
+});
+
+test("when Live fails partway, everything already started is stopped", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		const { observe } = IntersectionObserver.prototype;
+		const started: Element[] = [];
+		Object.assign(window, { started });
+		// The last demo on the page: by then the others are being watched.
+		IntersectionObserver.prototype.observe = function (target) {
+			if (target.matches('[data-demo="servers"]') && !("mended" in window)) {
+				throw new Error("Broken on purpose");
+			}
+			started.push(target);
+			observe.call(this, target);
+		};
+	});
+	await page.goto("/");
+	await mode(page).click();
+	await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+	expect(
+		await page.evaluate(
+			() => (window as unknown as { started: Element[] }).started.length,
+		),
+	).toBe(6);
+	// A demo starts when it comes near the screen, so go and look.
+	await slot(page, "leak").scrollIntoViewIfNeeded();
+	await page.getByRole("radio", { name: "Honeypot" }).check();
+	await slot(page, "honeypot").scrollIntoViewIfNeeded();
+	await page.waitForTimeout(300);
+	await expectFrozen(page);
+	expect(await savedMode(page)).toBeNull();
+
+	await page.evaluate(() => Object.assign(window, { mended: true }));
+	await goLive(page);
+	await expect(demo(page, "honeypot")).toBeVisible();
+});
+
+for (const [when, breakIt] of [
+	[
+		"while it is put on the page",
+		() => {
+			const { insertBefore } = Node.prototype;
+			Node.prototype.insertBefore = function <T extends Node>(
+				node: T,
+				child: Node | null,
+			) {
+				if (this instanceof Element && this.matches('[data-demo="leak"]')) {
+					throw new Error("Broken on purpose");
+				}
+				return insertBefore.call(this, node, child) as T;
+			};
+		},
+	],
+	[
+		"while it draws itself",
+		() => {
+			const { getContext } = HTMLCanvasElement.prototype;
+			HTMLCanvasElement.prototype.getContext = function (
+				this: HTMLCanvasElement,
+				...args: unknown[]
+			) {
+				if (this.closest('[data-demo="leak"]')) {
+					throw new Error("Broken on purpose");
+				}
+				return Reflect.apply(getContext, this, args);
+			} as typeof getContext;
+		},
+	],
+] as const) {
+	test(`one demo that fails ${when} gives its still back, and the others run`, async ({
+		page,
+	}) => {
+		const logged: string[] = [];
+		page.on("console", (message) => logged.push(message.text()));
+		await page.addInitScript(breakIt);
+		await page.goto("/");
+		await goLive(page);
+		await slot(page, "leak").scrollIntoViewIfNeeded();
+		await expect
+			.poll(() => logged.filter((line) => line.includes("leak")))
+			.toHaveLength(1);
+		await expect(slot(page, "leak").getByRole("img")).toBeVisible();
+		await expect(slot(page, "leak")).toContainText("It was Chen's copy");
+		await expect(slot(page, "leak")).not.toContainText("Placeholder demo");
+
+		await expect(mode(page)).toBeChecked();
+		await expect(page.getByText(FAILED)).toHaveCount(0);
+		await page.getByRole("radio", { name: "Honeypot" }).check();
+		await demo(page, "honeypot").click();
+		await expect(slot(page, "honeypot")).toContainText("Pressed 1 time");
+
+		await mode(page).click();
+		await expectFrozen(page);
+	});
+}
+
+test("a demo keeps its state while another project or theme is chosen", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await goLive(page);
+	await demo(page, "leak").click();
+	await demo(page, "leak").click();
+	await page.getByRole("radio", { name: "Honeypot" }).check();
+	await expect(slot(page, "honeypot")).toContainText("Pressed 0 times");
+	await page.getByRole("switch", { name: "Dark theme" }).click();
+	expect(await themeOf(page)).toBe("live-dark");
+	await page.getByRole("radio", { name: "Leak tracing" }).check();
+	await expect(slot(page, "leak")).toContainText("Pressed 2 times");
+});
+
+test("a demo draws itself again when the theme changes", async ({ page }) => {
+	await page.goto("/");
+	await goLive(page);
+	const colour = () =>
+		slot(page, "leak")
+			.locator("canvas")
+			.evaluate((canvas: HTMLCanvasElement) =>
+				String(canvas.getContext("2d")?.getImageData(24, 24, 1, 1).data),
+			);
+	const light = await colour();
+	await page.getByRole("switch", { name: "Dark theme" }).click();
+	await expect.poll(colour).not.toBe(light);
+});
+
+test("Go live under a still starts it, and focus moves to the demo", async ({
+	page,
+}) => {
+	for (const path of ["/", "/work/leak-tracing/"]) {
+		await page.goto(path);
+		await page.evaluate(() => localStorage.clear());
+		await page.reload();
+		await page.getByRole("button", { name: "Go live" }).focus();
+		await page.keyboard.press("Enter");
+		await expect(demo(page, "leak")).toBeVisible();
+		await expect(page.locator("p:visible", { hasText: "Go live" })).toHaveCount(
+			0,
+		);
+		await expect(slot(page, "leak")).toBeFocused();
+		await page.keyboard.press("Tab");
+		await expect(demo(page, "leak")).toBeFocused();
+	}
+});
+
+test("pressing the emblem starts Live, and it stays out of the tab order", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.locator(".s-shards").click();
+	await expect(mode(page)).toBeChecked();
+	await expect(page.locator(".s-shards")).toHaveAttribute(
+		"aria-hidden",
+		"true",
+	);
+	await expect(page.locator(".s-shards")).not.toHaveAttribute("tabindex");
+});
+
+test("with reduced motion nothing turns, waits or moves (NFR-03)", async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	await page.evaluate(() => {
+		const seen: number[] = [];
+		Object.assign(window, { seen });
+		new MutationObserver(() =>
+			seen.push(document.getAnimations().length),
+		).observe(document, { attributes: true, childList: true, subtree: true });
+	});
+	const began = Date.now();
+	await mode(page).click();
+	await expect(mode(page)).toBeChecked();
+	await expect(loading(page)).toHaveCount(0);
+	expect(Date.now() - began).toBeLessThan(1_000);
+	await demo(page, "leak").click();
+	await expect(slot(page, "leak")).toContainText("Pressed 1 time");
+	const seen = await page.evaluate(
+		() => (window as unknown as { seen: number[] }).seen,
+	);
+	expect(seen.length).toBeGreaterThan(0);
+	expect(Math.max(...seen)).toBe(0);
+});
+
+for (const width of [320, 390, 768, 1440]) {
+	test(`Live fits a ${width}px screen, with targets of 44px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		await goLive(page);
+		await expect(demo(page, "leak")).toBeVisible();
+		for (const control of [mode(page), demo(page, "leak")]) {
+			const box = await control.boundingBox();
+			expect(box?.height).toBeGreaterThanOrEqual(44);
+			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+		}
+		expect(
+			await page.evaluate(
+				() =>
+					document.documentElement.scrollWidth -
+					document.documentElement.clientWidth,
+			),
+		).toBeLessThanOrEqual(0);
+	});
+}

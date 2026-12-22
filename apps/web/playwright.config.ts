@@ -12,6 +12,8 @@ export default defineConfig({
 	testDir: "tests/e2e",
 	// Not *.spec.ts: `bun test` would run those too.
 	testMatch: "*.e2e.ts",
+	// Each test has its own browser context, so tests in one file can run side by side too.
+	fullyParallel: true,
 	forbidOnly: Boolean(process.env.CI),
 	reporter: "list",
 	use: { baseURL: url },
