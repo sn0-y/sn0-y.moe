@@ -1,0 +1,79 @@
+---
+import "@design/tokens.css";
+import "@design/components/bundle.css";
+import "../styles/layout.css";
+import touchIcon from "@design/assets/Emblem/apple-touch-icon.png?url&no-inline";
+import svgIcon from "@design/assets/Emblem/favicon.svg?url&no-inline";
+import pngIcon from "@design/assets/Emblem/favicon-32.png?url&no-inline";
+import linkPreview from "@design/assets/LinkPreview/link-preview.png?url&no-inline";
+import font from "@design/fonts/Geologica-latin.woff2?url&no-inline";
+import Menu from "../components/Menu.astro";
+
+interface Props {
+	/** The whole title, as the browser tab shows it. */
+	title: string;
+	description: string;
+	/** The link preview, 1200 x 630. Without one, the page uses the site's. */
+	image?: { src: string; alt: string };
+}
+
+const {
+	title,
+	description,
+	image = {
+		src: linkPreview,
+		alt: "sn0-y. I build and run the software that online communities depend on.",
+	},
+} = Astro.props;
+
+// Sites that show link previews need full addresses.
+const url = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image.src, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={url} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="sn0-y" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={url} />
+		<meta property="og:image" content={imageUrl} />
+		<meta property="og:image:alt" content={image.alt} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="icon" href={svgIcon} type="image/svg+xml" />
+		<link rel="icon" href={pngIcon} sizes="32x32" />
+		<link rel="apple-touch-icon" href={touchIcon} />
+		<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+		<script is:inline>
+			// Runs before anything is drawn, so a saved theme never flashes the other one.
+			(() => {
+				let dark = matchMedia("(prefers-color-scheme: dark)").matches;
+				try {
+					const saved = localStorage.getItem("theme");
+					if (saved === "dark" || saved === "light") dark = saved === "dark";
+				} catch {
+					// Storage is blocked: follow the device.
+				}
+				document.documentElement.dataset.theme = dark
+					? "frozen-dark"
+					: "frozen";
+			})();
+		</script>
+	</head>
+	<body>
+		<Menu />
+		<main>
+			<slot />
+		</main>
+		<script>
+			import "../scripts/site";
+		</script>
+	</body>
+</html>

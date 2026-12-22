@@ -117,7 +117,7 @@ Email me, LinkedIn, GitHub. The CV joins them when it is ready.
 | Floe screenshots, made-up names, for its project page | Mockups exist; export 2 or 3 | Owner |
 | Map Assistant screenshot, for its project page | To capture | Owner picks, agent captures |
 | General CV, PDF, clients as in ADR-003 | Current CV targets one role | Owner |
-| Link preview image | To make from the emblem and hero line | Agent |
+| Link preview image | Done: `docs/design-system/assets/LinkPreview` | |
 
 ## Leave out
 
