@@ -1,0 +1,25 @@
+/* What every page shares: the container and the space around a section. Colours, type and controls come
+   from docs/design-system. */
+.wrap {
+	max-width: calc(var(--container) + 2 * var(--space-6));
+	margin-inline: auto;
+	padding-inline: var(--space-4);
+}
+.part {
+	padding-block: var(--space-7);
+}
+.part .statement {
+	max-width: 15em;
+}
+@media (min-width: 768px) {
+	.wrap {
+		padding-inline: var(--space-6);
+	}
+	.part {
+		padding-block: var(--space-8);
+	}
+}
+/* The first section on a page. The menu floats over the page and takes no space, so start below it. */
+.part--first {
+	padding-top: 112px;
+}

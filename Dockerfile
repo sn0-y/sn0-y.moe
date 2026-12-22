@@ -10,6 +10,8 @@ COPY packages packages
 RUN bun install --frozen-lockfile
 COPY tsconfig.json ./
 COPY apps/web apps/web
+# The site imports its tokens, fonts and images from here.
+COPY docs/design-system docs/design-system
 RUN bun run --cwd apps/web build
 
 FROM nginx:1.30-alpine

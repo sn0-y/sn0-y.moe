@@ -1,0 +1,222 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const themeOf = (page: Page) =>
+	page.evaluate(() => document.documentElement.dataset.theme);
+const groundOf = (page: Page) =>
+	page.evaluate(
+		() => getComputedStyle(document.documentElement).backgroundColor,
+	);
+const themeSwitch = (page: Page) =>
+	page.getByRole("switch", { name: "Dark theme" });
+
+const LIGHT = "rgb(242, 249, 250)";
+const DARK = "rgb(6, 14, 37)";
+
+test.describe("theme (FR-10)", () => {
+	test("follows the device until the switch is used", async ({ page }) => {
+		await page.emulateMedia({ colorScheme: "dark" });
+		await page.goto("/");
+		expect(await themeOf(page)).toBe("frozen-dark");
+		expect(await groundOf(page)).toBe(DARK);
+		await expect(themeSwitch(page)).toHaveAttribute("aria-checked", "true");
+
+		await page.emulateMedia({ colorScheme: "light" });
+		await expect(themeSwitch(page)).toHaveAttribute("aria-checked", "false");
+		expect(await themeOf(page)).toBe("frozen");
+		expect(await groundOf(page)).toBe(LIGHT);
+		expect(await page.evaluate(() => localStorage.length)).toBe(0);
+	});
+
+	test("remembers the choice over the device", async ({ page }) => {
+		await page.emulateMedia({ colorScheme: "light" });
+		await page.goto("/");
+		await themeSwitch(page).click();
+		expect(await themeOf(page)).toBe("frozen-dark");
+		expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+			"dark",
+		);
+
+		await page.reload();
+		expect(await themeOf(page)).toBe("frozen-dark");
+		await expect(themeSwitch(page)).toHaveAttribute("aria-checked", "true");
+
+		await themeSwitch(page).click();
+		await page.emulateMedia({ colorScheme: "dark" });
+		await page.reload();
+		expect(await themeOf(page)).toBe("frozen");
+	});
+
+	test("is set before the page is drawn", async ({ page }) => {
+		await page.emulateMedia({ colorScheme: "light" });
+		await page.addInitScript(() => {
+			localStorage.setItem("theme", "dark");
+			new MutationObserver((_, observer) => {
+				if (!document.body) return;
+				observer.disconnect();
+				document.documentElement.dataset.themeAtBody =
+					document.documentElement.dataset.theme;
+			}).observe(document, { childList: true, subtree: true });
+		});
+		await page.goto("/");
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-theme-at-body",
+			"frozen-dark",
+		);
+	});
+
+	test("ignores a saved value it doesn't know", async ({ page }) => {
+		await page.emulateMedia({ colorScheme: "dark" });
+		await page.addInitScript(() => localStorage.setItem("theme", "purple"));
+		await page.goto("/");
+		expect(await themeOf(page)).toBe("frozen-dark");
+	});
+
+	test("keeps Live on when the theme changes", async ({ page }) => {
+		await page.emulateMedia({ colorScheme: "light" });
+		await page.goto("/");
+		await page.evaluate(() => {
+			document.documentElement.dataset.theme = "live";
+		});
+		await themeSwitch(page).click();
+		expect(await themeOf(page)).toBe("live-dark");
+		await themeSwitch(page).click();
+		expect(await themeOf(page)).toBe("live");
+	});
+
+	test("works with a keyboard", async ({ page }) => {
+		await page.emulateMedia({ colorScheme: "light" });
+		await page.goto("/");
+		await themeSwitch(page).focus();
+		await page.keyboard.press("Space");
+		expect(await themeOf(page)).toBe("frozen-dark");
+		await page.keyboard.press("Enter");
+		expect(await themeOf(page)).toBe("frozen");
+	});
+
+	test("keeps the choice for this page when storage is blocked", async ({
+		page,
+	}) => {
+		const errors: string[] = [];
+		page.on("pageerror", (error) => errors.push(error.message));
+		await page.emulateMedia({ colorScheme: "light" });
+		await page.addInitScript(() => {
+			Object.defineProperty(window, "localStorage", {
+				get() {
+					throw new DOMException("Blocked", "SecurityError");
+				},
+			});
+		});
+		await page.goto("/");
+		expect(await themeOf(page)).toBe("frozen");
+		await themeSwitch(page).click();
+		expect(await themeOf(page)).toBe("frozen-dark");
+		// The device changing afterwards doesn't undo what the visitor chose.
+		await page.emulateMedia({ colorScheme: "dark" });
+		await page.emulateMedia({ colorScheme: "light" });
+		expect(await themeOf(page)).toBe("frozen-dark");
+		expect(errors).toEqual([]);
+	});
+
+	test("catches up when the back button restores an old page", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ colorScheme: "light" });
+		await page.goto("/");
+		await page.evaluate(() => {
+			localStorage.setItem("theme", "dark");
+			dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+		});
+		expect(await themeOf(page)).toBe("frozen-dark");
+		await expect(themeSwitch(page)).toHaveAttribute("aria-checked", "true");
+	});
+});
+
+test.describe("without JavaScript (FR-02)", () => {
+	test.use({ javaScriptEnabled: false });
+
+	for (const [colorScheme, ground] of [
+		["light", LIGHT],
+		["dark", DARK],
+	] as const) {
+		test(`follows a ${colorScheme} device and hides the switch`, async ({
+			page,
+		}) => {
+			await page.emulateMedia({ colorScheme });
+			await page.goto("/");
+			await expect(page.locator("html")).toHaveCSS("background-color", ground);
+			await expect(page.locator(".s-theme")).toBeHidden();
+			await expect(
+				page.getByRole("navigation", { name: "Main" }),
+			).toBeVisible();
+		});
+	}
+});
+
+test("every page describes itself for search and sharing (NFR-05)", async ({
+	page,
+	request,
+}) => {
+	await page.goto("/");
+	const meta = (name: string) =>
+		page
+			.locator(`meta[name="${name}"], meta[property="${name}"]`)
+			.getAttribute("content");
+
+	await expect(page).toHaveTitle("sn0-y");
+	expect(await meta("description")).toBeTruthy();
+	expect(await meta("og:title")).toBe("sn0-y");
+	expect(await meta("og:description")).toBe(await meta("description"));
+	expect(await meta("og:url")).toBe("https://sn0-y.moe/");
+	expect(await meta("og:image:alt")).toBeTruthy();
+	expect(await meta("twitter:card")).toBe("summary_large_image");
+
+	const image = new URL(String(await meta("og:image")));
+	expect(image.origin).toBe("https://sn0-y.moe");
+	const png = await (await request.get(image.pathname)).body();
+	expect(png.toString("latin1", 1, 4)).toBe("PNG");
+	expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+
+	for (const icon of await page.locator('link[rel*="icon"]').all()) {
+		const href = String(await icon.getAttribute("href"));
+		expect((await request.get(href)).ok(), href).toBe(true);
+	}
+});
+
+test("everything comes from this site, and the font loads once (NFR-04)", async ({
+	page,
+	baseURL,
+}) => {
+	const urls: string[] = [];
+	page.on("request", (request) => urls.push(request.url()));
+	await page.goto("/", { waitUntil: "networkidle" });
+	expect(urls.filter((url) => !url.startsWith(String(baseURL)))).toEqual([]);
+	expect(urls.filter((url) => url.endsWith(".woff2"))).toHaveLength(1);
+	expect(
+		await page.evaluate(() => document.fonts.check("16px Geologica")),
+	).toBe(true);
+	await expect(page.locator("body")).toHaveCSS("font-family", /^Geologica/);
+});
+
+for (const width of [320, 390, 768, 1440]) {
+	test(`fits a ${width}px screen, below the menu and without sideways scrolling`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		const { scroll, client } = await page.evaluate(() => ({
+			scroll: document.documentElement.scrollWidth,
+			client: document.documentElement.clientWidth,
+		}));
+		expect(scroll).toBeLessThanOrEqual(client);
+		// The menu floats and takes no space, so the page has to start below it.
+		const menu = await page.locator(".s-menu__bar").boundingBox();
+		const heading = await page.locator("h1").boundingBox();
+		expect(heading?.y).toBeGreaterThan((menu?.y ?? 0) + (menu?.height ?? 0));
+		for (const control of await page.locator("header a, header button").all()) {
+			const box = await control.boundingBox();
+			expect(box?.height).toBeGreaterThanOrEqual(44);
+			expect(box?.x).toBeGreaterThanOrEqual(0);
+			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+		}
+	});
+}

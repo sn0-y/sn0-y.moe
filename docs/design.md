@@ -71,6 +71,8 @@ with them, and issue 5 added Playwright.
   `"types": ["bun"]`. Without the last one, `bun:test` isn't found.
 - In `biome.json`: check only `apps`, `packages` and the root JSON files. Otherwise Biome also rewrites
   the project method, skills and issue templates, and fails on the prototype.
+- In `biome.json`: turn off `noUnusedImports` and `noUnusedVariables` for `.astro` files only. Biome
+  doesn't read the template, so it calls every import used there unused.
 
 **Keep**
 
@@ -85,6 +87,7 @@ with them, and issue 5 added Playwright.
 | --- | --- |
 | `apps/web/src/pages/index.astro` | Home |
 | `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
+| `apps/web/src/layouts/Layout.astro` | What every page shares: metadata, theme, menu. Takes `title`, `description` and an optional preview `image` |
 | `apps/web/src/content/work/*.md` | Project text and metadata |
 | `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
 | `apps/web/src/scripts/site.ts` | The two switches and the loading screen. The only script Frozen loads |
@@ -95,7 +98,8 @@ with them, and issue 5 added Playwright.
 Project metadata: `title`, `summary`, `status` (`live`, `in-development`), `order`, `stack`, `links`,
 `image`, `imageAlt`, `demo` (optional).
 
-There is one copy of the tokens, in `docs/design-system`, and the app imports it from there.
+There is one copy of the tokens, in `docs/design-system`, and the app imports it from there
+as `@design/...`.
 
 ## From prototype to site
 

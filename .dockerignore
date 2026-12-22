@@ -10,7 +10,8 @@
 .agents
 .claude
 .codex
-docs
+docs/*
+!docs/design-system
 tmp
 **/.env
 **/.env.*
