@@ -57,7 +57,9 @@ const facts = [...cut(about, '| --- | --- |\n', '\n\n').matchAll(/\| (.+?) \| (.
 const titles = ['Who needed it', 'What was going wrong', 'What I built', 'One hard decision', 'What happened next'];
 const answers = titles.map((q, i) => [q, cut(about + '\n**', `**${q}**`, i < 4 ? `**${titles[i + 1]}**` : 'Links:')]);
 const summary = content.match(/\| 5 \| Prize draw \| (.+?) \|/)[1];
-const menu = cut(home, '<body>', '<main>').replaceAll('href="#', 'href="index.html#'), emblem = '<svg viewBox="166 166 920 920" aria-hidden="true">' + cut(home, '<svg viewBox="166 166 920 920" aria-hidden="true"><defs>', '</svg><span class="glint">').replace(/^/, '<defs>') + '</svg>';
+// The page is shorter than the home page, so fewer sheets lie under it.
+let sheet = -1; const depths = [3, 14, 40, 52, 78];
+const menu = cut(home, '<body>', '<main>').replaceAll('href="#', 'href="index.html#').replace(/ *<i class="sheet".*\n/g, (line) => (++sheet < depths.length ? line.replace(/--y:[^;]+/, `--y:${depths[sheet]}%`) : '')), emblem = '<svg viewBox="166 166 920 920" aria-hidden="true">' + cut(home, '<svg viewBox="166 166 920 920" aria-hidden="true"><defs>', '</svg><span class="glint">').replace(/^/, '<defs>') + '</svg>';
 const still = cut(home, '<div class="demo" data-demo="race">', '\n');
 
 const page = home.slice(0, home.indexOf('<body>')).replace('<title>sn0-y</title>', '<title>Prize draw · sn0-y</title>').replace(/content="sn0-y builds[^"]+"/, `content="${summary}"`).replace('</head>', `<style>\n${css}\n</style>\n</head>`) + `<body>${menu}<main>

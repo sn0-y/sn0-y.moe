@@ -15,11 +15,11 @@ Open <http://localhost:8000/site/>. The Prize draw page is at <http://localhost:
 | `index.html` | The whole Frozen page. Works without JavaScript |
 | `site.css` | Layout and demo styles. Colours, type and components come from `../design-system` |
 | `prize-draw.html` | One project page, with its scene. Written by `bun docs/site/build-prize-draw.mjs` from `index.html` and `docs/content.md`; change those, not this file |
-| `movement.css` | How the site moves (#53): the change between modes, the emblem in Frozen, the markers and the project page |
+| `movement.css` | How the site moves (#53): the change between modes, the emblem in Frozen, the markers, the project page and what lies under the page |
 | `js/site.js` | The two switches. The only script Frozen loads, with the three files below |
 | `js/change.js`, `js/lean.js`, `js/marker.js` | The change between modes, the emblem that leans in Frozen, and the line that slides under the chosen name |
 | `js/live.js` | Loaded by the switch. Starts each demo when it comes near the screen |
-| `js/emblem.js`, `js/glass.js`, `js/steps.js`, `js/kit.js` | The breaking emblem, the clear glass, "Play the steps", and shared helpers |
+| `js/emblem.js`, `js/glass.js`, `js/deep.js`, `js/steps.js`, `js/kit.js` | The breaking emblem, the clear glass, the sheets under the page, "Play the steps", and shared helpers |
 | `js/demos/` | One file per demo. Each exports a function that takes an element and returns a function that stops it |
 | `img/` | Stills of the demos for Frozen |
 
@@ -33,7 +33,7 @@ Measured on 23 December 2026 with the CPU slowed 4 times and no graphics card, s
 
 ## Not here yet
 
-- The owner's approval of the movement and of the Prize draw page (#53). The site is changed after that
+- The owner's approval of the background below the first screen (#53). The movement and the Prize draw page were approved on 23 December 2026. The site is changed after that
 - The project pages other than Prize draw (FR-03)
 - The CV link: there is a comment in `index.html` where it goes (issue 8)
 - The link preview image (NFR-05)

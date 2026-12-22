@@ -1,4 +1,5 @@
 // Everything Live needs. site.js imports this file only when a visitor turns Live on.
+import deep from './deep.js';
 import emblem from './emblem.js';
 import glass from './glass.js';
 import access from './demos/access.js';
@@ -43,6 +44,6 @@ export function start(later = 0) {
   let seen = watch(later ? '0px' : '600px');
   const timer = later && setTimeout(() => { seen.disconnect(); seen = watch('600px'); }, later);
   ices ??= each('.s-ice', ice);
-  const rest = [...each('.s-shards', emblem), ...each('[data-steps]', steps), glass(document)];
+  const rest = [...each('.s-shards', emblem), ...each('[data-steps]', steps), ...each('.deep', deep), glass(document)];
   return () => { clearTimeout(timer); seen.disconnect(); running.forEach((stop) => stop()); rest.forEach((stop) => stop?.()); forget(); };
 }
