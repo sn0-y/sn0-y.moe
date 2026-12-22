@@ -1,0 +1,117 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+	title: string;
+	steps: CollectionEntry<"work">["data"]["steps"];
+	/** False when the steps are versions to compare: then no line joins them. */
+	ordered: boolean;
+}
+
+const { title, steps, ordered } = Astro.props;
+---
+
+<section class="part steps" aria-labelledby="steps-title">
+	<h2 class="title" id="steps-title">{title}</h2>
+	<fieldset
+		class:list={["s-picker__names", "names", { ordered }]}
+		aria-labelledby="steps-title"
+	>
+		{
+			steps.map(({ name }, i) => (
+				<label>
+					<input
+						type="radio"
+						name="step"
+						id={`step-${i + 1}`}
+						aria-describedby={`step-${i + 1}-text`}
+						checked={i === 0}
+					/>
+					<span class="choice">{name}</span>
+				</label>
+			))
+		}
+	</fieldset>
+	<div class="texts">
+		{
+			steps.map(({ name, text }, i) => (
+				<div class="text" id={`step-${i + 1}-text`}>
+					<h3 class="heading">{name}</h3>
+					<p class="intro">{text}</p>
+				</div>
+			))
+		}
+	</div>
+</section>
+
+<style>
+	.names {
+		position: relative;
+		min-width: 0;
+		margin-top: var(--space-5);
+	}
+	.texts {
+		display: grid;
+		gap: var(--space-5);
+		max-width: var(--measure);
+		margin-top: var(--space-5);
+	}
+	/* The texts share one place, so choosing a step moves nothing else on the page. */
+	@supports selector(:has(*)) {
+		.text {
+			grid-area: 1 / 1;
+			visibility: hidden;
+		}
+		.text h3 {
+			display: none;
+		}
+		.steps:has(#step-1:checked) #step-1-text,
+		.steps:has(#step-2:checked) #step-2-text,
+		.steps:has(#step-3:checked) #step-3-text,
+		.steps:has(#step-4:checked) #step-4-text,
+		.steps:has(#step-5:checked) #step-5-text,
+		.steps:has(#step-6:checked) #step-6-text {
+			visibility: visible;
+		}
+	}
+	/* The line that joins steps in an order: down the side on a phone, between the names on wider screens. */
+	@media (max-width: 767px) {
+		.ordered {
+			padding-left: 20px;
+		}
+		.ordered::before {
+			content: "";
+			position: absolute;
+			inset: 22px auto 22px 0;
+			width: 1px;
+			background: var(--line-strong);
+		}
+	}
+	@media (min-width: 768px) {
+		.names {
+			display: flex;
+			gap: var(--space-7);
+		}
+		.ordered {
+			gap: 0;
+		}
+		.ordered label:not(:last-child) {
+			flex: 1 0 auto;
+		}
+		.ordered label:not(:last-child)::after {
+			content: "";
+			flex: 1;
+			min-width: 24px;
+			height: 1px;
+			margin-inline: 14px;
+			background: var(--line-strong);
+		}
+	}
+	/* Without :has() every text shows under its name, and there is nothing to choose.
+	   Last, so it wins over the row above. */
+	@supports not selector(:has(*)) {
+		.names {
+			display: none;
+		}
+	}
+</style>
