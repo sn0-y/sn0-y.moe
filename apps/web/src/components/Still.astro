@@ -1,0 +1,80 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+type Props = Pick<
+	CollectionEntry<"work">["data"],
+	"image" | "imageDark" | "imageAlt" | "demo"
+>;
+
+const { image, imageDark, imageAlt, demo } = Astro.props;
+
+// The large pictures are made at twice the size they are shown.
+const width = image.width > 800 ? Math.round(image.width / 2) : image.width;
+const pictures = imageDark
+	? [
+			{ src: image, class: "for-light" },
+			{ src: imageDark, class: "for-dark" },
+		]
+	: [{ src: image, class: undefined }];
+---
+
+{/* Live renders the demo into this element, in place of the picture. */}
+<div data-demo={demo}>
+	{
+		pictures.map((picture) => (
+			<Image
+				src={picture.src}
+				alt={imageAlt}
+				width={width}
+				widths={[...new Set([width, image.width])]}
+				sizes={`(max-width: ${width + 32}px) calc(100vw - 32px), ${width}px`}
+				class={picture.class}
+			/>
+		))
+	}
+</div>
+{/* Shown by the mode switch, which comes with issue 13. Until then there is no Live to go to. */}
+{
+	demo && (
+		<p class="go only-frozen needs-js" hidden>
+			<button class="s-link" type="button" data-go-live>
+				Go live
+			</button>{" "}
+			to use this one.
+		</p>
+	)
+}
+
+<style>
+	img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		border-radius: var(--radius-picture);
+	}
+	.go {
+		margin-top: 20px;
+		color: var(--ink-muted);
+		font-size: 15px;
+	}
+	.go button {
+		min-height: var(--target);
+	}
+	/* Pictures that differ between light and dark. A hidden one is never downloaded. */
+	.for-dark,
+	:global([data-theme$="-dark"]) .for-light {
+		display: none;
+	}
+	:global([data-theme$="-dark"]) .for-dark {
+		display: block;
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(html:not([data-theme])) .for-light {
+			display: none;
+		}
+		:global(html:not([data-theme])) .for-dark {
+			display: block;
+		}
+	}
+</style>
