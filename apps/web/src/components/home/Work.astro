@@ -7,21 +7,23 @@ import LeakStill from "../stills/LeakStill.astro";
 import MapStill from "../stills/MapStill.astro";
 import RaceStill from "../stills/RaceStill.astro";
 
-const stills = {
-	"leak-tracing": LeakStill,
-	"playtest-access": AccessStill,
-	honeypot: HoneypotStill,
-	"floe-modmail": FloeStill,
-	"prize-draw": RaceStill,
-	"map-assistant": MapStill,
-};
+// A still that needs less than the race one, such as no dark picture, fits here too.
+const stills = new Map<string, typeof RaceStill>([
+	["leak-tracing", LeakStill],
+	["playtest-access", AccessStill],
+	["honeypot", HoneypotStill],
+	["floe-modmail", FloeStill],
+	["prize-draw", RaceStill],
+	["map-assistant", MapStill],
+]);
 
 const projects = (await getCollection("work"))
 	.sort((a, b) => a.data.order - b.data.order)
-	.map((project) => ({
-		...project,
-		Still: stills[project.id as keyof typeof stills],
-	}));
+	.map((project) => {
+		const Still = stills.get(project.id);
+		if (!Still) throw new Error(`${project.id}: no still in components/stills`);
+		return { ...project, Still };
+	});
 
 // The Picker's one rule per project: the chosen name shows its panel.
 const show = projects
