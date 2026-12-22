@@ -37,7 +37,6 @@ Button: **See the work**. Switch: **Frozen / Live**.
 | 6 | Map Assistant | A map planner for Strinova players. I am its second-highest contributor. This small version is drawn for this site. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
 
 Under each still: "Go live to use this one."
-Then a link to the project's own page: "More about Leak tracing", and so on.
 
 The text of each project's own page is under [Project pages](#project-pages).
 
