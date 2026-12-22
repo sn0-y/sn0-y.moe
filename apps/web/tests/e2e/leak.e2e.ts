@@ -143,6 +143,29 @@ test("a change that can't be made gives the still back", async ({ page }) => {
 	await expect(leak(page).getByRole("button")).toHaveCount(0);
 });
 
+test("names and highlights nobody when nothing can be read", async ({
+	page,
+}) => {
+	// Some browsers hide what is on a canvas, to stop sites from telling visitors apart.
+	await page.addInitScript(() => {
+		const { getImageData } = CanvasRenderingContext2D.prototype;
+		CanvasRenderingContext2D.prototype.getImageData = function (...args) {
+			const picture = getImageData.apply(this, args);
+			picture.data.fill(255);
+			return picture;
+		};
+	});
+	await page.goto("/");
+	await page.getByRole("button", { name: "Go live" }).click();
+	await expect(leak(page).getByRole("status")).toHaveText(
+		"Too little left to be sure",
+	);
+	const weights = await leak(page)
+		.getByRole("listitem")
+		.evaluateAll((rows) => rows.map((row) => getComputedStyle(row).fontWeight));
+	expect(new Set(weights).size).toBe(1);
+});
+
 test("works with a keyboard alone (NFR-02)", async ({ page }) => {
 	await open(page);
 	await leak(page).focus();

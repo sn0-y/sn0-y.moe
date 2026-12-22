@@ -157,7 +157,9 @@ function Chip(props: {
 /** Whose copy it was, and how well each tester's pattern fits. */
 function Result({ reading, live }: { reading?: Reading; live?: boolean }) {
 	const matches = reading?.matches ?? TESTERS.map(() => 0);
-	const closest = reading && matches.indexOf(Math.max(...matches));
+	const best = Math.max(...matches);
+	// Only if any pattern fits at all.
+	const closest = best > 0 ? matches.indexOf(best) : undefined;
 	return (
 		<div>
 			<p class="heading" role={live ? "status" : undefined}>
