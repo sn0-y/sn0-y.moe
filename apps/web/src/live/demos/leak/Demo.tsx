@@ -157,6 +157,7 @@ function Chip(props: {
 /** Whose copy it was, and how well each tester's pattern fits. */
 function Result({ reading, live }: { reading?: Reading; live?: boolean }) {
 	const matches = reading?.matches ?? TESTERS.map(() => 0);
+	const closest = reading && matches.indexOf(Math.max(...matches));
 	return (
 		<div>
 			<p class="heading" role={live ? "status" : undefined}>
@@ -167,7 +168,7 @@ function Result({ reading, live }: { reading?: Reading; live?: boolean }) {
 				{TESTERS.map((name, i) => {
 					const match = matches[i] ?? 0;
 					return (
-						<li key={name} class={i === reading?.found ? css.found : undefined}>
+						<li key={name} class={i === closest ? css.closest : undefined}>
 							<span>{name}</span>
 							<span class={css.bar} aria-hidden="true">
 								<span style={{ transform: `scaleX(${match.toFixed(3)})` }} />

@@ -48,11 +48,11 @@
 	font-variant-numeric: tabular-nums;
 	text-align: right;
 }
-.matches .found {
+.matches .closest {
 	color: var(--ink);
 	font-weight: 650;
 }
-.found .bar span {
+.closest .bar span {
 	background: var(--mark);
 }
 @media (min-width: 760px) {
