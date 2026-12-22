@@ -8,22 +8,33 @@ It needs a web server, because browsers don't load JavaScript modules from a dou
 
     python3 -m http.server 8000 --directory docs
 
-Open <http://localhost:8000/site/>.
+Open <http://localhost:8000/site/>. The Prize draw page is at <http://localhost:8000/site/prize-draw.html>.
 
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole Frozen page. Works without JavaScript |
 | `site.css` | Layout and demo styles. Colours, type and components come from `../design-system` |
-| `js/site.js` | The two switches and the loading screen. The only script Frozen loads |
+| `prize-draw.html` | One project page, with its scene. Written by `bun docs/site/build-prize-draw.mjs` from `index.html` and `docs/content.md`; change those, not this file |
+| `movement.css` | How the site moves (#53): the change between modes, the emblem in Frozen, the markers and the project page |
+| `js/site.js` | The two switches. The only script Frozen loads, with the three files below |
+| `js/change.js`, `js/lean.js`, `js/marker.js` | The change between modes, the emblem that leans in Frozen, and the line that slides under the chosen name |
 | `js/live.js` | Loaded by the switch. Starts each demo when it comes near the screen |
-| `js/emblem.js`, `js/glass.js`, `js/kit.js` | The breaking emblem, the clear glass, and shared helpers |
+| `js/emblem.js`, `js/glass.js`, `js/steps.js`, `js/kit.js` | The breaking emblem, the clear glass, "Play the steps", and shared helpers |
 | `js/demos/` | One file per demo. Each exports a function that takes an element and returns a function that stops it |
 | `img/` | Stills of the demos for Frozen |
 
+## What the change between modes costs
+
+Measured on 23 December 2026 with the CPU slowed 4 times and no graphics card, so real devices do better. The numbers are on #53.
+
+- The edge is a ring that is only scaled, over a page cut to a circle. A gradient mask on the page itself ran at 13 to 29 frames a second going back to Frozen, against 60 with no edge.
+- Live's ice is drawn while the emblem turns, before the page changes. Drawn during the change, it stopped the page for 0.5 to 1.1 seconds.
+- Whatever has a `view-transition-name` stays on the page until the change is over. Removing it makes the browser drop the change.
+
 ## Not here yet
 
-- Movement (#52): the gradient change in both directions, the emblem moving in Frozen, and one project page with its scene. They are added here first, and the owner approves them before the site is changed
-- The other project pages (FR-03)
+- The owner's approval of the movement and of the Prize draw page (#53). The site is changed after that
+- The project pages other than Prize draw (FR-03)
 - The CV link: there is a comment in `index.html` where it goes (issue 8)
 - The link preview image (NFR-05)
 - Entering names in the prize draw (FR-07). Here the six names are fixed
