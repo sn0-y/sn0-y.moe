@@ -10,7 +10,7 @@ const themeOf = (page: Page) =>
 const slot = (page: Page, name: string) =>
 	page.locator(`[data-demo="${name}"]`);
 /** The first control of each demo that is built. The placeholder stands in for the others. */
-const controls: Record<string, string> = { leak: "Amna" };
+const controls: Record<string, string> = { honeypot: "Mirror", leak: "Amna" };
 const demo = (page: Page, name: string) =>
 	slot(page, name).getByRole("button", { name: controls[name] ?? "Press" });
 const loading = (page: Page) => page.locator(".s-loading");
@@ -418,7 +418,7 @@ for (const [when, breakIt] of [
 		await expect(page.getByText(FAILED)).toHaveCount(0);
 		await page.getByRole("radio", { name: "Honeypot" }).check();
 		await demo(page, "honeypot").click();
-		await expect(slot(page, "honeypot")).toContainText("Pressed 1 time");
+		await expect(slot(page, "honeypot")).toContainText("Slipped past");
 
 		await mode(page).click();
 		await expectFrozen(page);
@@ -465,7 +465,7 @@ test("a demo keeps its state while another project or theme is chosen", async ({
 	await demo(page, "leak").click();
 	await expect(demo(page, "leak")).toHaveAttribute("aria-pressed", "true");
 	await page.getByRole("radio", { name: "Honeypot" }).check();
-	await expect(slot(page, "honeypot")).toContainText("Pressed 0 times");
+	await expect(slot(page, "honeypot")).toContainText("Caught by its picture");
 	await page.getByRole("switch", { name: "Dark theme" }).click();
 	expect(await themeOf(page)).toBe("live-dark");
 	await page.getByRole("radio", { name: "Leak tracing" }).check();
@@ -475,17 +475,17 @@ test("a demo keeps its state while another project or theme is chosen", async ({
 test("a demo draws itself again when the theme changes", async ({ page }) => {
 	await page.goto("/");
 	await goLive(page);
-	await page.getByRole("radio", { name: "Honeypot" }).check();
-	const colour = () =>
-		slot(page, "honeypot")
-			.locator("canvas")
-			.evaluate((canvas: HTMLCanvasElement) =>
-				String(canvas.getContext("2d")?.getImageData(24, 24, 1, 1).data),
-			);
-	await expect(demo(page, "honeypot")).toBeVisible();
-	const light = await colour();
-	await page.getByRole("switch", { name: "Dark theme" }).click();
-	await expect.poll(colour).not.toBe(light);
+	await page.getByRole("radio", { name: "Prize draw" }).check();
+	const canvas = slot(page, "race").locator("canvas");
+	await expect(canvas).toBeVisible();
+	const drawing = () =>
+		canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+	const light = await drawing();
+	const theme = page.getByRole("switch", { name: "Dark theme" });
+	await theme.click();
+	await expect.poll(drawing).not.toBe(light);
+	await theme.click();
+	await expect.poll(drawing).toBe(light);
 });
 
 test("Go live under a still starts it, and focus moves to the demo", async ({
