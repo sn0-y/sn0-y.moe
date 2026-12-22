@@ -15,8 +15,7 @@ Astro through Better-T-Stack, with static output and no backend. Demos are React
 dynamic import.
 
 ## Consequences
-- Update, 22 December 2026: ADR-004 replaces the Better-T-Stack scaffold and the React demos. Static
-  output and demos loaded by dynamic import still stand.
+- Update, 22 December 2026: ADR-004 replaces React with Preact for the demos. The rest still stands.
 - The default page needs no framework JavaScript, and hosting is a folder of files.
 - The scaffold defaults to server output and must be changed (see docs/design.md).
 - Anything that needs a server, such as a contact form, needs a new decision.

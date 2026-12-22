@@ -38,30 +38,44 @@ Proposed in [ADR-004](decisions/ADR-004-typescript-preact-demos.md).
 | Demos | Preact for controls and text, plain TypeScript for rules and drawing |
 | First screen in Live | Ice, emblem and glass in plain TypeScript, no Preact |
 | Checks | Biome for lint and format, `astro check` for types, Bun for rules, Playwright for the page |
-| Packages | Bun workspace with one app. No Turborepo |
+| Scaffold | Better-T-Stack with Astro, Turborepo, Biome and Bun |
 | Hosting | Static build on the owner's Dokploy at `sn0-y.moe` (nothing is hosted there yet) |
 
-Scaffold, from the repo root:
+Scaffold command, run in a scratch directory and then copied in, so it doesn't overwrite this repo's files:
 
 ```bash
-bun create astro@latest apps/web --template minimal --no-install --no-git --yes
-bun add --cwd apps/web preact @astrojs/preact
-bun add --cwd apps/web -d typescript@6 @astrojs/check @types/bun @playwright/test
-bun add -d @biomejs/biome
+bun create better-t-stack@latest portfolio --frontend astro --backend none --runtime none \
+  --api none --database none --orm none --auth none --payments none \
+  --addons turborepo biome --examples none --db-setup none \
+  --web-deploy none --server-deploy none --package-manager bun --no-git --no-install
 ```
 
-A trial run on 22 December 2026 passed install, lint, types, tests and build with these settings.
-Playwright wasn't part of it.
+Then make these changes. A trial run on 22 December 2026 passed install, lint, types, tests and build
+with them. Playwright wasn't part of it.
 
-- Before the `bun add` lines, create a root `package.json` with `"private": true`,
-  `"workspaces": ["apps/*"]` and the scripts `dev`, `build` and `check-types`, each calling the app's
-  script with `bun run --cwd apps/web`. `.agents/project.json` already expects these names.
-- The app's `check-types` script is `astro check`.
-- `astro.config.mjs`: `site: 'https://sn0-y.moe'`, `output: 'static'` and the `preact()` integration.
-- `tsconfig.json`: extend `astro/tsconfigs/strict` and set `"jsx": "react-jsx"`,
-  `"jsxImportSource": "preact"` and `"types": ["bun"]`. Without the last one, `bun:test` isn't found.
-- `biome.json`: leave out `docs` and `public`. The prototype was never written to pass lint.
-- The template adds its own `AGENTS.md`, `README.md`, `.vscode` and favicons. Delete them; ours apply.
+**Remove**
+
+- The server: `@astrojs/node` and its adapter. Set `output: 'static'`.
+- varlock: its packages and catalog entry, its Astro integration, and the `postinstall` and
+  `env:generate` scripts. v1 has no secrets.
+- `apps/web/.env` and `.env.schema`. The workspace checks refuse `.env` files.
+- Tailwind: its packages, the Vite plugin, `global.css` and its two settings in `biome.json`.
+- `zod`, which nothing uses, and the sample layout and header.
+
+**Add**
+
+- `bun add --cwd apps/web preact @astrojs/preact`
+- `bun add --cwd apps/web -d @types/bun @playwright/test`
+- In `astro.config.mjs`: `site: 'https://sn0-y.moe'` and the `preact()` integration.
+- In `apps/web/tsconfig.json`: `"jsx": "react-jsx"`, `"jsxImportSource": "preact"` and
+  `"types": ["bun"]`. Without the last one, `bun:test` isn't found.
+- In `biome.json`: leave out `docs` and `public`. The prototype was never written to pass lint.
+
+**Keep**
+
+- Our README and `.gitignore`, with theirs merged in.
+- The script names. `.agents/project.json` already uses `check-types` and `build`, and
+  `bunx biome check .` for lint.
 - Name Playwright files `*.e2e.ts` and set `testMatch` to that. `bun test` would pick up `*.spec.ts`.
 
 ## Structure
@@ -69,7 +83,7 @@ Playwright wasn't part of it.
 | Path | Holds |
 | --- | --- |
 | `apps/web/src/pages/index.astro` | Home |
-| `apps/web/src/pages/work/[slug].astro` | One page per main project |
+| `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
 | `apps/web/src/content/work/*.md` | Project text and metadata |
 | `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
 | `apps/web/src/scripts/site.ts` | The two switches and the loading screen. The only script Frozen loads |
@@ -154,4 +168,4 @@ backups in S3. It never shows addresses, host names, port numbers or which clien
 - [ADR-001](decisions/ADR-001-static-astro.md): static Astro site, demos loaded on request
 - [ADR-002](decisions/ADR-002-no-client-names.md): no client names (superseded)
 - [ADR-003](decisions/ADR-003-named-clients.md): four clients may be named, any other stays confidential
-- [ADR-004](decisions/ADR-004-typescript-preact-demos.md): demos in TypeScript and Preact, scaffolded with Astro (proposed)
+- [ADR-004](decisions/ADR-004-typescript-preact-demos.md): demos in TypeScript and Preact (proposed)

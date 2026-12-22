@@ -1,4 +1,4 @@
-# ADR-004: Demos in TypeScript and Preact, scaffolded with Astro
+# ADR-004: Demos in TypeScript and Preact
 Status: Proposed. Accepted when its PR is merged
 Date: 2026-12-22
 Decision issue: #21
@@ -22,11 +22,11 @@ Option 2.
 
 - **Page:** Astro with static output, strict TypeScript, and the design system's plain CSS.
 - **Demos:** a Preact component for the controls and text. Rules and drawing are plain TypeScript.
-- **Scaffold:** `bun create astro` in a Bun workspace, instead of Better-T-Stack.
+- **Scaffold:** Better-T-Stack with its Astro option, as in ADR-001, minus the parts a static site doesn't use.
 - **Tests:** Bun for the rules, Playwright for the page.
 
-This replaces the scaffold and the React demos in ADR-001. Static output and demos loaded on request
-still stand.
+This replaces only the React demos in ADR-001. Astro, Better-T-Stack, static output and demos loaded on
+request still stand.
 
 ## Consequences
 - Astro renders each demo's still at build time from the same component, so the two can't drift.
@@ -36,4 +36,4 @@ still stand.
 - Preact is written like React, which the owner knows.
 - Every demo is rewritten, not copied. The prototype stays in `docs/site` as the reference for look and
   behaviour.
-- TypeScript stays on version 6 until `astro check` supports 7.
+- TypeScript stays on version 6, which Better-T-Stack already sets, until `astro check` supports 7.
