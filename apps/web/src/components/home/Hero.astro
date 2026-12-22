@@ -13,10 +13,25 @@ import IceEmblem from "../IceEmblem.astro";
 			<p class="hero__go"><a class="s-button label" href="#work">See the work</a></p>
 			<p class="hero__by label">Sheikh Showhanur Rahman, United Arab Emirates</p>
 		</div>
-		<div class="hero__ice">
-			<div class="hero__emblem"><IceEmblem /></div>
-			{/* Room for the Frozen and Live switch and its message, which issue 13 adds. */}
-			<div class="hero__switch"></div>
+		<div class="hero__ice" data-live-control>
+			{/* Pressing the emblem turns Live on. The switch does the same for keyboards and screen readers. */}
+			<div class="hero__emblem">
+				<div class="s-shards" aria-hidden="true"><IceEmblem id="emblem" /></div>
+			</div>
+			<div class="hero__switch">
+				<button
+					class="s-switch s-glass"
+					hidden
+					type="button"
+					role="switch"
+					aria-checked="false"
+					aria-label="Live: break the ice and make the projects work"
+				>
+					<span aria-hidden="true">Frozen</span>
+					<span aria-hidden="true">Live</span>
+				</button>
+			</div>
+			<p class="hero__note" role="status"></p>
 		</div>
 	</div>
 </section>
@@ -54,8 +69,17 @@ import IceEmblem from "../IceEmblem.astro";
 		right: 16px;
 		width: min(30vw, 200px);
 	}
+	/* A press does something only while the page is Frozen and its script runs. */
+	:global(html:not([data-theme^="frozen"])) .s-shards {
+		cursor: default;
+	}
 	.hero__switch {
+		min-width: 208px;
 		min-height: var(--target);
+	}
+	.hero__note:not(:empty) {
+		max-width: 20em;
+		margin-top: var(--space-3);
 	}
 	@media (min-width: 768px) {
 		.hero__line {

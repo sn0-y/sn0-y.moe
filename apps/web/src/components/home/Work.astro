@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import LiveDemo from "../LiveDemo.astro";
 import AccessStill from "../stills/AccessStill.astro";
 import FloeStill from "../stills/FloeStill.astro";
 import HoneypotStill from "../stills/HoneypotStill.astro";
@@ -59,7 +60,9 @@ const show = projects
 				<div class="s-picker__panel" data-panel={id}>
 					<h3 class="vh">{data.title}</h3>
 					<p class="what intro">{data.summary}</p>
-					<Still {...data} />
+					<LiveDemo demo={data.demo}>
+						<Still {...data} />
+					</LiveDemo>
 					<p class="links">
 						<a class="s-link s-link--block" href={`/work/${id}`}>
 							More about {data.title}

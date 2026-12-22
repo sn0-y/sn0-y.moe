@@ -7,6 +7,7 @@ import svgIcon from "@design/assets/Emblem/favicon.svg?url&no-inline";
 import pngIcon from "@design/assets/Emblem/favicon-32.png?url&no-inline";
 import linkPreview from "@design/assets/LinkPreview/link-preview.png?url&no-inline";
 import font from "@design/fonts/Geologica-latin.woff2?url&no-inline";
+import IceEmblem from "../components/IceEmblem.astro";
 import Menu from "../components/Menu.astro";
 
 interface Props {
@@ -72,6 +73,13 @@ const imageUrl = new URL(image.src, Astro.site);
 		<main>
 			<slot />
 		</main>
+		{/* The loading screen. scripts/site.ts shows a copy of it while Live loads. */}
+		<template id="loading">
+			<div class="s-loading" role="status">
+				<IceEmblem id="loading-emblem" />
+				<span class="vh">Loading the live version</span>
+			</div>
+		</template>
 		<script>
 			import "../scripts/site";
 		</script>

@@ -89,13 +89,17 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
 | `apps/web/src/components/home/` | The sections of the home page |
 | `apps/web/src/components/stills/` | The still of each demo and of the servers. A demo task replaces its own |
+| `apps/web/src/components/LiveDemo.astro` | Goes around a still that Live replaces: marks it with `data-demo` and adds the "Go live" link and its message |
 | `apps/web/src/layouts/Layout.astro` | What every page shares: metadata, theme, menu. Takes `title`, `description` and an optional preview `image` |
 | `apps/web/src/content/work/*.md` | Project text and metadata |
 | `apps/web/src/assets/work/` | Their pictures, except Floe's in `assets/floe` |
 | `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
-| `apps/web/src/scripts/site.ts` | The two switches, the loading screen, and the links from a role to its projects. The only script Frozen loads |
-| `apps/web/src/live/` | The Live module, first-screen effects and shared demo code |
-| `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts` and, where it draws, `draw.ts` |
+| `apps/web/src/scripts/site.ts` | The two switches, the loading screen, and the links from a role to its projects. The only script Frozen loads, with the small helper Vite adds to fetch Live |
+| `apps/web/src/live/index.ts` | The Live module: `start()` runs every part of Live and returns a function that stops them |
+| `apps/web/src/live/demos.ts` | Finds each demo's folder, and starts, stops and isolates the demos |
+| `apps/web/src/live/mount.tsx`, `kit.ts` | Shared demo code: a Preact component as a demo module; token values, theme changes and reduced motion |
+| `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts` and, where it draws, `draw.ts`. `<name>` is the `demo` of its project, or `servers` |
+| `apps/web/src/live/demos/placeholder/` | Runs for every demo that isn't built yet. Deleted with the last one |
 | `apps/web/tests/` | Bun tests for the rules, and Playwright tests in `e2e/` |
 
 Project metadata: `title`, `summary`, `status` (`live`, `in-development`, `not-in-use`), `order`, `facts`
@@ -163,11 +167,12 @@ steps stack. For Playtest access the steps are three versions to compare, so not
 | Mode switch | `<button role="switch" aria-checked>`, revealed by script so it is absent without JavaScript |
 | Theme switch | The same, for light and dark. Follows the device until used |
 | Theme | `data-theme` on `<html>`: `frozen`, `frozen-dark`, `live`, `live-dark` |
-| Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device |
-| Loading screen | Stays for at least one turn of the emblem. On failure the page stays Frozen and says "Live couldn't load. Check your connection and try again." |
+| Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device. `live` is saved once Live has loaded. If a load fails, the choice is kept, but until the visitor goes Live again no page in this tab tries on its own (`sessionStorage["live-failed"]`) |
+| Go live | The switch, the emblem and the link under a still all turn Live on. From the link, focus moves to that project's demo, because the link goes away |
+| Loading screen | Stays for at least one turn of the emblem. It takes the focus and makes the page behind it `inert`, then gives the focus back. On failure, or after 20 seconds, the page stays Frozen and says "Live couldn't load. Check your connection and try again." next to the control that was used |
 | Demo component | `Demo({ live })`. With `live` false it is the still, rendered at build time. With `live` true it works |
-| Demo module | Default export `mount(el)` renders the live demo into the element and returns a function that stops it. Starts when it comes near the screen and keeps its state while another project is chosen |
-| Demo failure | If one demo fails to start, its still comes back and the others keep running. If Live itself fails, everything already started is stopped |
+| Demo module | `Demo.tsx` in the demo's folder, found by its name, so adding a demo changes no shared file. All demos load with the Live module. Default export `mount(el)`, made with `mount(Demo)` from `live/mount.tsx`, renders the live demo into the element and returns a function that stops it. Starts when it comes near the screen and keeps its state while another project is chosen |
+| Demo failure | If one demo fails to start, or breaks while drawing itself, its still comes back and the others keep running. If Live itself fails, everything already started is stopped |
 | Project list | Radio buttons and CSS, so it works without JavaScript |
 
 ## Visual direction

@@ -1,0 +1,42 @@
+---
+// A still that Live replaces with its demo, and the way to turn Live on from there.
+interface Props {
+	/** The folder of the demo in live/demos. Without one, the still stays as it is. */
+	demo?: string;
+}
+const { demo } = Astro.props;
+---
+
+{
+	demo ? (
+		<div data-live-control>
+			<div data-demo={demo}>
+				<slot />
+			</div>
+			<p class="go" data-frozen-only hidden>
+				<button class="s-link" type="button" data-go-live>
+					Go live
+				</button>{" "}
+				to use this one.
+			</p>
+			<p class="note" role="status" />
+		</div>
+	) : (
+		<slot />
+	)
+}
+
+<style>
+	.go {
+		margin-top: 20px;
+		color: var(--ink-muted);
+		font-size: 15px;
+	}
+	.go button {
+		min-height: var(--target);
+	}
+	.note:not(:empty) {
+		max-width: var(--measure);
+		margin-top: var(--space-2);
+	}
+</style>

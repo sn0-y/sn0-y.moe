@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { isFrozenScript } from "./frozen";
 
 const projects = {
 	"leak-tracing": "Leak tracing",
@@ -143,7 +144,7 @@ test("a picture follows the theme, and only that one is downloaded", async ({
 });
 
 for (const slug of Object.keys(projects)) {
-	test(`${slug}: describes itself, loads no scripts and fits every width`, async ({
+	test(`${slug}: describes itself, loads no demo code and fits every width`, async ({
 		page,
 	}) => {
 		const errors: string[] = [];
@@ -178,6 +179,6 @@ for (const slug of Object.keys(projects)) {
 			expect((await img.getAttribute("alt"))?.length).toBeGreaterThan(20);
 		}
 		expect(errors).toEqual([]);
-		expect(scripts).toEqual([]);
+		expect(scripts.filter((url) => !isFrozenScript(url))).toEqual([]);
 	});
 }

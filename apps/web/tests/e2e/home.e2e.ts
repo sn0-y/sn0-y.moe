@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
+import { isFrozenScript } from "./frozen";
 
 const copy = readFileSync(
 	new URL("../../../../docs/content.md", import.meta.url),
@@ -39,7 +40,7 @@ const choose = (page: Page, title: string) =>
 	picker(page).getByRole("radio", { name: title }).check();
 const shown = (page: Page) => page.locator(".s-picker__panel:visible");
 
-test("loads without errors, and asks for no script while it is used (FR-02)", async ({
+test("loads without errors, and asks for no demo code while it is used (FR-02)", async ({
 	page,
 }) => {
 	const problems: string[] = [];
@@ -66,7 +67,7 @@ test("loads without errors, and asks for no script while it is used (FR-02)", as
 
 	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 	expect(problems).toEqual([]);
-	expect(scripts).toEqual([]);
+	expect(scripts.filter((url) => !isFrozenScript(url))).toEqual([]);
 });
 
 test("the first screen fits a phone (FR-01)", async ({ page }) => {
@@ -82,15 +83,10 @@ test("the first screen fits a phone (FR-01)", async ({ page }) => {
 		),
 		hero.getByRole("link", { name: "See the work" }),
 		name,
-		// Room for the Frozen and Live switch, which issue 13 adds.
-		hero.locator(".hero__switch"),
+		hero.getByRole("switch", { name: /^Live/ }),
 	]) {
 		await expect(item).toBeInViewport({ ratio: 1 });
 	}
-	const room = await hero.locator(".hero__switch").boundingBox();
-	expect(room?.width).toBeGreaterThanOrEqual(208);
-	expect(room?.height).toBeGreaterThanOrEqual(44);
-
 	const size = (el: Element) =>
 		Number.parseFloat(getComputedStyle(el).fontSize);
 	expect(await name.evaluate(size)).toBeLessThan(await brand.evaluate(size));
@@ -159,8 +155,8 @@ test("the stills say what the approved page says", async ({ page }) => {
 	const words = (panels: Element[]) =>
 		panels.map((panel) => {
 			const still = panel.cloneNode(true) as Element;
-			// The line under a still differs: issue 13 adds "Go live", and only this page has project pages.
-			for (const el of still.querySelectorAll(".work__live, a")) el.remove();
+			// The links differ, because only this page has project pages.
+			for (const el of still.querySelectorAll("a")) el.remove();
 			return String(still.textContent).replace(/\s+/g, "");
 		});
 	await page.goto("/");
