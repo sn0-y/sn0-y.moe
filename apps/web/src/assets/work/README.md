@@ -7,3 +7,6 @@ Stills of the projects. A `-dark` file is the same picture for the dark themes. 
 
 The Map Assistant picture stands in until the owner picks a screenshot of the real tool.
 Floe's picture is in `../floe`. Everything in these pictures is made up for this site.
+
+The project pages show all of these. The home page shows only those of Leak tracing, Honeypot and Prize draw:
+it draws the other three stills itself, in `src/components/stills`, so a new picture doesn't change them.
