@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: draft, frozen when its PR is merged · Track: Lite (5 days or less, no user data, no client depends on it)
+Status: draft, frozen when its PR is merged · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -23,8 +23,9 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 
 ### FR-03 Work
 - THE SYSTEM SHALL list the six projects from docs/content.md by name and show one at a time, with one or two sentences and a still.
-- THE SYSTEM SHALL give each main project its own page that answers five questions: who needed it, what was going wrong, what was built, one hard decision and why, and what happened next.
-- WHERE a project is unreleased THE SYSTEM SHALL label it "in development".
+- THE SYSTEM SHALL give each of the six projects its own page that answers five questions: who needed it, what was going wrong, what was built, one hard decision and why, and what happened next.
+- WHERE a project is unfinished THE SYSTEM SHALL label it "in development".
+- WHERE a finished project is not in use yet THE SYSTEM SHALL say so.
 
 ### FR-04 Experience, education and contact
 - THE SYSTEM SHALL list each role by title and place.
@@ -96,8 +97,8 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - Blog, CMS, contact form, accounts, analytics dashboard, Arabic version, a photo of the owner
 
 ## Cut order
-When the appetite runs out: FR-15, then FR-14, then the demos in the order FR-12, FR-11, FR-09, FR-08
-and FR-07. The copy, FR-01 to FR-06 and FR-10 are never cut.
+There is no time budget, so nothing is cut because of a date. If the owner decides to cut, the order is FR-15, then FR-14, then the demos in the order FR-13, FR-12, FR-11, FR-09,
+FR-08 and FR-07. A project whose demo is cut keeps its still. The copy, FR-01 to FR-06 and FR-10 are never cut.
 
 ## Clarify log
 - Q: Can client names appear? → A: First no; then Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness yes, any other only as "+1 (NDA)" (22 Dec 2026).
@@ -109,6 +110,12 @@ and FR-07. The copy, FR-01 to FR-06 and FR-10 are never cut.
 - Q: Show the city? → A: No, only United Arab Emirates (22 Dec 2026).
 - Q: Remember the switch? → A: Yes (22 Dec 2026).
 - Q: Show the servers? → A: Yes, all three, with how they connect. Backups are in S3 (22 Dec 2026).
+- Q: Does this repo go public? → A: Yes, at release (22 Dec 2026).
+- Q: Which email goes on the site? → A: The one on the approved page (22 Dec 2026).
+- Q: May the client bots be described, without names? → A: Yes, the agreements allow it (22 Dec 2026).
+- Q: What is the time budget? → A: None. No appetite and no due dates, unlike PROJECT_METHOD.md (22 Dec 2026).
+- Q: Which projects get their own page? → A: All six (22 Dec 2026).
+- Q: Who wrote the Honeypot? → A: The owner. It isn't in use yet, but soon will be in Game Test Pilot and Ordinary Oddness (22 Dec 2026).
 - Q: Is the design approved? → A: Yes, Version 6, both the design system and the page (22 Dec 2026).
 
 Open questions are on the Intake issue.

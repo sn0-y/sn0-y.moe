@@ -6,7 +6,7 @@ switches to Live.
 | Look at | For |
 | --- | --- |
 | [design-system/README.md](design-system/README.md) | The look: rules, tokens, components, wording |
-| [site/README.md](site/README.md) | The approved home page, working, to build from |
+| [site/README.md](site/README.md) | The approved home page as a working prototype: copy its look and behaviour, not its code |
 
 Both need a web server: `python3 -m http.server 8000 --directory docs`, then open
 <http://localhost:8000/site/> or <http://localhost:8000/design-system/>.
@@ -28,12 +28,17 @@ visitor types is sent anywhere.
 
 ## Stack
 
+Proposed in [ADR-004](decisions/ADR-004-typescript-preact-demos.md).
+
 | Part | Choice |
 | --- | --- |
-| Scaffold | Better-T-Stack (monorepo, Turborepo, Biome, Bun) |
-| Site | Astro in `apps/web`, static output |
-| Styles | `tokens.css` and `components/bundle.css` from the design system. No Tailwind needed |
-| Demos | Plain JavaScript modules, moved over from `docs/site/js`. No React needed |
+| Site | Astro 7 in `apps/web`, static output |
+| Language | TypeScript, strict. Version 6 until `astro check` supports 7 |
+| Styles | `tokens.css` and `components/bundle.css` from the design system. No Tailwind |
+| Demos | Preact for controls and text, plain TypeScript for rules and drawing |
+| First screen in Live | Ice, emblem and glass in plain TypeScript, no Preact |
+| Checks | Biome for lint and format, `astro check` for types, Bun for rules, Playwright for the page |
+| Scaffold | Better-T-Stack with Astro, Turborepo, Biome and Bun |
 | Hosting | Static build on the owner's Dokploy at `sn0-y.moe` (nothing is hosted there yet) |
 
 Scaffold command, run in a scratch directory and then copied in, so it doesn't overwrite this repo's files:
@@ -45,33 +50,74 @@ bun create better-t-stack@latest portfolio --frontend astro --backend none --run
   --web-deploy none --server-deploy none --package-manager bun --no-git --no-install
 ```
 
-A trial run on 22 December 2026 showed what to fix straight after:
+Then make these changes. A trial run on 22 December 2026 passed install, lint, types, tests and build
+with them. Playwright wasn't part of it.
 
-- `astro.config.mjs` comes with `output: "server"` and the Node adapter. Change to `output: "static"` and remove `@astrojs/node`.
-- It adds Tailwind. Remove it, unless a later task shows a need: the design system is plain CSS.
-- It adds varlock for environment variables, including a root `postinstall` script. v1 has no secrets, so remove varlock and its scripts.
-- It creates `apps/web/.env`. Don't copy it; the workspace checks refuse `.env` files.
-- Merge its `.gitignore` into ours and keep our README.
-- `.agents/project.json` already uses its script names: `check-types`, and `bunx biome check .` for lint.
-- The `test` check starts once `apps/web/tests` exists.
+**Remove**
+
+- The server: `@astrojs/node` and its adapter. Set `output: 'static'`.
+- varlock: its packages and catalog entry, its Astro integration, and the `postinstall` and
+  `env:generate` scripts. v1 has no secrets.
+- `apps/web/.env` and `.env.schema`. The workspace checks refuse `.env` files.
+- Tailwind: its packages, the Vite plugin, `global.css` and its two settings in `biome.json`.
+- `zod`, which nothing uses, and the sample layout and header.
+
+**Add**
+
+- `bun add --cwd apps/web preact @astrojs/preact`
+- `bun add --cwd apps/web -d @types/bun @playwright/test`
+- In `astro.config.mjs`: `site: 'https://sn0-y.moe'` and the `preact()` integration.
+- In `apps/web/tsconfig.json`: `"jsx": "react-jsx"`, `"jsxImportSource": "preact"` and
+  `"types": ["bun"]`. Without the last one, `bun:test` isn't found.
+- In `biome.json`: leave out `docs` and `public`. The prototype was never written to pass lint.
+
+**Keep**
+
+- Our README and `.gitignore`, with theirs merged in.
+- The script names. `.agents/project.json` already uses `check-types` and `build`, and
+  `bunx biome check .` for lint.
+- Name Playwright files `*.e2e.ts` and set `testMatch` to that. `bun test` would pick up `*.spec.ts`.
 
 ## Structure
 
 | Path | Holds |
 | --- | --- |
 | `apps/web/src/pages/index.astro` | Home |
-| `apps/web/src/pages/work/[slug].astro` | One page per main project |
+| `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
 | `apps/web/src/content/work/*.md` | Project text and metadata |
-| `apps/web/src/styles/` | The design system's tokens and components |
-| `apps/web/src/live/` | The Live module and demos, never imported statically by a page |
-| `apps/web/tests/` | Bun tests |
+| `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
+| `apps/web/src/scripts/site.ts` | The two switches and the loading screen. The only script Frozen loads |
+| `apps/web/src/live/` | The Live module, first-screen effects and shared demo code |
+| `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts` and, where it draws, `draw.ts` |
+| `apps/web/tests/` | Bun tests for the rules, and Playwright tests in `e2e/` |
 
 Project metadata: `title`, `summary`, `status` (`live`, `in-development`), `order`, `stack`, `links`,
 `image`, `imageAlt`, `demo` (optional).
 
-Until the build starts, `docs/design-system` and `docs/site` are the source. When the code moves to
-`apps/web`, keep one copy of the tokens: the app imports them, and `docs/design-system` stays the
-place where they change.
+There is one copy of the tokens, in `docs/design-system`, and the app imports it from there.
+
+## From prototype to site
+
+The prototype in `docs/site` settles how each demo looks, what it says and what it does. The code is
+written again, one demo per task.
+
+| Prototype | Becomes |
+| --- | --- |
+| `js/site.js` | `scripts/site.ts` |
+| `js/live.js`, `js/kit.js` | The Live module: starts, stops and isolates each demo |
+| `js/emblem.js`, `js/glass.js`, `js/demos/ice.js` | First-screen effects, plain TypeScript (FR-15) |
+| `leak.js`, `honeypot.js`, `race.js` | A Preact demo, with its method in `rules.ts` and its canvas in `draw.ts` |
+| `access.js`, `floe.js`, `servers.js`, `map.js` | A Preact demo, with its behaviour in `rules.ts` |
+| Demo markup pasted into `index.html` | `<Demo />` rendered by Astro at build time, without a client directive |
+| `img/*.webp` | Kept, for the stills that are drawings |
+
+Rules for every demo:
+
+- `rules.ts` never touches the page, so Bun can test it.
+- State lives in the component. Nothing builds HTML from strings.
+- A status message is one element that stays in place and changes its text, so screen readers announce it.
+- Anything done by dragging can also be done with a keyboard.
+- An effect the browser doesn't support is done another way or left out. It is never a button that does nothing.
 
 ## Home page
 
@@ -92,7 +138,9 @@ place where they change.
 | Theme | `data-theme` on `<html>`: `frozen`, `frozen-dark`, `live`, `live-dark` |
 | Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device |
 | Loading screen | Stays for at least one turn of the emblem. On failure the page stays Frozen and says "Live couldn't load. Check your connection and try again." |
-| Demo | A module whose default export takes an element, draws into it, and returns a function that stops it. Starts when it comes near the screen and keeps its state while another project is chosen |
+| Demo component | `Demo({ live })`. With `live` false it is the still, rendered at build time. With `live` true it works |
+| Demo module | Default export `mount(el)` renders the live demo into the element and returns a function that stops it. Starts when it comes near the screen and keeps its state while another project is chosen |
+| Demo failure | If one demo fails to start, its still comes back and the others keep running. If Live itself fails, everything already started is stopped |
 | Project list | Radio buttons and CSS, so it works without JavaScript |
 
 ## Visual direction
@@ -120,3 +168,4 @@ backups in S3. It never shows addresses, host names, port numbers or which clien
 - [ADR-001](decisions/ADR-001-static-astro.md): static Astro site, demos loaded on request
 - [ADR-002](decisions/ADR-002-no-client-names.md): no client names (superseded)
 - [ADR-003](decisions/ADR-003-named-clients.md): four clients may be named, any other stays confidential
+- [ADR-004](decisions/ADR-004-typescript-preact-demos.md): demos in TypeScript and Preact (proposed)
