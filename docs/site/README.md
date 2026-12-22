@@ -25,4 +25,5 @@ Open <http://localhost:8000/site/>.
 - A page for each project (FR-03)
 - The CV link: there is a comment in `index.html` where it goes (issue 8)
 - The link preview image (NFR-05)
+- Entering names in the prize draw (FR-07). Here the six names are fixed
 - Drawing on the map with a keyboard (NFR-02). The ready-made plan can be run with one; drawing a new route needs a pointer

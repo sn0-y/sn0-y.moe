@@ -78,8 +78,8 @@ ul{list-style:none}
 .s-button--quiet{border-color:var(--line-strong);background:none;color:var(--ink)}
 .s-button--quiet:hover{border-color:var(--ink);background:none}
 .s-button--run,.s-button--run:hover{background:var(--accent);color:var(--on-accent);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.75),inset 0 -8px 14px rgba(255,255,255,.18),0 4px 14px var(--drop);transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
-.s-button--run:active{transform:scale(.95)}
-.s-button:disabled{border:2px dashed var(--line-strong);background:none;color:var(--ink-muted);box-shadow:none;cursor:default}
+.s-button--run:not([aria-disabled=true]):active{transform:scale(.95)}
+.s-button:disabled,.s-button[aria-disabled=true]{border:2px dashed var(--line-strong);background:none;color:var(--ink-muted);box-shadow:none;cursor:default}
 .s-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .s-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:none;color:var(--ink);font:500 15px/1 var(--font-sans);text-decoration:none;cursor:pointer}
 .s-chip:hover{border-color:var(--ink)}

@@ -98,7 +98,7 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/live/index.ts` | The Live module: `start()` runs every part of Live and returns a function that stops them |
 | `apps/web/src/live/demos.ts` | Finds each demo's folder, and starts, stops and isolates the demos |
 | `apps/web/src/live/mount.tsx`, `kit.ts` | Shared demo code: a Preact component as a demo module; token values, theme changes and reduced motion |
-| `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts` and, where it draws, `draw.ts`. `<name>` is the `demo` of its project, or `servers` |
+| `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts`, `demo.css` and, where it draws, `draw.ts`. Astro puts `demo.css` in every page, so keep it short. `<name>` is the `demo` of its project, or `servers` |
 | `apps/web/src/live/demos/placeholder/` | Runs for every demo that isn't built yet. Deleted with the last one |
 | `apps/web/tests/` | Bun tests for the rules, and Playwright tests in `e2e/` |
 

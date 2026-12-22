@@ -446,7 +446,7 @@ test("one demo that can't stop doesn't keep the others running", async ({
 		["Prize draw", "race"],
 	] as const) {
 		await page.getByRole("radio", { name: title }).check();
-		await expect(demo(page, name)).toBeVisible();
+		await expect(slot(page, name).getByRole("button").first()).toBeVisible();
 	}
 	await mode(page).click();
 	await expectFrozen(page);
