@@ -71,6 +71,8 @@ with them, and issue 5 added Playwright.
   `"types": ["bun"]`. Without the last one, `bun:test` isn't found.
 - In `biome.json`: check only `apps`, `packages` and the root JSON files. Otherwise Biome also rewrites
   the project method, skills and issue templates, and fails on the prototype.
+- In `biome.json`: turn off `noUnusedImports` and `noUnusedVariables` for `.astro` files only. Biome
+  doesn't read the template, so it calls every import used there unused.
 
 **Keep**
 
