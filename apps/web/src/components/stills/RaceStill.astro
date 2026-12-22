@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+type Props = Pick<
+	CollectionEntry<"work">["data"],
+	"image" | "imageDark" | "imageAlt"
+>;
+const { image, imageDark = image, imageAlt } = Astro.props;
+
+// Both are in the page and the theme shows one. The browser never loads the hidden one.
+const pictures = [
+	{ file: image, theme: "light" },
+	{ file: imageDark, theme: "dark" },
+];
+---
+
+{
+	pictures.map(({ file, theme }) => (
+		<img
+			class={theme}
+			src={file.src}
+			width={file.width}
+			height={file.height}
+			alt={imageAlt}
+			loading="lazy"
+		/>
+	))
+}
+<p>Every place is decided before the race starts.</p>
+
+<style>
+	img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+	p {
+		margin-top: 22px;
+	}
+	.dark {
+		display: none;
+	}
+	:global([data-theme$="-dark"]) .dark {
+		display: block;
+	}
+	:global([data-theme$="-dark"]) .light {
+		display: none;
+	}
+	/* Without JavaScript there is no data-theme, and the page follows the device. */
+	@media (prefers-color-scheme: dark) {
+		:global(html:not([data-theme])) .dark {
+			display: block;
+		}
+		:global(html:not([data-theme])) .light {
+			display: none;
+		}
+	}
+</style>

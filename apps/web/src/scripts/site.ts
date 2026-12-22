@@ -47,3 +47,17 @@ window.addEventListener("pageshow", (event) => {
 
 showTheme();
 if (themeSwitch) themeSwitch.hidden = false;
+
+// A project named under a role leads to its page. Here that project is already on the page, so show it in Work.
+for (const link of document.querySelectorAll<HTMLAnchorElement>(
+	"[data-pick]",
+)) {
+	const choice = document.querySelector<HTMLInputElement>(
+		`#p-${link.dataset.pick}`,
+	);
+	if (!choice) continue;
+	link.href = "#work";
+	link.addEventListener("click", () => {
+		choice.checked = true;
+	});
+}

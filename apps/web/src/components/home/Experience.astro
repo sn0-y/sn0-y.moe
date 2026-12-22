@@ -1,0 +1,132 @@
+---
+import { getEntry } from "astro:content";
+
+const roles = [
+	{
+		title: "Freelance software developer",
+		place: "Game studios and communities, since 2025",
+		summary:
+			"I build Discord bots and web apps for game studios and communities, then keep them running on my own servers.",
+		facts: [
+			"For Fate Trigger and Strinova: playtest access",
+			"For Game Test Pilot: message exports and a prize draw app",
+			"Before this: bots for clients on Fiverr, 2020 to 2023, 4 delivered",
+		],
+		work: ["leak-tracing", "playtest-access", "prize-draw"],
+	},
+	{
+		title: "Lead moderator",
+		place: "Strinova",
+		summary:
+			"I lead moderation in the official Strinova Discord, and build the tools the team uses.",
+		facts: [
+			"Wrote Strinova Navigator, the server's open-source bot: events, prize claims, weekly moderator reports and bulk roles",
+			"Host its support desk and documentation",
+			"Second-highest contributor to the community map planner",
+		],
+		work: ["map-assistant"],
+	},
+	{
+		title: "Community manager",
+		place: "Ordinary Oddness",
+		summary:
+			"I set up the game's Discord server and run its community until the full release.",
+		facts: [
+			"Built the server from nothing: channels, roles and permissions",
+			"Wrote and published its rules",
+			"Building its moderation bot",
+		],
+		work: [],
+	},
+	{
+		title: "Administrator",
+		place: "Game Test Pilot",
+		summary:
+			"I look after a community that tests games before they come out: its bots, moderation, events and documentation.",
+		facts: [
+			"Built its playtest access, message export and prize draw tools",
+			"Set up its documentation site",
+			"Run community surveys and report the results to the team",
+		],
+		work: ["playtest-access", "prize-draw", "floe-modmail"],
+	},
+	{
+		title: "BSc Information Technology",
+		place: "Curtin University Dubai, expected 2027",
+		summary: "Weighted average 82 out of 100.",
+		facts: [
+			"2nd place, Infobip x e& AI Chatbot Hackathon, October 2025, with a university assistant",
+			"Hackathon Coordinator, Curtin Tech Society",
+			"Cisco Networking Academy: Switching, Routing, and Wireless Essentials; Enterprise Networking, Security, and Automation",
+			"AWS Academy Graduate, Cloud Foundations",
+		],
+		work: [],
+	},
+];
+
+const rows = await Promise.all(
+	roles.map(async (role) => ({
+		...role,
+		work: await Promise.all(
+			role.work.map(async (id) => {
+				const project = await getEntry("work", id);
+				if (!project) throw new Error(`${role.title}: no project called ${id}`);
+				return { id, title: project.data.title };
+			}),
+		),
+	})),
+);
+---
+
+<section class="part record" id="experience">
+	<h2 class="title">Experience</h2>
+	<div class="rows">
+		{
+			rows.map(({ title, place, summary, facts, work }) => (
+				<details class="s-fold">
+					<summary>
+						<h3 class="heading">{title}</h3>
+						<span>{place}</span>
+						<svg viewBox="0 0 16 16" aria-hidden="true">
+							<path d="M8 1V15M1 8H15" />
+						</svg>
+					</summary>
+					<div class="s-fold__in">
+						<p>{summary}</p>
+						<ul>
+							{facts.map((fact) => (
+								<li>{fact}</li>
+							))}
+						</ul>
+						{work.length > 0 && (
+							<div class="s-chips">
+								{work.map(({ id, title }) => (
+									<a class="s-chip" href={`/work/${id}`} data-pick={id}>
+										{title}
+									</a>
+								))}
+							</div>
+						)}
+					</div>
+				</details>
+			))
+		}
+	</div>
+</section>
+
+<style>
+	.record {
+		display: grid;
+		gap: 12px;
+	}
+	@media (min-width: 900px) {
+		.record {
+			grid-template-columns: 260px minmax(0, 1fr);
+			gap: 72px;
+		}
+		/* Lines the first role up with the title. */
+		.rows {
+			margin-top: -14px;
+		}
+	}
+</style>

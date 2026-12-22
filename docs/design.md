@@ -87,11 +87,13 @@ with them, and issue 5 added Playwright.
 | --- | --- |
 | `apps/web/src/pages/index.astro` | Home |
 | `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
+| `apps/web/src/components/home/` | The sections of the home page |
+| `apps/web/src/components/stills/` | The still of each demo and of the servers. A demo task replaces its own |
 | `apps/web/src/layouts/Layout.astro` | What every page shares: metadata, theme, menu. Takes `title`, `description` and an optional preview `image` |
 | `apps/web/src/content/work/*.md` | Project text and metadata |
 | `apps/web/src/assets/work/` | Their pictures, except Floe's in `assets/floe` |
 | `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
-| `apps/web/src/scripts/site.ts` | The two switches and the loading screen. The only script Frozen loads |
+| `apps/web/src/scripts/site.ts` | The two switches, the loading screen, and the links from a role to its projects. The only script Frozen loads |
 | `apps/web/src/live/` | The Live module, first-screen effects and shared demo code |
 | `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts` and, where it draws, `draw.ts` |
 | `apps/web/tests/` | Bun tests for the rules, and Playwright tests in `e2e/` |
