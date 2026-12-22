@@ -144,7 +144,8 @@ test.describe("without JavaScript (FR-02)", () => {
 			await page.emulateMedia({ colorScheme });
 			await page.goto("/");
 			await expect(page.locator("html")).toHaveCSS("background-color", ground);
-			await expect(page.locator(".s-theme")).toBeHidden();
+			await expect(page.locator(".s-controls")).toBeHidden();
+			await expect(page.locator("[role=switch]:visible")).toHaveCount(0);
 			await expect(
 				page.getByRole("navigation", { name: "Main" }),
 			).toBeVisible();
@@ -197,6 +198,82 @@ test("everything comes from this site, and the font loads once (NFR-04)", async 
 	await expect(page.locator("body")).toHaveCSS("font-family", /^Geologica/);
 });
 
+test.describe("the switches on a phone", () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+	const opener = (page: Page) =>
+		page.getByRole("button", { name: "Live and theme" });
+	const switches = (page: Page) => page.getByRole("switch");
+	const expectOpen = async (page: Page, open: boolean) => {
+		await expect(opener(page)).toHaveAttribute("aria-expanded", String(open));
+		await expect(switches(page)).toHaveCount(open ? 2 : 0);
+		await expect(
+			page.locator("header").getByText("Work", { exact: true }),
+		).toBeVisible({ visible: !open });
+	};
+
+	test("one icon opens and closes them", async ({ page }) => {
+		for (const path of ["/", "/work/leak-tracing/"]) {
+			await page.goto(path);
+			await expectOpen(page, false);
+			await opener(page).click();
+			await expectOpen(page, true);
+			await opener(page).click();
+			await expectOpen(page, false);
+			await opener(page).click();
+			await page.locator("h1").click();
+			await expectOpen(page, false);
+		}
+	});
+
+	test("they work by keyboard, and Escape gives the focus back", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		await page.getByRole("link", { name: "Contact" }).focus();
+		await page.keyboard.press("Tab");
+		await expect(opener(page)).toBeFocused();
+		await page.keyboard.press("Enter");
+		await expectOpen(page, true);
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Tab");
+		await expect(themeSwitch(page)).toBeFocused();
+		const before = await themeOf(page);
+		await page.keyboard.press("Space");
+		expect(await themeOf(page)).not.toBe(before);
+		// Both can be changed without opening them twice.
+		await expectOpen(page, true);
+		await page.keyboard.press("Escape");
+		await expectOpen(page, false);
+		await expect(opener(page)).toBeFocused();
+	});
+
+	test("they close when the keyboard moves on into the page", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		await opener(page).click();
+		await themeSwitch(page).focus();
+		await page.keyboard.press("Tab");
+		await expect(
+			page.getByRole("link", { name: "See the work" }),
+		).toBeFocused();
+		await expectOpen(page, false);
+	});
+});
+
+for (const width of [768, 1440]) {
+	test(`both switches show without opening anything at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/work/leak-tracing/");
+		await expect(page.getByRole("switch")).toHaveCount(2);
+		await expect(
+			page.getByRole("button", { name: "Live and theme" }),
+		).toHaveCount(0);
+	});
+}
+
 for (const width of [320, 390, 768, 1440]) {
 	test(`fits a ${width}px screen, below the menu and without sideways scrolling`, async ({
 		page,
@@ -209,14 +286,28 @@ for (const width of [320, 390, 768, 1440]) {
 		}));
 		expect(scroll).toBeLessThanOrEqual(client);
 		// The menu floats and takes no space, so the page has to start below it.
-		const menu = await page.locator(".s-menu__bar").boundingBox();
+		const menu = await page.locator(".s-menu__bar").first().boundingBox();
+		const controls = await page.locator(".s-controls").boundingBox();
+		expect(controls?.x).toBeGreaterThanOrEqual(
+			(menu?.x ?? 0) + (menu?.width ?? 0) + 4,
+		);
 		const heading = await page.locator("h1").boundingBox();
 		expect(heading?.y).toBeGreaterThan((menu?.y ?? 0) + (menu?.height ?? 0));
-		for (const control of await page.locator("header a, header button").all()) {
-			const box = await control.boundingBox();
-			expect(box?.height).toBeGreaterThanOrEqual(44);
-			expect(box?.x).toBeGreaterThanOrEqual(0);
-			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+		const expectFit = async () => {
+			for (const control of await page
+				.locator("header :is(a, button):visible")
+				.all()) {
+				const box = await control.boundingBox();
+				expect(box?.height).toBeGreaterThanOrEqual(44);
+				expect(box?.x).toBeGreaterThanOrEqual(0);
+				expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+			}
+		};
+		await expectFit();
+		if (width < 768) {
+			await page.getByRole("button", { name: "Live and theme" }).click();
+			await expect(page.getByRole("switch")).toHaveCount(2);
+			await expectFit();
 		}
 	});
 }

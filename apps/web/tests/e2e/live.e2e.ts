@@ -54,6 +54,7 @@ test("asks for demo code only once the switch is on (FR-02, FR-06)", async ({
 
 	await goLive(page);
 	expect(scripts.length).toBeGreaterThan(frozen.length);
+	await slot(page, "leak").scrollIntoViewIfNeeded();
 	await expect(demo(page, "leak")).toBeVisible();
 	await expect(slot(page, "leak").locator("img")).toHaveCount(0);
 
@@ -91,7 +92,7 @@ test("the switch works by keyboard and says its state (NFR-02)", async ({
 }) => {
 	await page.goto("/");
 	await expect(mode(page)).toHaveAttribute("aria-checked", "false");
-	await page.getByRole("link", { name: "See the work" }).focus();
+	await page.getByRole("link", { name: "Contact" }).focus();
 	await page.keyboard.press("Tab");
 	await expect(mode(page)).toBeFocused();
 	await page.keyboard.press("Space");
@@ -102,6 +103,15 @@ test("the switch works by keyboard and says its state (NFR-02)", async ({
 	// At once: no waiting for anything.
 	expect(await mode(page).getAttribute("aria-checked")).toBe("false");
 	await expectFrozen(page);
+});
+
+test("Live can be turned off on a project page", async ({ page }) => {
+	await page.goto("/work/leak-tracing/");
+	await goLive(page);
+	await expect(demo(page, "leak")).toBeVisible();
+	await mode(page).click();
+	await expectFrozen(page);
+	expect(await savedMode(page)).toBe("frozen");
 });
 
 test("remembers the choice on every page", async ({ page }) => {
@@ -204,10 +214,10 @@ test("the page behind the loading screen can't be reached by keyboard (NFR-02)",
 		).toBe(false);
 	}
 	await page.clock.runFor(21_000);
-	await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+	await expect(page.locator("header").getByText(FAILED)).toBeVisible();
 	await expect(mode(page)).toBeFocused();
 	await page.keyboard.press("Shift+Tab");
-	await expect(page.getByRole("link", { name: "See the work" })).toBeFocused();
+	await expect(page.getByRole("link", { name: "Contact" })).toBeFocused();
 });
 
 test.describe("when Live can't load", () => {
@@ -218,7 +228,7 @@ test.describe("when Live can't load", () => {
 		await goLive(page);
 		await page.route("**/live.*.js", (route) => route.abort());
 		await page.reload();
-		await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+		await expect(page.locator("header").getByText(FAILED)).toBeVisible();
 		expect(await savedMode(page)).toBe("live");
 
 		await page.goto("/work/leak-tracing/", { waitUntil: "networkidle" });
@@ -240,7 +250,7 @@ test.describe("when Live can't load", () => {
 		await page.goto("/");
 		await page.route("**/*.js", (route) => route.abort());
 		await mode(page).click();
-		await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+		await expect(page.locator("header").getByText(FAILED)).toBeVisible();
 		await expectFrozen(page);
 		expect(await savedMode(page)).toBeNull();
 		await expect(mode(page)).toBeFocused();
@@ -263,6 +273,27 @@ test.describe("when Live can't load", () => {
 		}
 	});
 
+	test("the message is in view wherever the page is, and a press clears it", async ({
+		page,
+	}) => {
+		for (const width of [320, 1440]) {
+			await page.setViewportSize({ width, height: 844 });
+			await page.goto("/");
+			await page.route("**/*.js", (route) => route.abort());
+			await page.locator("#contact").scrollIntoViewIfNeeded();
+			const opener = page.getByRole("button", { name: "Live and theme" });
+			if (width < 768) await opener.click();
+			await mode(page).click();
+			const note = page.locator("header").getByText(FAILED);
+			await expect(note).toBeInViewport({ ratio: 1 });
+			await expect(mode(page)).toBeFocused();
+			await expect(loading(page)).toHaveCount(0);
+			await page.locator("#contact").click({ position: { x: 2, y: 2 } });
+			await expect(note).toHaveCount(0);
+			await page.unroute("**/*.js");
+		}
+	});
+
 	test("a stalled connection doesn't cover the page for good", async ({
 		page,
 	}) => {
@@ -273,7 +304,7 @@ test.describe("when Live can't load", () => {
 		await mode(page).click();
 		await expect(loading(page)).toBeVisible();
 		await page.clock.runFor(21_000);
-		await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+		await expect(page.locator("header").getByText(FAILED)).toBeVisible();
 		await expectFrozen(page);
 	});
 });
@@ -296,7 +327,7 @@ test("when Live fails partway, everything already started is stopped", async ({
 	});
 	await page.goto("/");
 	await mode(page).click();
-	await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+	await expect(page.locator("header").getByText(FAILED)).toBeVisible();
 	expect(
 		await page.evaluate(
 			() => (window as unknown as { started: Element[] }).started.length,
@@ -499,6 +530,9 @@ for (const width of [320, 390, 768, 1440]) {
 	}) => {
 		await page.setViewportSize({ width, height: 844 });
 		await page.goto("/");
+		if (width < 768) {
+			await page.getByRole("button", { name: "Live and theme" }).click();
+		}
 		await goLive(page);
 		await expect(demo(page, "leak")).toBeVisible();
 		for (const control of [mode(page), demo(page, "leak")]) {

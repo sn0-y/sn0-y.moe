@@ -17,23 +17,54 @@ const base = home ? "" : "/";
 			<a class="label" href={`${base}#experience`}>Experience</a>
 			<a class="label" href={`${base}#contact`}>Contact</a>
 		</nav>
+	</div>
+	{/* The script shows this bar. On phones the button opens the switches; wider, they are always there. */}
+	<div class="s-menu__bar s-controls s-glass" data-live-control hidden>
 		<button
-			class="s-theme"
-			hidden
+			class="s-controls__open"
 			type="button"
-			role="switch"
-			aria-checked="false"
-			aria-label="Dark theme"
+			aria-expanded="false"
+			aria-controls="controls"
+			aria-label="Live and theme"
 		>
 			<svg viewBox="0 0 20 20" aria-hidden="true">
-				<circle cx="10" cy="10" r="3.5"></circle>
-				<path
-					d="M10 1v3M10 16v3M1 10h3M16 10h3M3.6 3.6l2.2 2.2M14.2 14.2l2.2 2.2M3.6 16.4l2.2-2.2M14.2 5.8l2.2-2.2"
-				></path>
+				<path d="M2 6h5M13 6h5M2 14h1M9 14h9"></path>
+				<circle cx="10" cy="6" r="3"></circle>
+				<circle cx="6" cy="14" r="3"></circle>
 			</svg>
 			<svg viewBox="0 0 20 20" aria-hidden="true">
-				<path d="M8 2.5A7.5 7.5 0 1 0 17.5 12 6.2 6.2 0 0 1 8 2.5Z"></path>
+				<path d="M4 4l12 12M16 4L4 16"></path>
 			</svg>
 		</button>
+		<div class="s-controls__in" id="controls">
+			<button
+				class="s-switch"
+				type="button"
+				role="switch"
+				aria-checked="false"
+				aria-label="Live: break the ice and make the projects work"
+			>
+				<span aria-hidden="true">Frozen</span>
+				<span aria-hidden="true">Live</span>
+			</button>
+			<button
+				class="s-theme"
+				type="button"
+				role="switch"
+				aria-checked="false"
+				aria-label="Dark theme"
+			>
+				<svg viewBox="0 0 20 20" aria-hidden="true">
+					<circle cx="10" cy="10" r="3.5"></circle>
+					<path
+						d="M10 1v3M10 16v3M1 10h3M16 10h3M3.6 3.6l2.2 2.2M14.2 14.2l2.2 2.2M3.6 16.4l2.2-2.2M14.2 5.8l2.2-2.2"
+					></path>
+				</svg>
+				<svg viewBox="0 0 20 20" aria-hidden="true">
+					<path d="M8 2.5A7.5 7.5 0 1 0 17.5 12 6.2 6.2 0 0 1 8 2.5Z"></path>
+				</svg>
+			</button>
+		</div>
+		<p class="s-controls__note" role="status"></p>
 	</div>
 </header>

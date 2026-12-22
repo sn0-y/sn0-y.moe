@@ -19,7 +19,9 @@ First screen, Work, Servers, Experience, Contact.
 >
 > _Sheikh Showhanur Rahman, United Arab Emirates_
 
-Button: **See the work**. Switch: **Frozen / Live**.
+Button: **See the work**.
+
+The switches, **Frozen / Live** and light or dark, are at the top right of every page.
 
 ## Work
 

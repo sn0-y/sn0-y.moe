@@ -4,6 +4,9 @@ const device = matchMedia("(prefers-color-scheme: dark)");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const themeSwitch = document.querySelector<HTMLButtonElement>(".s-theme");
 const modeSwitch = document.querySelector<HTMLButtonElement>(".s-switch");
+const controls = document.querySelector<HTMLElement>(".s-controls");
+const controlsButton =
+	controls?.querySelector<HTMLElement>(".s-controls__open");
 
 function saved(key: string): string | null {
 	try {
@@ -107,9 +110,7 @@ let cancelLoad: (() => void) | undefined;
 let stopLive: (() => void) | undefined;
 
 /** Turns Live on. If that fails, the message goes next to `used`, the control the visitor used. */
-async function goLive(
-	used = document.querySelector("[data-live-control]"),
-): Promise<void> {
+async function goLive(used: Element | null = controls): Promise<void> {
 	if (cancelLoad || live) return;
 	let cancelled = false;
 	const cancel = new Promise<never>((_, reject) => {
@@ -195,6 +196,32 @@ for (const link of document.querySelectorAll<HTMLElement>("[data-go-live]")) {
 	});
 }
 
+/** Shows or hides the switches where they are behind one icon, and clears the message under them. */
+function openControls(open: boolean): void {
+	controlsButton?.setAttribute("aria-expanded", String(open));
+	const note = controls?.querySelector(":scope > [role=status]");
+	if (note) note.textContent = "";
+}
+
+controlsButton?.addEventListener("click", () => {
+	openControls(controlsButton.getAttribute("aria-expanded") !== "true");
+});
+
+// They cover the navigation while they are open, so they close when the visitor goes anywhere else.
+// Not while Live loads: the focus has to come back to the switch.
+for (const event of ["pointerdown", "focusin"]) {
+	document.addEventListener(event, ({ target }) => {
+		if (!cancelLoad && !controls?.contains(target as Node)) openControls(false);
+	});
+}
+document.addEventListener("keydown", (event) => {
+	if (event.key !== "Escape" || cancelLoad) return;
+	const inside = document.activeElement?.closest("#controls");
+	openControls(false);
+	// Where the icon isn't shown, this does nothing and the focus stays on the switch.
+	if (inside) controlsButton?.focus();
+});
+
 // The back button can restore a page from before a choice was changed on another one.
 window.addEventListener("pageshow", (event) => {
 	if (!event.persisted) return;
@@ -205,9 +232,7 @@ window.addEventListener("pageshow", (event) => {
 });
 
 paint();
-for (const control of [themeSwitch, modeSwitch]) {
-	if (control) control.hidden = false;
-}
+if (controls) controls.hidden = false;
 resumeLive();
 
 // A project named under a role leads to its page. Here that project is already on the page, so show it in Work.
