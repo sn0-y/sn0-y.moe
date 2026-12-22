@@ -243,15 +243,44 @@ export function change(state: State, action: Action): State {
 	}
 }
 
-/** Places along the route, close enough together that no room is stepped over. */
+const mid = (a: Point, b: Point): Point => [
+	(a[0] + b[0]) / 2,
+	(a[1] + b[1]) / 2,
+];
+
+/**
+ * The route as it is drawn, with its corners rounded: curves that bend towards `by`, then a straight end.
+ * The drawing and the words both come from here, so they can't disagree.
+ */
+function curves(route: Route): { from: Point; by: Point; to: Point }[] {
+	let from = route[0];
+	if (!from || route.length < 2) return [];
+	const pieces = [];
+	for (const [i, by] of route.entries()) {
+		const next = route[i + 1];
+		if (i === 0 || !next) continue;
+		const to = mid(by, next);
+		pieces.push({ from, by, to });
+		from = to;
+	}
+	const last = route.at(-1) ?? from;
+	return [...pieces, { from, by: mid(from, last), to: last }];
+}
+
+/** Places along the drawn route, close enough together that no room is stepped over. */
 const along = (route: Route): Point[] =>
-	route.flatMap((to, i) => {
-		const from = route[i - 1] ?? to;
-		const [x, y] = [to[0] - from[0], to[1] - from[1]];
-		const steps = Math.max(1, Math.ceil(Math.hypot(x, y) / GAP));
-		return Array.from({ length: steps }, (_, step): Point => {
-			const part = (step + 1) / steps;
-			return [from[0] + x * part, from[1] + y * part];
+	curves(route).flatMap(({ from, by, to }) => {
+		const length =
+			Math.hypot(by[0] - from[0], by[1] - from[1]) +
+			Math.hypot(to[0] - by[0], to[1] - by[1]);
+		const steps = Math.max(1, Math.ceil(length / GAP));
+		return Array.from({ length: steps + 1 }, (_, step): Point => {
+			const t = step / steps;
+			const at = (axis: 0 | 1) =>
+				(1 - t) ** 2 * from[axis] +
+				2 * t * (1 - t) * by[axis] +
+				t ** 2 * to[axis];
+			return [at(0), at(1)];
 		});
 	});
 
@@ -270,15 +299,15 @@ export function inWords({ routes, marks }: Plan): string {
 	].join(" ");
 }
 
-const mid = (a: Point, b: Point) => `${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2}`;
-
-/** The route as an SVG path, with its corners rounded. */
+/** The route as an SVG path. */
 export function smooth(route: Route): string {
-	const [first, ...rest] = route;
-	const last = rest.pop();
-	if (!first || !last) return "";
-	const curves = rest.map(
-		(at, i) => `Q${at.join(" ")} ${mid(at, rest[i + 1] ?? last)}`,
-	);
-	return `M${first.join(" ")}${curves.join("")}L${last.join(" ")}`;
+	const pieces = curves(route);
+	const end = pieces.pop();
+	const start = pieces[0] ?? end;
+	if (!start || !end) return "";
+	return [
+		`M${start.from.join(" ")}`,
+		...pieces.map(({ by, to }) => `Q${by.join(" ")} ${to.join(" ")}`),
+		`L${end.to.join(" ")}`,
+	].join("");
 }

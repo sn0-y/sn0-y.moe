@@ -234,6 +234,8 @@ test("names the rooms a route crosses between its points", () => {
 	// Out of a room and back in is still one room.
 	expect(rooms([95, 310], [95, 240], [95, 310])).toBe("Start.");
 	expect(rooms([0, 0], [20, 0])).toBe("between rooms.");
+	// Its corner is in Lab, but the drawn route rounds that corner off and stays outside.
+	expect(rooms([300, 180], [235, 165], [260, 10])).toBe("between rooms.");
 });
 
 test("says where the cross is, also within one room", () => {
