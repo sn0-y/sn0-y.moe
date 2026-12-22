@@ -21,13 +21,13 @@ import {
 	type MarkKind,
 	type Plan,
 	type Point,
+	place,
 	ROOMS,
 	type Route,
 	START,
 	smooth,
 	TOOLS,
 	WIDTH,
-	where,
 } from "./rules";
 
 const BOX = `0 0 ${WIDTH} ${HEIGHT}`;
@@ -245,7 +245,7 @@ function Planner() {
 					max={WIDTH}
 					value={cursor[0]}
 					aria-label="Cross on the map"
-					aria-valuetext={where(cursor)}
+					aria-valuetext={place(cursor)}
 					aria-describedby={help}
 					onInput={(event) =>
 						act({
@@ -288,8 +288,9 @@ function Planner() {
 				</svg>
 			</div>
 			<p class="vh" id={help}>
-				The arrow keys move a cross. Enter starts a route and finishes it, or
-				places a marker. Escape drops an unfinished route.
+				The arrow keys move a cross over a map that is {WIDTH} across and{" "}
+				{HEIGHT} down. Enter starts a route and finishes it, or places a marker.
+				Escape drops an unfinished route.
 			</p>
 			<p class="small" role="status">
 				{say}

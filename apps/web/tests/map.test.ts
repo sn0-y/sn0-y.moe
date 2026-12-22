@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test";
 import {
 	type Action,
+	canUndo,
 	change,
 	EXAMPLE,
 	inWords,
+	place,
 	START,
 	type State,
 	smooth,
@@ -13,7 +15,7 @@ import {
 const run = (actions: Action[], from: State = START) =>
 	actions.reduce(change, from);
 
-/** From an empty map. The ready-made route is still there to go back to. */
+/** From an empty map. */
 const EMPTY = change(START, { type: "clear" });
 
 const drag = (...points: [number, number][]): Action[] => [
@@ -107,9 +109,10 @@ test("the ready-made route can be undone, and then nothing is left to undo", () 
 	expect(change(after, { type: "undo" })).toBe(after);
 });
 
-test("clear empties the map, and undo brings it back", () => {
+test("clear empties the map for good, as in the prototype", () => {
 	expect(EMPTY.plan).toEqual({ routes: [], marks: [] });
-	expect(change(EMPTY, { type: "undo" }).plan).toEqual(START.plan);
+	expect(canUndo(EMPTY)).toBe(false);
+	expect(change(EMPTY, { type: "undo" })).toBe(EMPTY);
 	expect(change(EMPTY, { type: "clear" })).toBe(EMPTY);
 });
 
@@ -222,6 +225,21 @@ test("describes the plan in words, for people who can't see it", () => {
 	expect(inWords({ routes: [], marks: [{ kind: "goal", at: [0, 0] }] })).toBe(
 		"Made-up game map with six rooms. Goal between rooms.",
 	);
+});
+
+test("names the rooms a route crosses between its points", () => {
+	const rooms = (...route: [number, number][]) =>
+		inWords({ routes: [route], marks: [] }).split("Route 1: ")[1];
+	expect(rooms([95, 310], [500, 300])).toBe("Start, Yard, Dock.");
+	// Out of a room and back in is still one room.
+	expect(rooms([95, 310], [95, 240], [95, 310])).toBe("Start.");
+	expect(rooms([0, 0], [20, 0])).toBe("between rooms.");
+});
+
+test("says where the cross is, also within one room", () => {
+	const next = change(START, { type: "step", x: 1, y: 0 });
+	expect(place(START.cursor)).toBe("in Start, 95 across, 310 down");
+	expect(place(next.cursor)).toBe("in Start, 115 across, 310 down");
 });
 
 test("rounds the corners of a route", () => {

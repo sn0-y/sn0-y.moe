@@ -91,11 +91,6 @@ test("routes and markers are drawn, undone and cleared (FR-14)", async ({
 	await expect(button(page, "Clear")).toBeDisabled();
 	await expect(button(page, "Run the plan")).toBeDisabled();
 
-	// Clear can be taken back too, then every step before it.
-	await button(page, "Undo").click();
-	await plan(page).toHaveAccessibleName(/Danger in Dock\.$/);
-	for (let i = 0; i < 4; i++) await button(page, "Undo").click();
-	await plan(page).toHaveAccessibleName(named(""));
 	await expect(button(page, "Undo")).toBeDisabled();
 });
 
@@ -138,7 +133,10 @@ test("a route and a marker are placed with a keyboard alone (NFR-02)", async ({
 	await page.keyboard.press("Enter");
 	await expect(say(page)).toContainText("press Enter to finish");
 	await arrows(page, "ArrowUp", 10);
-	await expect(cross(page)).toHaveAttribute("aria-valuetext", "in Lab");
+	await expect(cross(page)).toHaveAttribute(
+		"aria-valuetext",
+		"in Lab, 95 across, 110 down",
+	);
 	await expect(say(page)).toContainText("Drawing.");
 	await page.keyboard.press("Enter");
 	await expect(say(page)).toContainText("Route 2 is drawn");
@@ -181,6 +179,13 @@ test("the keyboard keeps its place when a button turns itself off (NFR-02)", asy
 	await open(page);
 	await button(page, "Clear").press("Enter");
 	await expect(cross(page)).toBeFocused();
+
+	// Two steps to undo: the button keeps the focus after the first.
+	await page.keyboard.press("Enter");
+	await arrows(page, "ArrowRight", 2);
+	await page.keyboard.press("Enter");
+	await button(page, "Goal").press("Enter");
+	await cross(page).press("Enter");
 	await button(page, "Undo").press("Enter");
 	await expect(button(page, "Undo")).toBeFocused();
 	await page.keyboard.press("Enter");

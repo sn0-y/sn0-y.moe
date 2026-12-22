@@ -113,6 +113,10 @@ export const where = (at: Point) => {
 	return room ? `in ${room}` : "between rooms";
 };
 
+/** The same with its position, because the cross can move without leaving a room. */
+export const place = (at: Point) =>
+	`${where(at)}, ${at[0]} across, ${at[1]} down`;
+
 const nameOf = (tool: Tool) => TOOLS.find(({ id }) => id === tool)?.name ?? "";
 
 const isEmpty = ({ routes, marks }: Plan) => !routes.length && !marks.length;
@@ -220,7 +224,14 @@ export function change(state: State, action: Action): State {
 		case "clear":
 			return isEmpty(state.plan)
 				? state
-				: plan({ ...state, line: null }, NOTHING, "The map is empty.");
+				: {
+						...state,
+						line: null,
+						run: null,
+						plan: NOTHING,
+						past: [],
+						say: "The map is empty.",
+					};
 		case "run":
 			return {
 				...state,
@@ -232,12 +243,25 @@ export function change(state: State, action: Action): State {
 	}
 }
 
+/** Places along the route, close enough together that no room is stepped over. */
+const along = (route: Route): Point[] =>
+	route.flatMap((to, i) => {
+		const from = route[i - 1] ?? to;
+		const [x, y] = [to[0] - from[0], to[1] - from[1]];
+		const steps = Math.max(1, Math.ceil(Math.hypot(x, y) / GAP));
+		return Array.from({ length: steps }, (_, step): Point => {
+			const part = (step + 1) / steps;
+			return [from[0] + x * part, from[1] + y * part];
+		});
+	});
+
 /** What is on the map, in words. */
 export function inWords({ routes, marks }: Plan): string {
 	const through = (route: Route) =>
-		route
+		along(route)
 			.map(roomAt)
-			.filter((room, i, all) => room && room !== all[i - 1])
+			.filter(Boolean)
+			.filter((room, i, all) => room !== all[i - 1])
 			.join(", ") || "between rooms";
 	return [
 		"Made-up game map with six rooms.",
