@@ -96,8 +96,8 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - Blog, CMS, contact form, accounts, analytics dashboard, Arabic version, a photo of the owner
 
 ## Cut order
-When the appetite runs out: FR-15, then FR-14, then the demos in the order FR-12, FR-11, FR-09, FR-08
-and FR-07. The copy, FR-01 to FR-06 and FR-10 are never cut.
+When the appetite runs out: FR-15, then FR-14, then the demos in the order FR-13, FR-12, FR-11, FR-09,
+FR-08 and FR-07. A project whose demo is cut keeps its still. The copy, FR-01 to FR-06 and FR-10 are never cut.
 
 ## Clarify log
 - Q: Can client names appear? → A: First no; then Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness yes, any other only as "+1 (NDA)" (22 Dec 2026).
@@ -109,6 +109,9 @@ and FR-07. The copy, FR-01 to FR-06 and FR-10 are never cut.
 - Q: Show the city? → A: No, only United Arab Emirates (22 Dec 2026).
 - Q: Remember the switch? → A: Yes (22 Dec 2026).
 - Q: Show the servers? → A: Yes, all three, with how they connect. Backups are in S3 (22 Dec 2026).
+- Q: Does this repo go public? → A: Yes, at release (22 Dec 2026).
+- Q: Which email goes on the site? → A: The one on the approved page (22 Dec 2026).
+- Q: May the client bots be described, without names? → A: Yes, the agreements allow it (22 Dec 2026).
 - Q: Is the design approved? → A: Yes, Version 6, both the design system and the page (22 Dec 2026).
 
 Open questions are on the Intake issue.

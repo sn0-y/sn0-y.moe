@@ -1,7 +1,8 @@
 # The approved page
 
 Version 6 of the home page, approved by the owner on 22 December 2026, as plain HTML, CSS and
-JavaScript. It is the reference for building the Astro site, and it works as it is.
+JavaScript. It is a working prototype: the Astro site copies its look and behaviour, and its code is
+written again in TypeScript ([ADR-004](../decisions/ADR-004-typescript-preact-demos.md)).
 
 It needs a web server, because browsers don't load JavaScript modules from a double-clicked file:
 

@@ -53,3 +53,8 @@ Passing checks show the code holds together. They don't show that a requirement 
 Stack-specific traps learned on this project:
 
 <!-- keep: project notes -->
+
+- `astro check` doesn't support TypeScript 7 yet. Keep `typescript` on 6.
+- `bun:test` types need `@types/bun` and `"types": ["bun"]` in `tsconfig.json`.
+- `bun test` also runs `*.spec.ts`. Name Playwright files `*.e2e.ts`.
+- Biome leaves out `docs`: the prototype there isn't shipped.
