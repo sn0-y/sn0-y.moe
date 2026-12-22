@@ -29,8 +29,8 @@ Button: **See the work**. Switch: **Frozen / Live**.
 | Order | Project | Copy | Demo | Notes |
 | --- | --- | --- | --- | --- |
 | 1 | Leak tracing | Every picture is marked for the person who receives it. If it leaks, the mark says who had it. | FR-09 | General technique, never client code |
-| 2 | Playtest access | Staff import the sign-up sheet, chosen testers get their role, and each one collects their own key. | FR-12 | Used for Fate Trigger and Strinova, and one more under NDA |
-| 3 | Honeypot | Catches hacked accounts that post scams. A trap channel gives them away, and known scam pictures are recognised even after someone changes them. | FR-11 | _Confirm: who wrote it. If it isn't the owner's own work, the page must say so_ |
+| 2 | Playtest access | Staff import the sign-up sheet, chosen testers get their role, and each one collects their own key. | FR-12 | Used for Fate Trigger and Strinova |
+| 3 | Honeypot | Catches hacked accounts that post scams. A trap channel gives them away, and known scam pictures are recognised even after someone changes them. I built it, and it will soon run in Game Test Pilot and Ordinary Oddness. | FR-11 | Own work, inspired by communities the owner has worked for. Not in use yet on 22 December 2026; change the last sentence when it is |
 | 4 | Floe Modmail | A support desk for Discord communities, in development. Members write to one bot, and staff answer from a dashboard. | FR-08 | Own product |
 | 5 | Prize draw | A fair draw for a community challenge. Every day you check in is one more ticket, and the result is fixed before the race is shown. | FR-07 | Made for Game Test Pilot |
 | 6 | Map Assistant | A map planner for Strinova players. I am its second-highest contributor. This small version is drawn for this site. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
@@ -63,7 +63,6 @@ Each project page is 300 to 400 words with one diagram or screenshot. Not writte
 
 - For Fate Trigger and Strinova: playtest access
 - For Game Test Pilot: message exports and a prize draw app
-- For one more studio, under NDA: playtest access, message exports and leak tracing
 - Before this: bots for clients on Fiverr, 2020 to 2023, 4 delivered
 
 **Lead moderator**, Strinova
