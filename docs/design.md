@@ -95,8 +95,10 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts` and, where it draws, `draw.ts` |
 | `apps/web/tests/` | Bun tests for the rules, and Playwright tests in `e2e/` |
 
-Project metadata: `title`, `summary`, `status` (`live`, `in-development`), `order`, `stack`, `links`,
-`image`, `imageAlt`, `demo` (optional).
+Project metadata: `title`, `summary`, `status` (`live`, `in-development`, `not-in-use`), `order`, `facts`
+(label and value, in order), `stepsTitle`, `steps` (name and text), `links`, `image`, `imageAlt`, `demo`
+(optional). The five answers are the Markdown body, one `##` heading each. Status and stack are shown
+as facts.
 
 There is one copy of the tokens, in `docs/design-system`, and the app imports it from there
 as `@design/...`.
@@ -133,6 +135,22 @@ Rules for every demo:
 | 3 | Servers | A drawing of the three servers | Follow a request, or switch a server off |
 | 4 | Experience | Roles that open | The same |
 | 5 | Contact | Email, LinkedIn, GitHub | The same |
+
+## Project pages
+
+A spec sheet you can use, at `/work/<slug>`. Its text is in [content.md](content.md#project-pages).
+
+| Order | Part | Frozen | Live |
+| --- | --- | --- | --- |
+| 1 | Title, summary and links | Text | The same |
+| 2 | Facts | A `<dl>`, one hairline between rows | The same |
+| 3 | Diagram | The steps as radio buttons in a row. The chosen one is marked and its text shows below | The same |
+| 4 | Still | The project's picture, with "Go live to use this one." | The demo, running |
+| 5 | Five questions | One `<details>` each. The first starts open | The same |
+
+The diagram uses the Picker's method and the questions use Fold, both from the design system, so the
+page needs no JavaScript in Frozen. Without `:has()`, every step's text shows, in order. On phones the
+steps stack. For Playtest access the steps are three versions to compare, so nothing suggests an order.
 
 ## Interfaces
 
