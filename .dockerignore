@@ -12,5 +12,5 @@
 .codex
 docs
 tmp
-.env
-.env.*
+**/.env
+**/.env.*

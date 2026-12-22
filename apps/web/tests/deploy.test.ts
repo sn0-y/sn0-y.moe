@@ -19,17 +19,22 @@ test("the image serves the static build with nginx", () => {
 
 test("the bun image matches the repo's bun version", () => {
 	const { packageManager } = JSON.parse(read("package.json"));
-	expect(read("Dockerfile")).toContain(
-		`FROM oven/bun:${packageManager.replace("bun@", "")} `,
+	const version = packageManager.replace("bun@", "");
+	expect(read("Dockerfile")).toMatch(
+		new RegExp(`^FROM oven/bun:${version.replaceAll(".", "\\.")}(\\s|$)`, "m"),
 	);
 });
 
 test("env files never reach the image builder", () => {
 	const ignored = read(".dockerignore").split("\n");
-	expect(ignored).toContain(".env");
-	expect(ignored).toContain(".env.*");
+	expect(ignored).toContain("**/.env");
+	expect(ignored).toContain("**/.env.*");
 });
 
 test("nginx listens on the port Dokploy routes to", () => {
 	expect(read("deploy/nginx.conf")).toContain("listen 80;");
+});
+
+test("nginx redirects stay relative behind the HTTPS proxy", () => {
+	expect(read("deploy/nginx.conf")).toContain("absolute_redirect off;");
 });

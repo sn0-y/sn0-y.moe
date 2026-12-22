@@ -26,9 +26,11 @@ Open <http://127.0.0.1:8080/>.
    `main`. Install Dokploy's GitHub App first if it isn't installed.
 4. **Build.** Set the build type to `Dockerfile`, with the file `Dockerfile` and the context `.`.
 5. **Domain.** Under Domains, add host `sn0-y.moe`, path `/`, container port `80`. Turn on HTTPS
-   and choose the Let's Encrypt certificate provider.
-6. **Deploy.** Press Deploy and watch the build log until the container is running.
-7. **Check.** Open <https://sn0-y.moe>. The page loads, the browser shows a valid certificate,
+   and choose the Let's Encrypt certificate provider. If Dokploy asks for a Let's Encrypt email in
+   its server settings, set one first.
+6. **Autodeploy.** In the Application's General tab, check that Autodeploy is on.
+7. **Deploy.** Press Deploy and watch the build log until the container is running.
+8. **Check.** Open <https://sn0-y.moe>. The page loads, the browser shows a valid certificate,
    and `curl -I http://sn0-y.moe` redirects to `https://`.
 
 ## Redeploy after a merge
@@ -37,7 +39,7 @@ With **Autodeploy** turned on in the Application's General tab, every merge to `
 deploys on its own. Watch it under Deployments.
 
 To redeploy by hand, open the Application in Dokploy and press **Deploy**. To roll back, merge a
-revert PR to `main`, or redeploy an earlier image from Deployments if it is still listed.
+revert PR to `main`. Dokploy's own Rollbacks need a registry, which this setup doesn't use.
 
 ## When it fails
 
