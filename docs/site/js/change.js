@@ -4,14 +4,21 @@ const root = document.documentElement, calm = matchMedia('(prefers-reduced-motio
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const EARLY = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
 
+/** Ends the turning after a whole turn, with enough of one left to go with the change. */
+function lastTurn(svg) {
+  const turn = svg.getAnimations().find((a) => a.animationName === 's-turn'), long = turn?.effect.getTiming().duration;
+  if (turn) turn.effect.updateTiming({ iterations: Math.ceil((turn.currentTime + long * 0.7) / long) });
+  return turn?.finished.catch(() => {});
+}
+
 /** The emblem that turns: the one on the first screen while it is in view, otherwise one over the page. */
 function turnEmblem() {
   const own = document.querySelector('.hero .s-shards'), box = own?.getBoundingClientRect();
   if (box && box.top > -box.height / 2 && box.bottom < innerHeight + box.height / 2) {
     own.classList.add('is-turning');
     const end = () => own.classList.remove('is-turning');
-    // It finishes its turn, so it never jumps back.
-    return { over: false, stop: (now) => { if (now || calm.matches) end(); else own.querySelector('svg').addEventListener('animationiteration', end, { once: true }); } };
+    let turned;
+    return { over: false, settle: () => { turned = lastTurn(own.querySelector('svg')); }, stop: (now) => { if (now || calm.matches || !turned) end(); else turned.then(end); } };
   }
   const screen = document.createElement('div');
   screen.className = 'turning is-turning';
@@ -19,7 +26,7 @@ function turnEmblem() {
   screen.append(svg.cloneNode(true));
   document.body.append(screen);
   // It fades first and is removed at the end: the browser drops the whole change when a part of it leaves the page.
-  return { over: true, fade: () => { screen.dataset.done = ''; }, stop: () => screen.remove() };
+  return { over: true, settle: () => wait(820).then(() => { screen.dataset.done = ''; }), stop: () => screen.remove() };
 }
 
 /**
@@ -49,6 +56,8 @@ export async function change({ from, load, apply }) {
   // The light fills the outer part of the ring, and all of it has to pass the farthest corner.
   const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 0.46;
   for (const [name, value] of [['--from-x', x], ['--from-y', y], ['--reach', reach]]) root.style.setProperty(name, value + 'px');
+  // Without a unit, because older browsers can't divide a length by a length.
+  root.style.setProperty('--grow', reach / 256);
   const seam = document.createElement('div'); seam.className = 'seam';
   root.classList.add('is-changing');
   let error;
@@ -57,10 +66,10 @@ export async function change({ from, load, apply }) {
   let early = false;
   const finish = (e) => { if (e.repeat) return; early = true; moving.skipTransition(); };
   EARLY.forEach((name) => document.addEventListener(name, finish, { capture: true, passive: true }));
-  if (emblem.over) wait(820).then(emblem.fade);
+  emblem.settle();
   await moving.finished;
   EARLY.forEach((name) => document.removeEventListener(name, finish, { capture: true }));
-  seam.remove(); root.classList.remove('is-changing'); ['--from-x', '--from-y', '--reach'].forEach((name) => root.style.removeProperty(name));
+  seam.remove(); root.classList.remove('is-changing'); ['--from-x', '--from-y', '--reach', '--grow'].forEach((name) => root.style.removeProperty(name));
   emblem.stop(early);
   if (error) throw error;
 }

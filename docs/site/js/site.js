@@ -8,12 +8,13 @@ const root = document.documentElement, one = (s) => document.querySelector(s), a
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Storage is blocked: the choice lasts for this page. */ } };
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const device = matchMedia('(prefers-color-scheme: dark)');
-let live = false, busy = false, stop = null;
+let stand = null, live = false, busy = false, stop = null;
 let dark = read('theme') ? read('theme') === 'dark' : device.matches;
 
 const mode = one('.s-switch'), theme = one('.s-theme'), note = one('#live-note');
 function paint() {
   root.dataset.theme = (live ? 'live' : 'frozen') + (dark ? '-dark' : '');
+  if (live) stand?.();
   mode.setAttribute('aria-checked', live);
   theme.setAttribute('aria-checked', dark);
   all('.only-frozen').forEach((el) => { el.hidden = live; });
@@ -51,13 +52,13 @@ theme.addEventListener('click', () => { dark = !dark; save('theme', dark ? 'dark
 device.addEventListener('change', (e) => { if (!read('theme')) { dark = e.matches; paint(); } });
 one('.s-shards')?.addEventListener('click', (e) => thaw(e.currentTarget));
 all('[data-go-live]').forEach((b) => b.addEventListener('click', () => thaw(b)));
-all('[data-pick]').forEach((a) => a.addEventListener('click', () => { one('#p-' + a.dataset.pick).checked = true; }));
+all('[data-pick]').forEach((a) => a.addEventListener('click', () => { const radio = one('#p-' + a.dataset.pick); radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }));
 // On phones the switches are behind one icon. Escape and a press outside close them.
 const opener = one('.s-controls__open'), open = (yes) => { opener.setAttribute('aria-expanded', yes); note.textContent = ''; };
 opener.addEventListener('click', () => open(opener.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('pointerdown', (e) => { if (!busy && !e.target.closest('.s-controls')) open(false); });
 document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || busy) return; if (one('#controls').contains(document.activeElement)) opener.focus(); open(false); });
 all('.needs-js').forEach((el) => { el.hidden = false; });
-if (one('.hero .s-shards')) lean(one('.hero .s-shards'), one('.hero'));
+if (one('.hero .s-shards')) stand = lean(one('.hero .s-shards'), one('.hero'));
 all('.s-picker__names').forEach(marker);
 if (read('mode') === 'live') resume(); else paint();

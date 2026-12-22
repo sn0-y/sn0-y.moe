@@ -4,7 +4,6 @@
 /* The change between Frozen and Live. The arriving page is cut to a growing circle, and a ring of light that is only
    ever scaled hides the cut. A real gradient mask looks the same and costs three times as much to draw. */
 @property --spread{syntax:"<number>";inherits:false;initial-value:0}
-:root{--ease-change:cubic-bezier(.42,.05,.8,.72)}
 @keyframes spread{from{--spread:0}to{--spread:1}}
 .is-changing::view-transition-group(*){animation:none}
 .is-changing::view-transition-old(*),.is-changing::view-transition-new(*){animation:none;mix-blend-mode:normal}
@@ -13,7 +12,7 @@
 /* The element only makes the browser add a layer. The light is painted on that layer, so it never shows on the page itself. */
 .seam{position:fixed;inset:0 auto auto 0;width:1px;height:1px;pointer-events:none;view-transition-name:seam}
 .is-changing::view-transition-image-pair(seam){display:none}
-.is-changing::view-transition-group(seam){width:512px;height:512px;transform:translate(calc(var(--from-x) - 256px),calc(var(--from-y) - 256px)) scale(calc(var(--spread)*var(--reach)/256px));animation:spread var(--duration-change) var(--ease-change) both;
+.is-changing::view-transition-group(seam){width:512px;height:512px;transform:translate(calc(var(--from-x) - 256px),calc(var(--from-y) - 256px)) scale(calc(var(--spread)*var(--grow)));animation:spread var(--duration-change) var(--ease-change) both;
  background:radial-gradient(closest-side,transparent 46%,color-mix(in srgb,var(--edge) 35%,transparent) 55%,var(--edge) 66%,var(--edge-light) 72%,var(--edge) 78%,color-mix(in srgb,var(--edge) 35%,transparent) 89%,transparent)}
 
 /* Until its demo starts, a picture has the whole row, not the column of a control. */
@@ -30,7 +29,7 @@
 .is-changing .f-l,.is-changing .f-m,.is-changing .f-d{fill:currentColor}
 .is-changing .f-l{color:var(--facet-light)}.is-changing .f-m{color:var(--facet)}.is-changing .f-d{color:var(--facet-deep)}
 @media (prefers-reduced-motion:no-preference){
- html[data-theme] body .is-turning.is-turning svg{animation:s-turn 1300ms cubic-bezier(.45,.05,.4,1) infinite!important} /* Frozen too */
+ html[data-theme] body .is-turning.is-turning svg{animation:s-turn var(--duration-turn) cubic-bezier(.45,.05,.4,1) infinite!important} /* Frozen too */
  html[data-theme] body>.turning.turning.turning{animation:s-in .2s ease-out!important;transition:opacity .35s ease-in!important} /* Frozen too */
  .turning[data-done]{opacity:0}
 }

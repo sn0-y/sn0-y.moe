@@ -14,7 +14,8 @@
 <link rel="stylesheet" href="../design-system/components/bundle.css">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="movement.css">
-<script type="module" src="js/site.js"></script>
+<!-- If the script can't load, a saved Live falls back to Frozen, which needs none. -->
+<script type="module" src="js/site.js" onerror="const d = document.documentElement.dataset; d.theme = d.theme.replace('live', 'frozen')"></script>
 <style>
 .open:has(#step-1:checked) .t{transform:var(--p1);opacity:var(--o1)}.open:has(#step-1:checked) [data-k="1"]{opacity:1}.open:has(#step-1:checked) #step-1-text{visibility:visible;opacity:1}
 .open:has(#step-2:checked) .t{transform:var(--p2);opacity:var(--o2)}.open:has(#step-2:checked) [data-k="2"]{opacity:1}.open:has(#step-2:checked) #step-2-text{visibility:visible;opacity:1}
