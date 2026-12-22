@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: frozen on 22 December 2026, FR-03 (#7) and FR-01 (#41) changed the same day · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41) and movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -19,15 +19,19 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - THE SYSTEM SHALL show the owner's full name and "United Arab Emirates" smaller than the brand, with no city, job title or call for work.
 
 ### FR-02 Frozen by default
-- WHILE the switch is off THE SYSTEM SHALL request no demo or framework JavaScript and play no animation.
+- WHILE the switch is off THE SYSTEM SHALL request no demo or framework JavaScript.
+- WHILE the switch is off THE SYSTEM SHALL move only the emblem, the change to another mode or page, and small answers to what the visitor does, such as the marker sliding to the chosen project.
+- WHEN the first screen opens THE SYSTEM SHALL move the emblem for at most 5 seconds, then let it rest.
+- WHEN the pointer or a finger moves over the first screen, or the page scrolls while the emblem is in view, THE SYSTEM SHALL let the emblem answer, then rest again.
 - IF JavaScript is unavailable THEN THE SYSTEM SHALL still show all text, images and links, let visitors choose projects and open roles, and hide both switches.
 
 ### FR-03 Work
 - THE SYSTEM SHALL list the six projects from docs/content.md by name and show one at a time, with one or two sentences and a still.
-- THE SYSTEM SHALL give each of the six projects its own page, an interactive spec sheet with its facts, a diagram in steps, the project's still or demo, and answers to five questions: who needed it, what was going wrong, what was built, one hard decision and why, and what happened next.
+- THE SYSTEM SHALL give each of the six projects its own page, an interactive spec sheet with an opening scene (FR-17), a diagram in steps, the project's still or demo, its facts, and answers to five questions: who needed it, what was going wrong, what was built, one hard decision and why, and what happened next.
 - WHEN a visitor chooses a step of the diagram THE SYSTEM SHALL mark that step and explain it in words, in Frozen and without JavaScript too.
 - WHEN a visitor opens a question THE SYSTEM SHALL show its answer and leave the others as they are.
 - WHILE Live is on THE SYSTEM SHALL run the project's demo on its page.
+- THE SYSTEM SHALL end each project page with a link to the next project.
 - WHERE a project is unfinished THE SYSTEM SHALL label it "in development".
 - WHERE a finished project is not in use yet THE SYSTEM SHALL say so.
 
@@ -43,10 +47,15 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHERE client work is shown THE SYSTEM SHALL use art and data made up for this site.
 
 ### FR-06 Live switch
-- WHEN a visitor turns the switch on THE SYSTEM SHALL show the emblem turning until Live has loaded, then replace every still with its demo.
-- WHEN a visitor turns the switch off THE SYSTEM SHALL return to the still page at once.
+- WHEN a visitor turns the switch on THE SYSTEM SHALL turn the emblem and spread Live over the page behind a soft gradient edge, starting from the control the visitor used, and replace every still with its demo.
+- WHEN a visitor turns the switch off THE SYSTEM SHALL do the same in the other direction, stop every demo and bring the stills back.
+- THE SYSTEM SHALL finish either change in one turn of the emblem, about 1.3 seconds, and take longer only while Live is still loading.
+- WHEN a visitor presses, types or scrolls during the change and nothing is still loading THE SYSTEM SHALL finish it at once.
+- WHEN a visitor presses Escape while Live is loading THE SYSTEM SHALL stay Frozen.
 - THE SYSTEM SHALL remember the choice for later visits.
-- IF Live fails to load THEN THE SYSTEM SHALL stay Frozen, keep the stills and say what to do.
+- WHEN a page opens with Live as the remembered choice THE SYSTEM SHALL show it in Live's colours from the start, without a loading screen, and replace each still when its demo is ready.
+- IF Live fails to load THEN THE SYSTEM SHALL stay Frozen or return to it, keep the stills and say what to do.
+- IF the browser can't show the gradient THEN THE SYSTEM SHALL change at once and keep everything else working.
 
 ### FR-10 Light and dark
 - THE SYSTEM SHALL follow the device's theme until the visitor uses the theme switch, then remember that choice.
@@ -82,6 +91,20 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHEN a visitor switches a server off THE SYSTEM SHALL say what stops and what keeps running.
 - THE SYSTEM SHALL show no address, host name, port number or which client runs where.
 
+### FR-16 Movement below the first screen
+- WHEN a visitor chooses a project or a step THE SYSTEM SHALL slide the marker to it. WHILE Live is on THE SYSTEM SHALL also blend the old content into the new.
+- WHILE Live is on, WHEN a visitor opens or closes a role or a question THE SYSTEM SHALL unfold or fold it smoothly.
+- WHILE Live is on, WHEN a section comes into view THE SYSTEM SHALL soften its heading from cut letters to round ones.
+- WHILE Live is on, WHEN the servers first come into view THE SYSTEM SHALL send one request along its path, then rest.
+- WHEN a visitor goes from one page to another THE SYSTEM SHALL blend the two and carry the project's title across, WHERE the browser can.
+- THE SYSTEM SHALL never hide text or a control until the visitor scrolls to it.
+
+### FR-17 Project scenes
+- THE SYSTEM SHALL open each project page with a scene of that project, drawn for this site.
+- WHEN a visitor chooses a step THE SYSTEM SHALL show that step in the scene, in Frozen and without JavaScript too.
+- WHILE Live is on THE SYSTEM SHALL move the scene from one step to the next.
+- WHILE Live is on and the steps have an order, WHEN a visitor presses "Play the steps" THE SYSTEM SHALL go through them, and stop when the visitor presses it again or chooses a step.
+
 ## Could
 
 ### FR-14 Map planner demo
@@ -89,20 +112,22 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 
 ### FR-15 Living ice
 - WHILE Live is on, WHEN the pointer moves over the first screen THE SYSTEM SHALL move the ice and the emblem with it, and draw nothing once they rest.
+- WHILE Live is on, WHEN the pointer moves over the opening of a project page THE SYSTEM SHALL move its ice in the same way.
 
 ## Non-functional
-- NFR-01 Performance: WHEN the home page first loads with the switch off THE SYSTEM SHALL transfer under 200 KB and score at least 95 for performance in mobile Lighthouse.
-- NFR-02 Accessibility: THE SYSTEM SHALL meet WCAG 2.2 AA, work with a keyboard alone and expose the switch as a labelled control with its state.
-- NFR-03 Motion: WHILE the device asks for reduced motion THE SYSTEM SHALL keep the switch and demos usable without moving transitions.
+- NFR-01 Performance: WHEN the home page first loads with the switch off THE SYSTEM SHALL transfer under 200 KB and score at least 95 for performance in mobile Lighthouse. WHILE the switch is off THE SYSTEM SHALL load at most 10 KB of compressed script on any page.
+- NFR-02 Accessibility: THE SYSTEM SHALL meet WCAG 2.2 AA, work with a keyboard alone and expose the switch as a labelled control with its state. Movement that starts by itself SHALL end within 5 seconds.
+- NFR-03 Motion: WHILE the device asks for reduced motion THE SYSTEM SHALL keep the switch and demos usable without moving transitions, change modes and pages at once, and keep the emblem and the scenes still.
 - NFR-04 Privacy: THE SYSTEM SHALL set no tracking cookies and load no third-party scripts.
 - NFR-05 Sharing: THE SYSTEM SHALL give every page a title, a description and a link preview image.
+- NFR-06 Smoothness: THE SYSTEM SHALL never delay, block or take over scrolling. Movement SHALL cause no main-thread task over 50 ms while the visitor scrolls, measured in Chromium with the CPU slowed 4 times. THE SYSTEM SHALL draw nothing for movement that is off screen, at rest or in a hidden tab.
 
 ## Out of scope (v1)
 - Blog, CMS, contact form, accounts, analytics dashboard, Arabic version, a photo of the owner
 
 ## Cut order
-There is no time budget, so nothing is cut because of a date. If the owner decides to cut, the order is FR-15, then FR-14, then the demos in the order FR-13, FR-12, FR-11, FR-09,
-FR-08 and FR-07. A project whose demo is cut keeps its still. The copy, FR-01 to FR-06 and FR-10 are never cut.
+There is no time budget, so nothing is cut because of a date. If the owner decides to cut, the order is FR-17, then FR-16, then FR-15, then FR-14, then the demos in the order FR-13, FR-12, FR-11, FR-09,
+FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scene is cut opens with its title on the ice. The copy, FR-01 to FR-06 and FR-10 are never cut.
 
 ## Clarify log
 - Q: Can client names appear? → A: First no; then Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness yes, any other only as "+1 (NDA)" (22 Dec 2026).
@@ -126,5 +151,10 @@ FR-08 and FR-07. A project whose demo is cut keeps its still. The copy, FR-01 to
 - Q: Where do Floe's staff answer? → A: In a ticket inside Discord. The dashboard is for reading and settings (22 Dec 2026).
 - Q: Where are the switches? → A: In a bar of their own at the top right of every page. On phones, one icon that opens to show both (22 Dec 2026).
 - Q: May the partners of the Prize draw event be named? → A: Yes, as partners (22 Dec 2026).
+- Q: Does Frozen stay still? → A: No. The emblem moves too, but Frozen stays light and quick to load. Live is where movement brings the site to life (22 Dec 2026).
+- Q: How long may the emblem move by itself? → A: About 5 seconds, then it rests until the visitor does something. It must never delay scrolling or hold the page up (22 Dec 2026).
+- Q: What does going back to Frozen look like? → A: The same gradient and turning emblem as going Live, about 1.3 seconds (22 Dec 2026).
+- Q: Does movement wait for a later version? → A: No, it is part of v1.0, before the release (22 Dec 2026).
+- Q: Is the new look approved? → A: Not yet. The owner approves a prototype of the change and of one project page first (22 Dec 2026).
 
 Open questions are on the Intake issue.

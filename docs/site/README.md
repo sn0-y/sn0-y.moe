@@ -22,7 +22,8 @@ Open <http://localhost:8000/site/>.
 
 ## Not here yet
 
-- A page for each project (FR-03)
+- Movement (#52): the gradient change in both directions, the emblem moving in Frozen, and one project page with its scene. They are added here first, and the owner approves them before the site is changed
+- The other project pages (FR-03)
 - The CV link: there is a comment in `index.html` where it goes (issue 8)
 - The link preview image (NFR-05)
 - Entering names in the prize draw (FR-07). Here the six names are fixed

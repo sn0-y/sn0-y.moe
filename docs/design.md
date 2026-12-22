@@ -15,8 +15,8 @@ Both need a web server: `python3 -m http.server 8000 --directory docs`, then ope
 
 ```mermaid
 flowchart LR
-    V[Visitor] --> S["Static HTML and CSS<br/>(Frozen)"]
-    S -- Live switch or Go live --> L["Loading screen<br/>(emblem turning)"]
+    V[Visitor] --> S["Static HTML and CSS, light emblem<br/>(Frozen)"]
+    S -- Live switch or Go live --> L["Change of mode<br/>(gradient edge, emblem turning)"]
     L -- dynamic import --> M["Live module"]
     M -- first screen --> I[Moving ice and breaking emblem]
     M -- when near the screen --> D[Project demos and servers]
@@ -87,6 +87,7 @@ with them, and issue 5 added Playwright.
 | --- | --- |
 | `apps/web/src/pages/index.astro` | Home |
 | `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
+| `apps/web/src/components/scenes/` | The scene of each project: one inline SVG with a state for each step |
 | `apps/web/src/components/home/` | The sections of the home page |
 | `apps/web/src/components/stills/` | The still of each demo and of the servers. A demo task replaces its own |
 | `apps/web/src/components/LiveDemo.astro` | Goes around a still that Live replaces: marks it with `data-demo` and adds the "Go live" link and its message |
@@ -94,10 +95,12 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/content/work/*.md` | Project text and metadata |
 | `apps/web/src/assets/work/` | Their pictures, except Floe's in `assets/floe` |
 | `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
-| `apps/web/src/scripts/site.ts` | The two switches, the loading screen, and the links from a role to its projects. The only script Frozen loads, with the small helper Vite adds to fetch Live |
+| `apps/web/src/scripts/site.ts` | The two switches, and the links from a role to its projects. With the two files below, the only script Frozen loads, plus the small helper Vite adds to fetch Live |
+| `apps/web/src/scripts/change.ts`, `emblem.ts` | The change between modes, and the emblem in Frozen. Part of the script Frozen loads |
 | `apps/web/src/live/index.ts` | The Live module: `start()` runs every part of Live and returns a function that stops them |
 | `apps/web/src/live/demos.ts` | Finds each demo's folder, and starts, stops and isolates the demos |
 | `apps/web/src/live/first-screen/` | The ice, the emblem and the clear glass: one file each, their shared loop in `follow.ts` and their movement in `rules.ts` |
+| `apps/web/src/live/movement.ts` | Movement below the first screen, and playing the steps of a scene |
 | `apps/web/src/live/mount.tsx`, `kit.ts` | Shared demo code: a Preact component as a demo module; token values, theme changes and reduced motion |
 | `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts`, its styles and, where it draws, `draw.ts`. The styles are a CSS module, `Demo.module.css`, or `demo.css` for the race. Astro puts them in every page, so keep them short. `<name>` is the `demo` of its project, or `servers` |
 | `apps/web/src/live/demos/placeholder/` | Runs for every demo that isn't built yet. Deleted with the last one |
@@ -139,11 +142,13 @@ Rules for every demo:
 
 | Order | Section | Frozen | Live |
 | --- | --- | --- | --- |
-| 1 | First screen | Brand, one line, emblem | Ice parts around the pointer; the emblem breaks and mends |
-| 2 | Work | One project at a time from a list of six, with a still | The same, with each demo running |
-| 3 | Servers | A drawing of the three servers | Follow a request, or switch a server off |
-| 4 | Experience | Roles that open | The same |
+| 1 | First screen | Brand, one line, emblem that glints, then rests | Ice parts around the pointer; the emblem breaks and mends |
+| 2 | Work | One project at a time from a list of six, with a still. The marker slides to the chosen one | Each demo running, and one project blending into the next |
+| 3 | Servers | A drawing of the three servers | One request travels by itself, then follow another, or switch a server off |
+| 4 | Experience | Roles that open | Roles that unfold |
 | 5 | Contact | Email, LinkedIn, GitHub | The same |
+
+In Live, the heading of each section softens from cut letters to round ones as it comes into view.
 
 ## Project pages
 
@@ -151,11 +156,16 @@ A spec sheet you can use, at `/work/<slug>`. Its text is in [content.md](content
 
 | Order | Part | Frozen | Live |
 | --- | --- | --- | --- |
-| 1 | Title, summary and links | Text | The same |
-| 2 | Facts | A `<dl>`, one hairline between rows | The same |
-| 3 | Diagram | The steps as radio buttons in a row. The chosen one is marked and its text shows below | The same |
-| 4 | Still | The project's picture, with "Go live to use this one." | The demo, running |
-| 5 | Five questions | One `<details>` each. The first starts open | The same |
+| 1 | Opening | Title, summary and links on one side, the project's scene on the other, with the ice behind them | The ice parts around the pointer |
+| 2 | Steps, under the scene | Radio buttons in a row. The chosen one is marked, its text shows below, and the scene shows that step | The scene moves from step to step. "Play the steps" goes through them |
+| 3 | Demo | The project's picture, with "Go live to use this one." | The demo, running |
+| 4 | Facts | A `<dl>`, one hairline between rows | The same |
+| 5 | Five questions | One `<details>` each. The first starts open | They unfold |
+| 6 | Next project | A link | The same |
+
+A scene is one inline SVG in `components/scenes/`, with a group for each step. The chosen radio button shows
+the group through `:has()`, so it works without JavaScript. It takes its colours from the tokens, so it fits all
+four themes. The steps already say in words what it shows, so it is hidden from screen readers.
 
 The diagram uses the Picker's method and the questions use Fold, both from the design system, so the
 page needs no JavaScript in Frozen. Without `:has()`, every step's text shows, in order. On phones the
@@ -166,16 +176,37 @@ steps stack. For Playtest access the steps are three versions to compare, so not
 | Interface | Behaviour |
 | --- | --- |
 | Header | Two bars on every page: navigation on the left, the two switches on the right. Below 768px the switches are behind `<button aria-expanded>`, which opens them over the navigation. Escape, a press outside or a second press closes them. A script reveals the right bar, so it is absent without JavaScript |
-| Mode switch | `<button role="switch" aria-checked>` in the right bar |
+| Mode switch | `<button role="switch" aria-checked>` in the right bar. A press during a change finishes that change first |
 | Theme switch | The same, for light and dark. Follows the device until used |
 | Theme | `data-theme` on `<html>`: `frozen`, `frozen-dark`, `live`, `live-dark` |
-| Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device. `live` is saved once Live has loaded. If a load fails, the choice is kept, but until the visitor goes Live again no page in this tab tries on its own (`sessionStorage["live-failed"]`) |
+| Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device. `live` is saved once Live has loaded. If a load fails, the choice is kept, but until the visitor goes Live again no page in this tab tries on its own (`sessionStorage["live-failed"]`). The script in the page's head sets the colours of the saved mode before anything is drawn |
 | Go live | The switch, the emblem and the link under a still all turn Live on. From the link, focus moves to that project's demo, because the link goes away |
-| Loading screen | Stays for at least one turn of the emblem. It takes the focus and makes the page behind it `inert`, then gives the focus back. On failure, or after 20 seconds, the page stays Frozen and says "Live couldn't load. Check your connection and try again." next to the link that was used, or under the right bar for the switch, the emblem and a saved choice |
+| Change of mode | See [Movement](#movement). It takes the focus and makes the page behind it `inert`, then gives the focus back. A page that opens in a saved Live has none. Escape gives up on loading. On failure, or after 20 seconds, the page stays Frozen and says "Live couldn't load. Check your connection and try again." next to the link that was used, or under the right bar for the switch, the emblem and a saved choice |
 | Demo component | `Demo({ live })`. With `live` false it is the still, rendered at build time, and can be given its picture. With `live` true it works |
 | Demo module | `Demo.tsx` in the demo's folder, found by its name, so adding a demo changes no shared file. All demos load with the Live module. Default export `mount(el)`, made with `mount(Demo)` from `live/mount.tsx`, renders the live demo into the element and returns a function that stops it. Starts when it comes near the screen and keeps its state while another project is chosen |
 | Demo failure | If one demo fails to start, or breaks while drawing itself, its still comes back and the others keep running. If Live itself fails, everything already started is stopped. The ice, the emblem and the glass are only for looking at: one that can't start is left out |
 | Project list | Radio buttons and CSS, so it works without JavaScript |
+
+## Movement
+
+Frozen stays light: CSS, and a few lines in the one script it already loads. Everything heavier belongs to the
+Live module. The rules for what may move are in the [design system](design-system/README.md#motion).
+
+| Movement | How |
+| --- | --- |
+| Change of mode | `document.startViewTransition` around the change of theme and the start or stop of Live. The new page is shown through a `radial-gradient` mask that grows from the control that was pressed. Its radius is a CSS property registered with `@property`. The emblem turns above it |
+| Finishing it early | A press, a key or a scroll calls `skipTransition()`. While Live loads there is nothing to skip, and Escape cancels the load |
+| Emblem in Frozen | CSS moves the glint. A script leans the whole emblem with `transform`. It listens passively, runs only while something moves and the emblem is on screen, and hands over to `live/first-screen` in Live |
+| Between pages | `@view-transition { navigation: auto }` in the stylesheet, with a `view-transition-name` on the project's title. No script |
+| Home page and scenes | CSS transitions that apply in Live, and `live/movement.ts` for what depends on scrolling |
+
+- **Reduced motion.** `startViewTransition` isn't called, and the `@view-transition` rule sits inside
+  `prefers-reduced-motion: no-preference`. The rule that stops every other animation doesn't reach the
+  `::view-transition` layers: a trial on 22 December 2026 showed them still moving.
+- **Browsers.** On that date the change of mode works from Chrome 111, Safari 18 and Firefox 144, and blending between pages
+  from Chrome 126 and Safari 18.2. In others the page changes at once.
+- **Cost.** A growing mask is drawn again on every frame. The prototype measures it with the CPU slowed 4 times. If
+  it stutters, the edge becomes a gradient layer moved with `transform`.
 
 ## Visual direction
 
@@ -184,8 +215,8 @@ The full rules are in the [design system](design-system/README.md). In short:
 - **The brand is sn0-y.** The full name is a small line. The site is a gallery and never asks for work.
 - **One thing at a time**, with room around it. No cards.
 - **Only controls have a shape.** Controls are round, and glass where they float. Ice is for looking at.
-- **Frozen never moves.** It is cold near-white, or the emblem's near-black navy in the dark theme.
-- **Live answers the visitor.** It is flooded with cyan, or bright navy in the dark theme.
+- **Frozen is quiet and light.** Only the emblem and small answers move. It is cold near-white, or the emblem's near-black navy in the dark theme.
+- **Live is alive.** Every section answers the visitor. It is flooded with cyan, or bright navy in the dark theme.
 - **Type** is Geologica, self-hosted in one 29 KB file. Heading letters are cut sharp in Frozen and flat in Live.
 - **Emblem:** the owner's snowflake stands in for a portrait.
 
