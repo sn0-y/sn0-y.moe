@@ -63,29 +63,61 @@ const THAW = 450;
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** Covers the page with the turning emblem. Returns a function that clears it. */
+/** Covers the page with the turning emblem, for the keyboard too. Returns a function that clears it. */
 function showLoading(): () => void {
 	const template = document.querySelector<HTMLTemplateElement>("#loading");
 	const screen = template?.content.firstElementChild?.cloneNode(true) as
 		| HTMLElement
 		| undefined;
 	if (!screen) return () => {};
+	const behind = document.querySelectorAll<HTMLElement>("body > *");
+	const focused = document.activeElement as HTMLElement | null;
 	document.body.append(screen);
+	screen.tabIndex = -1;
+	screen.focus({ preventScroll: true });
+	for (const el of behind) el.inert = true;
 	return () => {
+		for (const el of behind) el.inert = false;
+		focused?.focus({ preventScroll: true });
 		screen.dataset.done = "";
 		setTimeout(() => screen.remove(), calm.matches ? 0 : THAW);
 	};
 }
 
-let loading = false;
+// A failed load isn't tried again on every page, because each time the loading screen covers it.
+const FAILED = "live-failed";
+function hasFailed(): boolean {
+	try {
+		return sessionStorage.getItem(FAILED) !== null;
+	} catch {
+		return false;
+	}
+}
+function setFailed(failed: boolean): void {
+	try {
+		if (failed) sessionStorage.setItem(FAILED, "");
+		else sessionStorage.removeItem(FAILED);
+	} catch {
+		// Storage is blocked. Then no choice is saved either, and nothing loads on its own.
+	}
+}
+
+/** While Live loads, this gives up on it. */
+let cancelLoad: (() => void) | undefined;
 let stopLive: (() => void) | undefined;
 
 /** Turns Live on. If that fails, the message goes next to `used`, the control the visitor used. */
 async function goLive(
 	used = document.querySelector("[data-live-control]"),
 ): Promise<void> {
-	if (loading || live) return;
-	loading = true;
+	if (cancelLoad || live) return;
+	let cancelled = false;
+	const cancel = new Promise<never>((_, reject) => {
+		cancelLoad = () => {
+			cancelled = true;
+			reject(new Error("Live was cancelled."));
+		};
+	});
 	for (const note of document.querySelectorAll(
 		"[data-live-control] > [role=status]",
 	)) {
@@ -93,35 +125,43 @@ async function goLive(
 	}
 	const clearLoading = showLoading();
 	try {
-		const [{ start }] = await Promise.all([
-			Promise.race([
-				import("../live"),
-				wait(LIMIT).then(() => {
-					throw new Error("Live took too long to load.");
-				}),
-			]),
-			wait(calm.matches ? 0 : TURN),
+		const [{ start }] = await Promise.race([
+			Promise.all([import("../live"), wait(calm.matches ? 0 : TURN)]),
+			wait(LIMIT).then(() => {
+				throw new Error("Live took too long to load.");
+			}),
+			cancel,
 		]);
 		// First, because what starts reads the colours of the theme.
 		live = true;
 		paint();
 		stopLive = start();
 		save("mode", "live");
+		setFailed(false);
 	} catch (error) {
-		console.error(error);
 		live = false;
 		paint();
-		const note = used?.querySelector(":scope > [role=status]");
-		if (note) {
-			note.textContent =
-				"Live couldn't load. Check your connection and try again.";
+		if (!cancelled) {
+			console.error(error);
+			setFailed(true);
+			const note = used?.querySelector(":scope > [role=status]");
+			if (note) {
+				note.textContent =
+					"Live couldn't load. Check your connection and try again.";
+			}
 		}
 	}
-	loading = false;
+	cancelLoad = undefined;
 	clearLoading();
 }
 
+/** Goes Live because of a saved choice, without the visitor asking for it here. */
+function resumeLive(): void {
+	if (saved("mode") === "live" && !hasFailed()) goLive();
+}
+
 function freeze(): void {
+	cancelLoad?.();
 	if (!live) return;
 	live = false;
 	stopLive?.();
@@ -160,16 +200,15 @@ window.addEventListener("pageshow", (event) => {
 	if (!event.persisted) return;
 	chosen = savedTheme() ?? chosen;
 	paint();
-	const mode = saved("mode");
-	if (mode === "live") goLive();
-	else if (mode === "frozen") freeze();
+	if (saved("mode") === "frozen") freeze();
+	else resumeLive();
 });
 
 paint();
 for (const control of [themeSwitch, modeSwitch]) {
 	if (control) control.hidden = false;
 }
-if (saved("mode") === "live") goLive();
+resumeLive();
 
 // A project named under a role leads to its page. Here that project is already on the page, so show it in Work.
 for (const link of document.querySelectorAll<HTMLAnchorElement>(

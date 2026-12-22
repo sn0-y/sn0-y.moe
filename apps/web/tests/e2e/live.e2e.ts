@@ -157,7 +157,83 @@ test("catches up when the back button restores an old page", async ({
 	await expectFrozen(page);
 });
 
+test("a Frozen choice restored during a load cancels it", async ({ page }) => {
+	await page.goto("/");
+	let answer = () => {};
+	const held = new Promise<void>((done) => {
+		answer = done;
+	});
+	await page.route("**/*.js", async (route) => {
+		await held;
+		await route.continue();
+	});
+	await mode(page).click();
+	await expect(loading(page)).toBeVisible();
+	await page.evaluate(() => {
+		localStorage.setItem("mode", "frozen");
+		dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+	});
+	await expect(loading(page)).toHaveCount(0);
+	await expect(page.getByText(FAILED)).toHaveCount(0);
+
+	// The old load finishes now, and changes nothing.
+	const loaded = page.waitForResponse("**/live.*.js");
+	answer();
+	await loaded;
+	await page.waitForTimeout(1_500);
+	await expectFrozen(page);
+	expect(await savedMode(page)).toBe("frozen");
+	await goLive(page);
+});
+
+test("the page behind the loading screen can't be reached by keyboard (NFR-02)", async ({
+	page,
+}) => {
+	await page.clock.install();
+	await page.goto("/");
+	await page.route("**/*.js", () => {});
+	await mode(page).focus();
+	await page.keyboard.press("Space");
+	await expect(loading(page)).toBeFocused();
+	for (const key of ["Tab", "Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"]) {
+		await page.keyboard.press(key);
+		expect(
+			await page.evaluate(() =>
+				Boolean(document.activeElement?.closest("header, main")),
+			),
+		).toBe(false);
+	}
+	await page.clock.runFor(21_000);
+	await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+	await expect(mode(page)).toBeFocused();
+	await page.keyboard.press("Shift+Tab");
+	await expect(page.getByRole("link", { name: "See the work" })).toBeFocused();
+});
+
 test.describe("when Live can't load", () => {
+	test("later pages don't try again on their own, and the choice is kept", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		await goLive(page);
+		await page.route("**/live.*.js", (route) => route.abort());
+		await page.reload();
+		await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+		expect(await savedMode(page)).toBe("live");
+
+		await page.goto("/work/leak-tracing/", { waitUntil: "networkidle" });
+		await expect(page.getByRole("button", { name: "Go live" })).toBeVisible();
+		await expect(loading(page)).toHaveCount(0);
+		await expect(page.getByText(FAILED)).toHaveCount(0);
+
+		// Asking for it works, and then the choice counts again.
+		await page.unroute("**/live.*.js");
+		await page.getByRole("button", { name: "Go live" }).click();
+		await expect(demo(page, "leak")).toBeVisible();
+		await page.goto("/");
+		await expect(mode(page)).toBeChecked();
+	});
+
 	test("the page stays Frozen, says what to do, and that works", async ({
 		page,
 	}) => {
@@ -297,6 +373,38 @@ for (const [when, breakIt] of [
 		await expectFrozen(page);
 	});
 }
+
+test("one demo that can't stop doesn't keep the others running", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		const { remove } = Element.prototype;
+		Element.prototype.remove = function () {
+			if (this.closest('[data-demo="honeypot"]')) {
+				throw new Error("Broken on purpose");
+			}
+			remove.call(this);
+		};
+	});
+	const logged: string[] = [];
+	page.on("console", (message) => logged.push(message.text()));
+	await page.goto("/");
+	await goLive(page);
+	// Stopped newest first: one demo before the broken one on the page, and one after it.
+	for (const [title, name] of [
+		["Leak tracing", "leak"],
+		["Honeypot", "honeypot"],
+		["Prize draw", "race"],
+	] as const) {
+		await page.getByRole("radio", { name: title }).check();
+		await expect(demo(page, name)).toBeVisible();
+	}
+	await mode(page).click();
+	await expectFrozen(page);
+	await expect(slot(page, "honeypot").locator("img")).toHaveCount(1);
+	await expect(slot(page, "race").locator("img")).toHaveCount(2);
+	expect(logged.join()).toContain("didn't stop cleanly");
+});
 
 test("a demo keeps its state while another project or theme is chosen", async ({
 	page,

@@ -167,9 +167,9 @@ steps stack. For Playtest access the steps are three versions to compare, so not
 | Mode switch | `<button role="switch" aria-checked>`, revealed by script so it is absent without JavaScript |
 | Theme switch | The same, for light and dark. Follows the device until used |
 | Theme | `data-theme` on `<html>`: `frozen`, `frozen-dark`, `live`, `live-dark` |
-| Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device. `live` is saved once Live has loaded |
+| Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device. `live` is saved once Live has loaded. If a load fails, the choice is kept, but until the visitor goes Live again no page in this tab tries on its own (`sessionStorage["live-failed"]`) |
 | Go live | The switch, the emblem and the link under a still all turn Live on. From the link, focus moves to that project's demo, because the link goes away |
-| Loading screen | Stays for at least one turn of the emblem. On failure, or after 20 seconds, the page stays Frozen and says "Live couldn't load. Check your connection and try again." next to the control that was used |
+| Loading screen | Stays for at least one turn of the emblem. It takes the focus and makes the page behind it `inert`, then gives the focus back. On failure, or after 20 seconds, the page stays Frozen and says "Live couldn't load. Check your connection and try again." next to the control that was used |
 | Demo component | `Demo({ live })`. With `live` false it is the still, rendered at build time. With `live` true it works |
 | Demo module | `Demo.tsx` in the demo's folder, found by its name, so adding a demo changes no shared file. All demos load with the Live module. Default export `mount(el)`, made with `mount(Demo)` from `live/mount.tsx`, renders the live demo into the element and returns a function that stops it. Starts when it comes near the screen and keeps its state while another project is chosen |
 | Demo failure | If one demo fails to start, or breaks while drawing itself, its still comes back and the others keep running. If Live itself fails, everything already started is stopped |
