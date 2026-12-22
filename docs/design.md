@@ -89,6 +89,7 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
 | `apps/web/src/layouts/Layout.astro` | What every page shares: metadata, theme, menu. Takes `title`, `description` and an optional preview `image` |
 | `apps/web/src/content/work/*.md` | Project text and metadata |
+| `apps/web/src/assets/work/` | Their pictures, except Floe's in `assets/floe` |
 | `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
 | `apps/web/src/scripts/site.ts` | The two switches and the loading screen. The only script Frozen loads |
 | `apps/web/src/live/` | The Live module, first-screen effects and shared demo code |
@@ -96,7 +97,8 @@ with them, and issue 5 added Playwright.
 | `apps/web/tests/` | Bun tests for the rules, and Playwright tests in `e2e/` |
 
 Project metadata: `title`, `summary`, `status` (`live`, `in-development`, `not-in-use`), `order`, `facts`
-(label and value, in order), `stepsTitle`, `steps` (name and text), `links`, `image`, `imageAlt`, `demo`
+(label and value, in order), `stepsTitle`, `steps` (name and text), `stepsOrdered` (false when the steps
+are versions to compare), `links`, `image`, `imageDark` (optional, for the dark themes), `imageAlt`, `demo`
 (optional). The five answers are the Markdown body, one `##` heading each. Status and stack are shown
 as facts.
 
