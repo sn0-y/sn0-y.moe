@@ -158,6 +158,6 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: What does going back to Frozen look like? → A: The same gradient and turning emblem as going Live, about 1.3 seconds (22 Dec 2026).
 - Q: Does movement wait for a later version? → A: No, it is part of v1.0, before the release (22 Dec 2026).
 - Q: Is the new look approved? → A: The movement and the Prize draw page, yes: "exactly how I envisioned it" (23 Dec 2026).
-- Q: May the background below the first screen stay one colour? → A: No, that feels static (23 Dec 2026). The answer in the prototype, a page that gets deeper with sheets under it, waits for approval.
+- Q: May the background below the first screen stay one colour? → A: No, that feels static. The page gets deeper, with sheets of ice under it, as in the approved prototype (23 Dec 2026).
 
 Open questions are on the Intake issue.
