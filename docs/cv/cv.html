@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sheikh Showhanur Rahman, CV</title>
+<link rel="stylesheet" href="../design-system/tokens.css">
+<style>
+  @page { size: A4; margin: 0; }
+  body { box-sizing: border-box; width: 210mm; margin: 0 auto; padding: 11mm 17mm 9mm; background: #fff; color: var(--ink);
+    font: 400 9.4pt/1.42 var(--font-sans); }
+  h1, h2, h3, p, ul { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  h1 { font-size: 23pt; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; font-variation-settings: "SHRP" 100; }
+  .role { font-size: 12pt; margin-top: 1mm; }
+  .contact { margin-top: 2.5mm; color: var(--ink-muted); }
+  .contact a { color: var(--link); }
+  .sum { margin-top: 4mm; }
+  h2 { margin: 5mm 0 2mm; padding-top: 2.5mm; border-top: 1px solid var(--line); font-size: 12.5pt; line-height: 1.2; font-weight: 650;
+    letter-spacing: -.012em; font-variation-settings: "SHRP" 100; }
+  .entry { break-inside: avoid; margin-top: 2.6mm; }
+  h2 + .entry { margin-top: 0; }
+  .top { display: flex; justify-content: space-between; gap: 6mm; }
+  h3 { font-size: 10pt; font-weight: 650; }
+  h3 span { font-weight: 400; }
+  .top p { color: var(--ink-muted); white-space: nowrap; }
+  ul { padding-left: 4.2mm; }
+  li { margin-top: .5mm; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sheikh Showhanur Rahman</h1>
+  <p class="role">Backend developer</p>
+  <p class="contact">Dubai, UAE · <a href="mailto:showhanur@hotmail.com">showhanur@hotmail.com</a> · <a href="https://www.linkedin.com/in/showhanur">linkedin.com/in/showhanur</a> · <a href="https://github.com/sn0-y">github.com/sn0-y</a> · <a href="https://sn0-y.moe">sn0-y.moe</a></p>
+</header>
+<p class="sum">I build TypeScript services, Discord bots and web dashboards for game studios and large gaming communities, and I deploy and run them on my own servers. I am studying Information Technology at Curtin University Dubai and graduate in 2027.</p>
+
+<h2>Experience</h2>
+<section class="entry">
+  <div class="top"><h3>Freelance software developer<span>, game studios and communities</span></h3><p>2025 to present</p></div>
+  <ul>
+    <li>Built playtest access for Fate Trigger and Strinova: a bot that checks who is allowed in and gives out roles, test accounts or keys.</li>
+    <li>Built message exports and a prize draw app for Game Test Pilot.</li>
+    <li>Built leak tracing that marks each picture for the person who receives it, so a leaked copy says who had it.</li>
+    <li>Run it all on three servers of my own, with Docker, Traefik, Dokploy, PostgreSQL, Redis and S3 backups.</li>
+    <li>Before this, delivered 4 bots to clients on Fiverr, 2020 to 2023.</li>
+  </ul>
+</section>
+<section class="entry">
+  <div class="top"><h3>Lead moderator<span>, Strinova</span></h3><p>June 2024 to present</p></div>
+  <ul>
+    <li>Lead moderation in the official Strinova Discord, and host its support desk and documentation.</li>
+    <li>Wrote Strinova Navigator, the server's open-source bot: events, prize claims, weekly moderator reports and bulk roles.</li>
+  </ul>
+</section>
+<section class="entry">
+  <div class="top"><h3>Community manager<span>, Ordinary Oddness</span></h3><p>October 2026 to present</p></div>
+  <ul>
+    <li>Built the game's Discord server from nothing, wrote its rules, and run its community until the full release.</li>
+    <li>Building its moderation bot.</li>
+  </ul>
+</section>
+<section class="entry">
+  <div class="top"><h3>Administrator<span>, Game Test Pilot</span></h3><p>June 2026 to present</p></div>
+  <ul>
+    <li>Look after the bots, moderation, events and documentation of a community that tests games before they come out.</li>
+    <li>Run community surveys and report the results to the team.</li>
+  </ul>
+</section>
+<section class="entry">
+  <div class="top"><h3>Community moderator<span>, Marvel Rivals and Neverness to Everness</span></h3><p>February to August 2026</p></div>
+  <ul>
+    <li>Moderated the official Discord servers of both games, each with thousands of members.</li>
+    <li>Currently a moderator for the official Wuthering Waves Discord server.</li>
+  </ul>
+</section>
+
+<h2>Projects and open source</h2>
+<section class="entry">
+  <ul>
+    <li><b>Floe Modmail</b>, in development: a support desk for Discord communities. Members write to one bot, staff answer in Discord, and a dashboard keeps every conversation. Next.js, Elysia and PostgreSQL in a monorepo.</li>
+    <li><b>Strinova Map Assistant</b>: second-highest contributor to this community map planner.</li>
+    <li><b>CommandKit</b>, a discord.js framework: added radio and checklist support for Discord modals.</li>
+  </ul>
+</section>
+
+<h2>Education, awards and certificates</h2>
+<section class="entry">
+  <div class="top"><h3>BSc Information Technology<span>, Curtin University Dubai</span></h3><p>Expected 2027</p></div>
+  <ul>
+    <li>Weighted average 82 out of 100. Hackathon Coordinator, Curtin Tech Society.</li>
+    <li>2nd place, Infobip x e&amp; AI Chatbot Hackathon, October 2025, with a university assistant.</li>
+    <li>Cisco Networking Academy: Switching, Routing, and Wireless Essentials; Enterprise Networking, Security, and Automation.</li>
+    <li>AWS Academy Graduate, Cloud Foundations.</li>
+  </ul>
+</section>
+
+<h2>Skills</h2>
+<p>TypeScript, Node.js, Bun, Next.js, Elysia, tRPC, PostgreSQL, Drizzle, Redis, Docker, Linux</p>
+</body>
+</html>

@@ -107,6 +107,8 @@ Email me, LinkedIn, GitHub. The CV joins them when it is ready.
 
 ## Not on the page
 
+- **Role dates, for the CV:** Strinova since 19 June 2024, Ordinary Oddness since 20 October 2026. Game Test Pilot since 7 June 2026.
+- **Community moderator, for the CV:** the official Discord servers of Marvel Rivals, 19 February to August 2026, and Neverness to Everness, about March to August 2026. Each has thousands of members or more. Public roles, not clients; see [ADR-003](decisions/ADR-003-named-clients.md). Currently a moderator for the official Wuthering Waves Discord server.
 - **CommandKit:** added radio and checklist support for Discord modals. Small, so left out.
 
 ## Project pages
@@ -409,9 +411,9 @@ Links: [Open the real tool](https://strinova.fsltech.cn/),
 | --- | --- | --- |
 | Snowflake emblem and favicons | Done: `docs/design-system/assets/Emblem` | |
 | Stills of the demos | Done: `docs/site/img` | |
-| Floe screenshots, made-up names, for its project page | Mockups exist; export 2 or 3 | Owner |
+| Floe screenshots, made-up names, for its project page | Done: `apps/web/src/assets/floe` | |
 | Map Assistant screenshot, for its project page | To capture | Owner picks, agent captures |
-| General CV, PDF, clients as in ADR-003 | Current CV targets one role | Owner |
+| General CV, PDF, clients as in ADR-003 | Drafted: `docs/cv` | Owner approves and publishes |
 | Link preview image | Done: `docs/design-system/assets/LinkPreview` | |
 
 ## Leave out
