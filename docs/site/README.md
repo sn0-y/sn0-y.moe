@@ -1,7 +1,7 @@
 # The approved page
 
 Version 6 of the home page, approved by the owner on 22 December 2026, with the header split in two the same day (#41), as plain HTML, CSS and
-JavaScript. It is a working prototype: the Astro site copies its look and behaviour, and its code is
+JavaScript. The movement, the Prize draw page and the background below the first screen (#53) were approved on 23 December 2026. It is a working prototype: the Astro site copies its look and behaviour, and its code is
 written again in TypeScript ([ADR-004](../decisions/ADR-004-typescript-preact-demos.md)).
 
 It needs a web server, because browsers don't load JavaScript modules from a double-clicked file:
@@ -33,7 +33,6 @@ Measured on 23 December 2026 with the CPU slowed 4 times and no graphics card, s
 
 ## Not here yet
 
-- The owner's approval of the background below the first screen (#53). The movement and the Prize draw page were approved on 23 December 2026. The site is changed after that
 - The project pages other than Prize draw (FR-03)
 - The CV link: there is a comment in `index.html` where it goes (issue 8)
 - The link preview image (NFR-05)
