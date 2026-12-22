@@ -1,0 +1,63 @@
+.leak {
+	display: grid;
+	gap: 24px;
+}
+.picture {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--radius-picture);
+}
+.side {
+	display: grid;
+	gap: 22px;
+	align-content: start;
+}
+.question {
+	margin-bottom: 8px;
+	color: var(--ink-muted);
+	font-size: 14px;
+}
+.matches {
+	margin-top: 8px;
+}
+.matches li {
+	display: grid;
+	grid-template-columns: 52px 1fr 40px;
+	gap: 10px;
+	align-items: center;
+	color: var(--ink-muted);
+	font-size: 15px;
+	line-height: 28px;
+}
+.bar {
+	height: 6px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--line);
+}
+.bar span {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+	background: var(--ink-muted);
+	transform-origin: left;
+	transition: transform 0.35s ease-out;
+}
+.match {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+.matches .found {
+	color: var(--ink);
+	font-weight: 650;
+}
+.found .bar span {
+	background: var(--mark);
+}
+@media (min-width: 760px) {
+	.leak {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		gap: 32px;
+	}
+}

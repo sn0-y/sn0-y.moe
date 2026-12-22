@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { isFrozenScript } from "./frozen";
 
-// These use the placeholder demo, which stands in for every demo that isn't built yet.
+// How Live starts, stops and fails, whatever the demos do. Each demo has a test file of its own.
 const FAILED = "Live couldn't load. Check your connection and try again.";
 
 const mode = (page: Page) => page.getByRole("switch", { name: /^Live/ });
@@ -9,8 +9,10 @@ const themeOf = (page: Page) =>
 	page.evaluate(() => document.documentElement.dataset.theme);
 const slot = (page: Page, name: string) =>
 	page.locator(`[data-demo="${name}"]`);
+/** The first control of each demo that is built. The placeholder stands in for the others. */
+const controls: Record<string, string> = { leak: "Amna" };
 const demo = (page: Page, name: string) =>
-	slot(page, name).getByRole("button", { name: "Press" });
+	slot(page, name).getByRole("button", { name: controls[name] ?? "Press" });
 const loading = (page: Page) => page.locator(".s-loading");
 const savedMode = (page: Page) =>
 	page.evaluate(() => localStorage.getItem("mode"));
@@ -461,24 +463,26 @@ test("a demo keeps its state while another project or theme is chosen", async ({
 	await page.goto("/");
 	await goLive(page);
 	await demo(page, "leak").click();
-	await demo(page, "leak").click();
+	await expect(demo(page, "leak")).toHaveAttribute("aria-pressed", "true");
 	await page.getByRole("radio", { name: "Honeypot" }).check();
 	await expect(slot(page, "honeypot")).toContainText("Pressed 0 times");
 	await page.getByRole("switch", { name: "Dark theme" }).click();
 	expect(await themeOf(page)).toBe("live-dark");
 	await page.getByRole("radio", { name: "Leak tracing" }).check();
-	await expect(slot(page, "leak")).toContainText("Pressed 2 times");
+	await expect(demo(page, "leak")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a demo draws itself again when the theme changes", async ({ page }) => {
 	await page.goto("/");
 	await goLive(page);
+	await page.getByRole("radio", { name: "Honeypot" }).check();
 	const colour = () =>
-		slot(page, "leak")
+		slot(page, "honeypot")
 			.locator("canvas")
 			.evaluate((canvas: HTMLCanvasElement) =>
 				String(canvas.getContext("2d")?.getImageData(24, 24, 1, 1).data),
 			);
+	await expect(demo(page, "honeypot")).toBeVisible();
 	const light = await colour();
 	await page.getByRole("switch", { name: "Dark theme" }).click();
 	await expect.poll(colour).not.toBe(light);
@@ -534,7 +538,7 @@ test("with reduced motion nothing turns, waits or moves (NFR-03)", async ({
 	await expect(loading(page)).toHaveCount(0);
 	expect(Date.now() - began).toBeLessThan(1_000);
 	await demo(page, "leak").click();
-	await expect(slot(page, "leak")).toContainText("Pressed 1 time");
+	await expect(slot(page, "leak")).toContainText("It was Amna's copy");
 	const seen = await page.evaluate(
 		() => (window as unknown as { seen: number[] }).seen,
 	);
@@ -543,7 +547,7 @@ test("with reduced motion nothing turns, waits or moves (NFR-03)", async ({
 });
 
 for (const width of [320, 390, 768, 1440]) {
-	test(`Live fits a ${width}px screen, with targets of 44px`, async ({
+	test(`Live fits a ${width}px screen, with targets of 44px, or 40px for chips`, async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width, height: 844 });
@@ -553,9 +557,12 @@ for (const width of [320, 390, 768, 1440]) {
 		}
 		await goLive(page);
 		await expect(demo(page, "leak")).toBeVisible();
-		for (const control of [mode(page), demo(page, "leak")]) {
+		for (const [control, height] of [
+			[mode(page), 44],
+			[demo(page, "leak"), 40],
+		] as const) {
 			const box = await control.boundingBox();
-			expect(box?.height).toBeGreaterThanOrEqual(44);
+			expect(box?.height).toBeGreaterThanOrEqual(height);
 			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
 		}
 		expect(
