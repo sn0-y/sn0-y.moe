@@ -39,7 +39,7 @@ Decided in [ADR-004](decisions/ADR-004-typescript-preact-demos.md).
 | First screen in Live | Ice, emblem and glass in plain TypeScript, no Preact |
 | Checks | Biome for lint and format, `astro check` for types, Bun for rules, Playwright for the page |
 | Scaffold | Better-T-Stack with Astro, Turborepo, Biome and Bun |
-| Hosting | Static build on the owner's Dokploy at `sn0-y.moe` (nothing is hosted there yet) |
+| Hosting | Static build served by nginx from the root `Dockerfile`, on the owner's Dokploy at `sn0-y.moe`. Steps in [deploy.md](deploy.md) |
 
 Scaffold command, run in a scratch directory and then copied in, so it doesn't overwrite this repo's files:
 

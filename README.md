@@ -14,6 +14,7 @@ it is done, `docs/site` shows how it will look and work.
 | [docs/site](docs/site/README.md) | The approved home page, working |
 | [docs/content.md](docs/content.md) | Draft copy, project list, assets |
 | [docs/decisions](docs/decisions) | Accepted decisions |
+| [docs/deploy.md](docs/deploy.md) | How `sn0-y.moe` is built, deployed and redeployed |
 | [PROJECT_METHOD.md](PROJECT_METHOD.md) | How work runs, from intake to retro |
 
 All tracking happens in GitHub issues and milestones. Start with the **Build gate** issue.
