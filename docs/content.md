@@ -106,6 +106,7 @@ Email me, LinkedIn, GitHub. The CV joins them when it is ready.
 
 ## Not on the page
 
+- **Role dates, for the CV:** Strinova since 19 June 2024, Ordinary Oddness since 20 October 2026. Game Test Pilot: _confirm_.
 - **CommandKit:** added radio and checklist support for Discord modals. Small, so left out.
 
 ## Assets
