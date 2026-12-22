@@ -152,8 +152,9 @@ async function goLive(used: Element | null = controls): Promise<void> {
 			}
 		}
 	}
-	cancelLoad = undefined;
+	// In this order: giving the focus back must not count as the visitor moving on, which clears the message.
 	clearLoading();
+	cancelLoad = undefined;
 }
 
 /** Goes Live because of a saved choice, without the visitor asking for it here. */

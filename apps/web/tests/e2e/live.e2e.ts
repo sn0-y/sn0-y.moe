@@ -294,6 +294,24 @@ test.describe("when Live can't load", () => {
 		}
 	});
 
+	test("the message stays when the focus goes back into the page", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		// As after the back button: the link that was followed still has the focus.
+		const link = page.getByRole("link", { name: "More about Leak tracing" });
+		await link.focus();
+		await page.route("**/*.js", (route) => route.abort());
+		await page.evaluate(() => {
+			localStorage.setItem("mode", "live");
+			dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+		});
+		await expect(loading(page)).toBeVisible();
+		await expect(loading(page)).toHaveCount(0);
+		await expect(link).toBeFocused();
+		await expect(page.locator("header").getByText(FAILED)).toBeVisible();
+	});
+
 	test("a stalled connection doesn't cover the page for good", async ({
 		page,
 	}) => {
