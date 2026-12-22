@@ -127,8 +127,8 @@
     ]
   },
   "review": {
-    "bot": "",
-    "rerun": ""
+    "bot": "qodo-code-review[bot]",
+    "rerun": "/review"
   },
   "usage": {
     "command": "bunx cclimits@latest",
