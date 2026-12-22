@@ -21,3 +21,8 @@ this repo. Any other client is "one more under NDA".
 - Naming a client isn't permission to use its art, logos, settings, volumes or security details. Demos
   still use drawings and people made up for this site.
 - Only the owner adds a name to this list.
+
+## Added on 22 December 2026
+The owner cleared two more names: Marvel Rivals and Neverness to Everness. They are games whose official
+Discord servers the owner moderated, not clients, so name them only for that public role. The list of
+clients above doesn't change.

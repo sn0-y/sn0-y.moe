@@ -106,7 +106,8 @@ Email me, LinkedIn, GitHub. The CV joins them when it is ready.
 
 ## Not on the page
 
-- **Role dates, for the CV:** Strinova since 19 June 2024, Ordinary Oddness since 20 October 2026. Game Test Pilot: _confirm_.
+- **Role dates, for the CV:** Strinova since 19 June 2024, Ordinary Oddness since 20 October 2026. Game Test Pilot since 7 June 2026.
+- **Community moderator, for the CV:** the official Discord servers of Marvel Rivals, 19 February to August 2026 (end month _confirm_), and Neverness to Everness (dates _confirm_). Each has thousands of members or more. Public roles, not clients; see [ADR-003](decisions/ADR-003-named-clients.md).
 - **CommandKit:** added radio and checklist support for Discord modals. Small, so left out.
 
 ## Assets
