@@ -2,94 +2,38 @@
 import IceEmblem from "../IceEmblem.astro";
 ---
 
-<section class="hero" id="top">
+<section class="hero s-cover" id="top">
 	<div class="s-ice" aria-hidden="true"></div>
-	<div class="wrap hero__in">
+	<div class="s-spread s-cover__in">
 		<div>
-			<h1 class="brand">sn0-y</h1>
-			<p class="lead hero__line">
+			<h1 class="masthead">sn0-y</h1>
+			<p class="standfirst">
 				I build and run the software that online communities depend on.
 			</p>
-			<p class="hero__go"><a class="s-button label" href="#work">See the work</a></p>
-			<p class="hero__by label">Sheikh Showhanur Rahman, United Arab Emirates</p>
+			<a class="s-button s-button--primary label" href="#work">
+				<svg viewBox="0 0 20 20" aria-hidden="true">
+					<path d="M10 2v15m-7-7 7 7 7-7"></path>
+				</svg>
+				See the work
+			</a>
 		</div>
 		{/* Pressing the emblem turns Live on, and in Live it bursts. The switch in the menu turns Live on for keyboards and screen readers. */}
-		<div class="hero__emblem">
+		<div class="hero__emblem s-plate">
 			<div class="s-shards" aria-hidden="true"><IceEmblem id="emblem" /></div>
 		</div>
+		<p class="s-cover__by label">
+			<span>Sheikh Showhanur Rahman<span class="vh">, </span></span>
+			<i aria-hidden="true"></i>
+			<span>United Arab Emirates</span>
+		</p>
 	</div>
 </section>
 
 <style>
-	.hero {
-		position: relative;
-		isolation: isolate;
-		padding-block: 112px var(--space-7);
-	}
-	.hero__in {
-		display: grid;
-		gap: 28px;
-		align-items: center;
-	}
-	.brand {
-		margin-left: -0.05em;
-	}
-	.hero__line {
-		max-width: 300px;
-		margin-top: var(--space-5);
-	}
-	.hero__go {
-		margin-top: var(--space-6);
-	}
-	.hero__by {
-		max-width: 20em;
-		margin-top: var(--space-5);
-		color: var(--ink-muted);
-		font-weight: 400;
-	}
-	.hero__emblem {
-		position: absolute;
-		top: 92px;
-		right: 16px;
-		width: min(30vw, 200px);
-	}
-	/* A press does something only while the page's script runs. */
-	:global(html:not([data-theme])) .s-shards {
-		cursor: default;
-	}
 	/* In Live a press only moves the emblem. */
 	@media (prefers-reduced-motion: reduce) {
 		:global(html[data-theme^="live"]) .s-shards {
 			cursor: default;
-		}
-	}
-	@media (min-width: 768px) {
-		.hero__line {
-			max-width: 400px;
-		}
-		.hero__by {
-			max-width: none;
-		}
-	}
-	@media (min-width: 900px) {
-		.hero {
-			display: grid;
-			align-items: center;
-			min-height: min(820px, 100vh);
-			padding-block: 96px 48px;
-		}
-		.hero__in {
-			grid-template-columns: 7fr 5fr;
-			gap: 40px;
-			width: 100%;
-		}
-		.hero__by {
-			margin-top: 40px;
-		}
-		.hero__emblem {
-			position: static;
-			justify-self: center;
-			width: 300px;
 		}
 	}
 </style>

@@ -80,6 +80,11 @@ test("the ice and the emblem move with the pointer, then nothing is drawn (FR-15
 	expect(emblem[0]).not.toContain("translate(0.0 0.0)");
 	expect(emblem.at(-1)).toContain("translate(0.0 0.0)");
 
+	const plate = page.locator(".s-plate");
+	const plateBefore = {
+		box: await plate.boundingBox(),
+		transform: await plate.evaluate((el) => getComputedStyle(el).transform),
+	};
 	const box = await page.locator(".s-shards").boundingBox();
 	if (!box) throw new Error("No emblem");
 	await page.mouse.move(box.x + box.width / 2, box.y + 30);
@@ -88,6 +93,11 @@ test("the ice and the emblem move with the pointer, then nothing is drawn (FR-15
 	expect(parted.emblem).toBeGreaterThan(quiet.emblem);
 	expect(await ice(page)).not.toBe(floes);
 	expect(await pieces(page)).not.toEqual(emblem);
+	expect(await plate.evaluate((el) => getComputedStyle(el).transform)).toBe(
+		"none",
+	);
+	expect(plateBefore.transform).toBe("none");
+	expect(await plate.boundingBox()).toEqual(plateBefore.box);
 
 	// It follows the pointer and mends behind it.
 	await page.mouse.move(5, 600);
@@ -102,6 +112,8 @@ test("pressing the emblem in Live bursts it, and it comes back (FR-15)", async (
 	const draws = await countDraws(page);
 	await page.goto("/");
 	await goLive(page);
+	const plate = page.locator(".s-plate");
+	const plateBox = await plate.boundingBox();
 	const box = await page.locator(".s-shards").boundingBox();
 	if (!box) throw new Error("No emblem");
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -112,6 +124,10 @@ test("pressing the emblem in Live bursts it, and it comes back (FR-15)", async (
 	const after = await rest(page, draws);
 	expect(after.emblem).toBeGreaterThan(before.emblem + 17 * 10);
 	expect(await pieces(page)).toEqual(emblem);
+	expect(await plate.evaluate((el) => getComputedStyle(el).transform)).toBe(
+		"none",
+	);
+	expect(await plate.boundingBox()).toEqual(plateBox);
 	await expect(mode(page)).toBeChecked();
 });
 

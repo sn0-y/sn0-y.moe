@@ -945,6 +945,8 @@ for (const width of [320, 390, 768, 1440]) {
 			await page.getByRole("button", { name: "Live and theme" }).click();
 		}
 		await goLive(page);
+		// On narrow screens the editorial cover places Leak tracing past the initial observer margin.
+		await slot(page, "leak").scrollIntoViewIfNeeded();
 		await expect(demo(page, "leak")).toBeVisible();
 		for (const [control, height] of [
 			[mode(page), 44],
