@@ -179,6 +179,10 @@ test("turning Live off removes everything it added (FR-06)", async ({
 		// The switch itself was pressed, and nothing else may differ.
 		const markup = () => page.evaluate(() => document.body.outerHTML);
 		await expect(page.locator(".s-controls")).toBeVisible();
+		// The emblem has finished its opening.
+		await expect(page.locator('.hero .s-lean:not([style=""])')).toHaveCount(0, {
+			timeout: 10_000,
+		});
 		const frozen = await markup();
 		await goLive(page);
 		await expect(page.locator('svg [id^="glass-"]')).toHaveCount(2);

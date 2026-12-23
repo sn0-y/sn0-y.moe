@@ -129,6 +129,21 @@ ul{list-style:none}
 .s-shards svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 18px var(--drop))}
 .f-l{fill:var(--facet-light)}.f-m{fill:var(--facet)}.f-d{fill:var(--facet-deep)}.f-e{fill:none;stroke:var(--facet-edge);stroke-width:4;stroke-linejoin:round}.f-0{fill:var(--ground)}
 
+/* The emblem in Frozen. A script leans .s-lean as one piece, and sets data-glint once, when the first screen opens.
+   Light then crosses the emblem twice, for less than 5 seconds, and again when the pointer reaches it. */
+.s-lean{position:relative;height:100%}
+.s-glint{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:url(../assets/Emblem/emblem-ink.svg) center/contain no-repeat;mask:url(../assets/Emblem/emblem-ink.svg) center/contain no-repeat}
+.s-glint i{position:absolute;inset:-20%;opacity:0;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.95) 49%,rgba(255,255,255,.4) 55%,transparent 62%)}
+/* Hidden, not removed: a glint that has played must not start again after Live. */
+[data-theme^="live"] .s-glint,[data-turning] .s-glint{opacity:0}
+@keyframes s-glint{from{opacity:1;transform:translateX(-75%)}to{opacity:1;transform:translateX(75%)}}
+@keyframes s-glint-again{from{opacity:1;transform:translateX(-75%)}to{opacity:1;transform:translateX(75%)}}
+@media (prefers-reduced-motion:no-preference){
+ .s-glint{transition:opacity .2s}
+ [data-glint] .s-glint i{animation:s-glint 1.5s .5s ease-in-out,s-glint 1.5s 2.9s ease-in-out}
+ @media (hover:hover){[data-theme^="frozen"] [data-glint]:not([data-turning]):hover .s-glint i{animation:s-glint 1.5s .5s ease-in-out,s-glint 1.5s 2.9s ease-in-out,s-glint-again 1.1s ease-in-out}}
+}
+
 /* Change of mode: the emblem turns while the other mode spreads behind a soft gradient edge. */
 @property --spread{syntax:"<number>";inherits:false;initial-value:0}
 @keyframes s-spread{from{--spread:0}to{--spread:1}}

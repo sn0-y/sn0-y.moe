@@ -196,7 +196,7 @@ Live module. The rules for what may move are in the [design system](design-syste
 | --- | --- |
 | Change of mode | `document.startViewTransition` around the change of theme and the start or stop of Live. The new page is cut to a circle that grows from the control that was pressed, and a ring of light hides the cut. Both follow one CSS property registered with `@property`. The emblem turns above it, and Live's ice is drawn before the change starts |
 | Finishing it early | A press, a key or a scroll calls `skipTransition()`. While Live loads there is nothing to skip, and Escape cancels the load |
-| Emblem in Frozen | CSS moves the glint. A script leans the whole emblem with `transform`. It listens passively, runs only while something moves and the emblem is on screen, and hands over to `live/first-screen` in Live |
+| Emblem in Frozen | CSS moves the glint. A script drifts and leans the whole emblem with `transform`, and closes up the pieces Live leaves apart. It listens passively, runs only while something moves and the emblem is on screen, and hands over to `live/first-screen` in Live |
 | Between pages | `@view-transition { navigation: auto }` in the stylesheet, with a `view-transition-name` on the project's title. No script |
 | Under the page | Eight SVG sheets in the page. In Live, `animation-timeline: view()` moves them with the scrolling and `live/movement.ts` lets them give way to the pointer |
 | Home page and scenes | CSS transitions that apply in Live, and `live/movement.ts` for what depends on scrolling |

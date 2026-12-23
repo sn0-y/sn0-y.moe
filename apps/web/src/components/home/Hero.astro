@@ -23,7 +23,12 @@ import IceEmblem from "../IceEmblem.astro";
 		</div>
 		{/* Pressing the emblem turns Live on, and in Live it bursts. The switch in the menu turns Live on for keyboards and screen readers. */}
 		<div class="hero__emblem s-plate">
-			<div class="s-shards" aria-hidden="true"><IceEmblem id="emblem" /></div>
+			<div class="s-shards" aria-hidden="true">
+				<div class="s-lean">
+					<IceEmblem id="emblem" />
+					<span class="s-glint"><i></i></span>
+				</div>
+			</div>
 		</div>
 		<p class="s-cover__by label">
 			<span>Sheikh Showhanur Rahman<span class="vh">, </span></span>
@@ -34,6 +39,10 @@ import IceEmblem from "../IceEmblem.astro";
 </section>
 
 <style>
+	/* The emblem in Frozen follows a finger that goes sideways. Up and down still scrolls the page. */
+	:global(html[data-theme^="frozen"]) .hero {
+		touch-action: pan-y pinch-zoom;
+	}
 	.hero__note:not(:empty) {
 		max-width: var(--measure);
 		margin-top: var(--space-2);
