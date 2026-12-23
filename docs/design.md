@@ -87,7 +87,7 @@ with them, and issue 5 added Playwright.
 | --- | --- |
 | `apps/web/src/pages/index.astro` | Home |
 | `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
-| `apps/web/src/components/scenes/` | The scene of each project: one inline SVG with a state for each step |
+| `apps/web/src/components/scenes/` | The scene of each project: one `<slug>.astro` file auto-discovered by `[slug].astro`, containing one inline SVG with a state for each step |
 | `apps/web/src/components/home/` | The sections of the home page |
 | `apps/web/src/components/stills/` | The still of each demo and of the servers. A demo task replaces its own |
 | `apps/web/src/components/LiveDemo.astro` | Goes around a still that Live replaces: marks it with `data-demo` and adds the "Go live" link and its message |
@@ -163,9 +163,13 @@ A spec sheet you can use, at `/work/<slug>`. Its text is in [content.md](content
 | 5 | Five questions | One `<details>` each. The first starts open | They unfold |
 | 6 | Next project | A link | The same |
 
-A scene is one inline SVG in `components/scenes/`, with a group for each step. The chosen radio button shows
-the group through `:has()`, so it works without JavaScript. It takes its colours from the tokens, so it fits all
-four themes. The steps already say in words what it shows, so it is hidden from screen readers.
+A scene is one self-contained file `apps/web/src/components/scenes/<slug>.astro` matching the project's
+filename in `content/work/`. `[slug].astro` discovers scenes automatically with `import.meta.glob`, so adding
+a scene changes no shared file. Each scene renders one inline `<svg class="scene" viewBox="0 0 560 400" aria-hidden="true">`
+with scoped CSS that uses design tokens, `:global(.open:has(#step-N:checked))` for each step (plus a
+`@supports not selector(:has(*))` fallback showing step 1), and `:global([data-theme^="live"])` for Live
+transitions. The steps already say in words what it shows, so it is hidden from screen readers. When a project
+has no scene file yet, its opening renders the title and summary directly on the ice without an empty frame.
 
 The diagram uses the Picker's method and the questions use Fold, both from the design system, so the
 page needs no JavaScript in Frozen. Without `:has()`, every step's text shows, in order. On phones the

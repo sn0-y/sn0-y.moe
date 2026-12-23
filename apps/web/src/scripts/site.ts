@@ -1,6 +1,7 @@
 // The only script a Frozen page loads, with change.ts and emblem.ts. It runs the two switches and loads Live when asked.
 import { Cancelled, change } from "./change";
 import { mend, startLean } from "./emblem";
+import { startStepMarker } from "./step-marker";
 
 type LiveModule = typeof import("../live");
 
@@ -346,6 +347,11 @@ window.addEventListener("pageshow", (event) => {
 });
 
 paint();
+for (const names of document.querySelectorAll<HTMLElement>(
+	".steps .s-picker__names",
+)) {
+	startStepMarker(names);
+}
 if (controls) controls.hidden = false;
 (window as { __sn0yReady?: boolean }).__sn0yReady = true;
 void resumeLive();

@@ -35,8 +35,15 @@ interface Props {
 	nextProject: CollectionEntry<"work">;
 }
 
+type SceneComponent = (_props: Record<string, never>) => unknown;
+const scenes = import.meta.glob<{ default: SceneComponent }>(
+	"../../components/scenes/*.astro",
+	{ eager: true },
+);
+
 const { project, position, total, nextProject } = Astro.props;
 const { data, rendered } = project;
+const Scene = scenes[`../../components/scenes/${project.id}.astro`]?.default;
 const questions = answers(rendered?.html ?? "");
 const folio = (value: number) => String(value).padStart(2, "0");
 ---
@@ -68,6 +75,7 @@ const folio = (value: number) => String(value).padStart(2, "0");
 						)
 					}
 				</div>
+				{Scene && <Scene />}
 				<Steps
 					title={data.stepsTitle}
 					steps={data.steps}
