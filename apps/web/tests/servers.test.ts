@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	advance,
 	begin,
+	FIRST_STORY,
 	follow,
 	LINKS,
 	PARTS,
@@ -126,6 +127,14 @@ test("without motion the whole tale is told at once", () => {
 	const tale = begin("message", none, { still: true });
 	expect(tale).toMatchObject({ shown: 3, moving: false });
 	expect(advance(tale)).toBe(tale);
+});
+
+test("the first-view story exists and finishes within 5 seconds (FR-16, NFR-02)", () => {
+	const steps = follow(FIRST_STORY, none);
+	expect(STORIES[FIRST_STORY]).toBeDefined();
+	expect(steps.length).toBeGreaterThan(0);
+	const totalMs = steps.length * 1400 + (steps.length - 1) * 500;
+	expect(totalMs).toBeLessThan(5000);
 });
 
 test("no address, host name or port number is written anywhere (FR-13)", () => {

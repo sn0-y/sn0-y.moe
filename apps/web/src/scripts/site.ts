@@ -1,6 +1,7 @@
 // The only script a Frozen page loads, with change.ts and emblem.ts. It runs the two switches and loads Live when asked.
 import { Cancelled, change } from "./change";
 import { mend, startLean } from "./emblem";
+import { startMarker } from "./marker";
 
 type LiveModule = typeof import("../live");
 
@@ -350,6 +351,12 @@ if (controls) controls.hidden = false;
 (window as { __sn0yReady?: boolean }).__sn0yReady = true;
 void resumeLive();
 
+for (const names of document.querySelectorAll<HTMLElement>(
+	".s-index .s-picker__names",
+)) {
+	startMarker(names);
+}
+
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
 	"[data-pick]",
 )) {
@@ -359,6 +366,9 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(
 	if (!choice) continue;
 	link.href = "#work";
 	link.addEventListener("click", () => {
-		choice.checked = true;
+		if (!choice.checked) {
+			choice.checked = true;
+			choice.dispatchEvent(new Event("change", { bubbles: true }));
+		}
 	});
 }

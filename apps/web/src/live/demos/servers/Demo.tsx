@@ -1,10 +1,11 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { reducedMotion } from "../../kit";
 import { type DemoProps, mount } from "../../mount";
 import css from "./Demo.module.css";
 import {
 	advance,
 	begin,
+	FIRST_STORY,
 	HINT,
 	isCut,
 	isServer,
@@ -75,6 +76,9 @@ export function Demo({ live }: DemoProps) {
 		message: HINT,
 		run: 0,
 	});
+	const mapRef = useRef<HTMLDivElement>(null);
+	const touched = useRef(false);
+	const played = useRef(false);
 
 	useEffect(() => {
 		if (!tale || advance(tale) === tale) return;
@@ -89,19 +93,64 @@ export function Demo({ live }: DemoProps) {
 		return () => clearTimeout(timer);
 	}, [tale]);
 
-	const tell = (story: StoryId) =>
+	useEffect(() => {
+		const map = mapRef.current;
+		if (!live || !map) return;
+		let inView = false;
+		const cleanup = () => {
+			observer.disconnect();
+			document.removeEventListener("visibilitychange", maybePlay);
+		};
+		const maybePlay = () => {
+			if (
+				played.current ||
+				touched.current ||
+				!inView ||
+				document.hidden ||
+				reducedMotion()
+			) {
+				return;
+			}
+			played.current = true;
+			cleanup();
+			setView((view) => {
+				if (touched.current || view.tale || view.off.size > 0) return view;
+				return {
+					...view,
+					tale: begin(FIRST_STORY, view.off, { still: false }),
+					run: view.run + 1,
+				};
+			});
+		};
+		const observer = new IntersectionObserver(
+			(entries) => {
+				inView = entries.at(-1)?.isIntersecting ?? false;
+				if (inView) maybePlay();
+			},
+			{ threshold: 0.2 },
+		);
+		observer.observe(map);
+		document.addEventListener("visibilitychange", maybePlay);
+		return cleanup;
+	}, [live]);
+
+	const tell = (story: StoryId) => {
+		touched.current = true;
 		setView((view) => ({
 			...view,
 			tale: begin(story, view.off, { still: reducedMotion() }),
 			run: view.run + 1,
 		}));
+	};
 
-	const flip = (id: ServerId) =>
+	const flip = (id: ServerId) => {
+		touched.current = true;
 		setView((view) => {
 			const now = new Set(view.off);
 			if (!now.delete(id)) now.add(id);
 			return { off: now, message: switched(id, now), run: view.run };
 		});
+	};
 
 	const told = tale?.steps.slice(0, tale.shown) ?? [];
 	const path = told.at(-1)?.path;
@@ -121,7 +170,7 @@ export function Demo({ live }: DemoProps) {
 
 	return (
 		<>
-			<div class={css.map}>
+			<div class={css.map} ref={mapRef}>
 				{/* Drawn in percentages, like the parts, so the lines meet them at every width. */}
 				<svg
 					class={css.lines}
