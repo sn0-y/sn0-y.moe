@@ -1,0 +1,139 @@
+/* How the site moves (#53). The design system's stylesheet still stops all movement in Frozen, because the app
+   uses it: the rules marked "Frozen too" have to win over that one until #54 changes it. */
+
+/* The change between Frozen and Live. The arriving page is cut to a growing circle, and a ring of light that is only
+   ever scaled hides the cut. A real gradient mask looks the same and costs three times as much to draw. */
+@property --spread{syntax:"<number>";inherits:false;initial-value:0}
+@keyframes spread{from{--spread:0}to{--spread:1}}
+.is-changing::view-transition-group(*){animation:none}
+.is-changing::view-transition-old(*),.is-changing::view-transition-new(*){animation:none;mix-blend-mode:normal}
+/* --reach is how far the ring goes. Its light is strongest at .72 of that, and the cut stays under it. */
+.is-changing::view-transition-new(root){clip-path:circle(calc(var(--spread)*var(--reach)*.72) at var(--from-x) var(--from-y));animation:spread var(--duration-change) var(--ease-change) both}
+/* The element only makes the browser add a layer. The light is painted on that layer, so it never shows on the page itself. */
+.seam{position:fixed;inset:0 auto auto 0;width:1px;height:1px;pointer-events:none;view-transition-name:seam}
+.is-changing::view-transition-image-pair(seam){display:none}
+.is-changing::view-transition-group(seam){width:512px;height:512px;transform:translate(calc(var(--from-x) - 256px),calc(var(--from-y) - 256px)) scale(calc(var(--spread)*var(--grow)));animation:spread var(--duration-change) var(--ease-change) both;
+ background:radial-gradient(closest-side,transparent 46%,color-mix(in srgb,var(--edge) 35%,transparent) 55%,var(--edge) 66%,var(--edge-light) 72%,var(--edge) 78%,color-mix(in srgb,var(--edge) 35%,transparent) 89%,transparent)}
+
+/* Until its demo starts, a picture has the whole row, not the column of a control. */
+[data-demo]>*>:only-child{grid-column:1/-1}
+
+/* Live's ice is drawn out of sight while the emblem turns. */
+[data-theme^="frozen"] .s-ice canvas{opacity:0}
+
+/* The emblem turns during the change: the one on the first screen, or this one over the page */
+.turning{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,var(--ground) 60px,transparent 230px)}
+.turning svg{width:148px;height:148px;overflow:visible}
+.is-changing .turning,.is-changing .hero .s-shards.is-turning{view-transition-name:turning}
+.is-changing::view-transition-old(turning){display:none}
+.is-changing .f-l,.is-changing .f-m,.is-changing .f-d{fill:currentColor}
+.is-changing .f-l{color:var(--facet-light)}.is-changing .f-m{color:var(--facet)}.is-changing .f-d{color:var(--facet-deep)}
+@media (prefers-reduced-motion:no-preference){
+ html[data-theme] body .is-turning.is-turning svg{animation:s-turn var(--duration-turn) cubic-bezier(.45,.05,.4,1) infinite!important} /* Frozen too */
+ html[data-theme] body>.turning.turning.turning{animation:s-in .2s ease-out!important;transition:opacity .35s ease-in!important} /* Frozen too */
+ .turning[data-done]{opacity:0}
+}
+
+/* The emblem in Frozen: light glints across it and it drifts, for less than 5 seconds. js/lean.js does the rest. */
+.lean{position:relative;display:block;width:100%;height:100%}
+.glint{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:url(../design-system/assets/Emblem/emblem-ink.svg) center/contain no-repeat;mask:url(../design-system/assets/Emblem/emblem-ink.svg) center/contain no-repeat}
+.glint i{position:absolute;inset:-20%;opacity:0;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.95) 49%,rgba(255,255,255,.4) 55%,transparent 62%);transform:translateX(-75%)}
+[data-theme^="live"] .glint,.is-turning .glint{display:none}
+@media (prefers-reduced-motion:no-preference){
+ html[data-theme] .hero .hero__emblem .s-shards.s-shards{animation:drift 4.6s ease-in-out!important}
+ html[data-theme^="live"] .hero .hero__emblem .s-shards.s-shards{animation:none!important}
+ html[data-theme] .hero .hero__emblem .glint.glint i{animation:glint 1.5s .5s ease-in-out,glint 1.5s 2.9s ease-in-out!important}
+ html[data-theme] .hero .hero__emblem .s-shards:hover .glint.glint i{animation:glint-again 1.1s ease-in-out!important}
+}
+@keyframes glint{0%{opacity:1;transform:translateX(-75%)}100%{opacity:1;transform:translateX(75%)}}
+@keyframes glint-again{0%{opacity:1;transform:translateX(-75%)}100%{opacity:1;transform:translateX(75%)}}
+@keyframes drift{0%,100%{transform:none}30%{transform:translateY(-8px) rotate(-5deg)}68%{transform:translateY(5px) rotate(3.5deg)}}
+
+/* The marker slides to the chosen name */
+.s-picker__names{position:relative}
+.has-marker.has-marker :checked+span{text-decoration-color:transparent}
+.marker{position:absolute;top:0;left:0;width:100px;height:3px;background:var(--mark);transform-origin:left;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){html[data-theme] .has-marker.has-marker.has-marker>.marker{transition:transform .38s cubic-bezier(.3,.9,.3,1)!important}} /* Frozen too */
+
+/* From page to page, where the browser can */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+html:not(.is-changing) #p-race:checked+span,html:not(.is-changing) .open__title{view-transition-name:project-title}
+
+/* The opening of a project page */
+.open{position:relative;isolation:isolate;padding-block:104px var(--space-6)}
+.open .s-ice{bottom:auto;height:min(100%,680px);opacity:.75}
+[data-theme^="live"] .open .s-ice{opacity:.5}
+/* On phones it sits behind the scene and fades before the text above it. */
+@media (max-width:899px){.open .s-ice.s-ice{top:230px;height:420px;-webkit-mask-image:radial-gradient(ellipse 62% 46% at 74% 50%,#000 10%,transparent);mask-image:radial-gradient(ellipse 62% 46% at 74% 50%,#000 10%,transparent)}}
+.open__in{display:grid;gap:var(--space-5)}
+.open__title{font-size:44px;width:fit-content}
+.open__text .intro{max-width:26em;margin-top:var(--space-4)}
+.open__text .links{margin-top:var(--space-3)}
+.scene{display:block;width:100%;height:auto;overflow:visible}
+.steps .s-picker__names{display:flex;flex-wrap:wrap;gap:0 22px}
+.steps__under{display:grid;gap:var(--space-4);align-items:start;margin-top:var(--space-4)}
+.steps__texts{display:grid;max-width:var(--measure)}
+.steps__title{margin-bottom:var(--space-2)}
+@supports selector(:has(*)){.steps__texts p{grid-area:1/1;visibility:hidden;opacity:0}.steps__texts b{display:none}}
+.steps__play{justify-self:start;min-width:158px}
+@media (min-width:768px){
+ .steps .s-picker__names{flex-wrap:nowrap;gap:0}
+ .steps label:not(:last-of-type){flex:1 0 auto}
+ .steps label:not(:last-of-type)::after{content:"";flex:1;min-width:16px;height:1px;margin-inline:14px;background:var(--line-strong)}
+ .steps__under{grid-template-columns:minmax(0,1fr) auto;min-height:56px}
+}
+@media (min-width:900px){
+ .open__in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:var(--space-5) var(--space-7)}
+ .open__title{font-size:64px;line-height:1}
+ .steps{grid-column:1/-1}
+}
+
+/* The scene. Each ticket knows its place in every step, and the chosen step picks one. */
+.scene text{font:700 19px var(--font-sans);fill:var(--ink);text-anchor:middle}
+.tk{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6}
+.tk--mine{fill:var(--mark);stroke:var(--mark)}
+.tk__cut{stroke:var(--line-strong);stroke-width:1.4;stroke-dasharray:2.5 2.5}
+.tk--mine+.tk__cut{stroke:var(--ground)}
+.pale{fill:none;stroke:var(--line);stroke-width:1.4}
+.rail{stroke:var(--line-strong);stroke-width:1.6}
+.muted-text{fill:var(--ink-muted)!important}
+.solid{fill:var(--ink)}.paper{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.6}.bar{fill:var(--line)}.head{fill:var(--ink-muted)}
+.t,.k,.cart{opacity:0}
+.t{transform:var(--p1);opacity:var(--o1)}
+[data-theme^="live"] .t{transition:transform .8s cubic-bezier(.5,0,.15,1) calc(var(--i)*7ms),opacity .4s ease calc(var(--i)*7ms)}
+[data-theme^="live"] .k{transition:opacity .35s ease}
+[data-theme^="live"] .cart{transition:opacity .4s ease .25s}
+
+/* Facts in two columns, questions, and the next project */
+.facts{margin:0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--space-4);padding-block:var(--space-3);border-bottom:1px solid var(--line)}
+.facts dt{color:var(--ink-muted)}.facts dd{margin:0;overflow-wrap:anywhere}
+@media (min-width:900px){.facts{columns:2;column-gap:var(--space-7);border-top:0}.facts div{break-inside:avoid;border-top:1px solid var(--line);border-bottom:0}}
+.answers{padding-top:0}
+[data-theme^="live"]{interpolate-size:allow-keywords}
+[data-theme^="live"] .s-fold::details-content{height:0;overflow:clip;transition:height var(--duration-open) ease-out,content-visibility var(--duration-open) allow-discrete}
+[data-theme^="live"] .s-fold[open]::details-content{height:auto}
+.next a{display:inline-block;color:var(--ink);text-decoration-line:underline;text-decoration-thickness:3px;text-underline-offset:.18em;text-decoration-color:var(--line-strong)}
+.next a:hover{text-decoration-color:var(--mark)}
+
+/* Under the ice: the page gets deeper towards its end, with a few very large sheets below the words. Still and cut sharp in
+   Frozen. In Live they are rounded floes that pass at their own speed while the page scrolls, and lean with the pointer. */
+/* Without JavaScript there is no data-theme, and the page follows the device. */
+:root,[data-theme="frozen"]{--sheet-see:.5}@media (prefers-color-scheme:dark){:root:not([data-theme]){--sheet-see:.4}}
+[data-theme="frozen-dark"]{--sheet-see:.4}[data-theme="live"]{--sheet-see:.44}[data-theme="live-dark"]{--sheet-see:.42}
+/* Thin lines have to show on the deeper colour too. */
+[data-theme="frozen"] main{--line:#a8c8d3}@media not (prefers-color-scheme:dark){:root:not([data-theme]) main{--line:#a8c8d3}}[data-theme="live"] main{--line:#45b4cd}
+body{position:relative}
+.deep{position:absolute;inset:min(86vh,820px) 0 0;z-index:-2;overflow:clip;pointer-events:none;background:linear-gradient(var(--ground),var(--deep-1) 38%,var(--deep-2))}
+.sheet{position:absolute;left:var(--x);top:var(--y);width:calc(var(--w)*min(1px,.11vw + .1px));aspect-ratio:1120/940;opacity:calc(var(--sheet-see)*(1.25 - var(--d)*.6))}
+.sheet svg{display:block;width:100%;height:100%;overflow:visible;rotate:var(--t)}
+.sheet__top{fill:var(--sheet)}.sheet__under{fill:var(--sheet-under);translate:0 14px}.sheet__cracks{fill:none;stroke:var(--sheet-crack);stroke-width:2.5}
+[data-theme^="live"] :is(.sheet__top,.sheet__under){stroke-width:110;stroke-linejoin:round}
+[data-theme^="live"] .sheet__top{stroke:var(--sheet)}[data-theme^="live"] .sheet__under{stroke:var(--sheet-under)}
+/* The names on the server map stand on a soft halo, not on a box in the page's colour. */
+.nd strong,.nd span{background:none;--halo:color-mix(in srgb,var(--deep-1) 70%,var(--sheet));text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo),0 0 9px var(--halo)}
+@media (prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){[data-theme^="live"] .sheet{animation:pass linear both;animation-timeline:view()}}
+}
+/* The deeper a sheet lies, the further it stays behind. */
+@keyframes pass{from{translate:0 calc(var(--d)*-170px)}to{translate:0 calc(var(--d)*170px)}}

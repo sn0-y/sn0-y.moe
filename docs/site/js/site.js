@@ -1,55 +1,64 @@
-// The only script on the Frozen page. It runs the two switches and the "see project" links, and fetches Live when asked.
+// The only script on the Frozen page, with the three files it imports. It runs the two switches and the "see project"
+// links, moves the emblem and the markers, and fetches Live when asked.
+import { change } from './change.js';
+import { lean } from './lean.js';
+import { marker } from './marker.js';
+
 const root = document.documentElement, one = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Storage is blocked: the choice lasts for this page. */ } };
 const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
-const device = matchMedia('(prefers-color-scheme: dark)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-let live = false, busy = false, stop = null;
+const device = matchMedia('(prefers-color-scheme: dark)');
+let stand = null, live = false, busy = false, stop = null;
 let dark = read('theme') ? read('theme') === 'dark' : device.matches;
 
 const mode = one('.s-switch'), theme = one('.s-theme'), note = one('#live-note');
 function paint() {
   root.dataset.theme = (live ? 'live' : 'frozen') + (dark ? '-dark' : '');
+  if (live) stand?.();
   mode.setAttribute('aria-checked', live);
   theme.setAttribute('aria-checked', dark);
   all('.only-frozen').forEach((el) => { el.hidden = live; });
+  all('.only-live').forEach((el) => { el.hidden = !live; });
 }
 
-async function thaw() {
+const failed = (error) => { note.textContent = "Live couldn't load. Check your connection and try again."; console.error(error); };
+const turnOff = () => { stop?.(); stop = null; live = false; paint(); };
+
+/** `from` is the control the visitor used. The change spreads from there. */
+async function thaw(from) {
   if (busy || live) return;
   busy = true; note.textContent = '';
-  const screen = document.createElement('div');
-  screen.className = 's-loading'; screen.setAttribute('role', 'status');
-  screen.append(one('.s-shards svg').cloneNode(true));
-  screen.insertAdjacentHTML('beforeend', '<span class="vh">Loading the live version</span>');
-  document.body.append(screen);
+  let module, dropped = false;
+  const load = import('./live.js').then(async (m) => { if (dropped) return; module = m; await m.prepare(); return m; });
   try {
-    // At least one full turn of the emblem, so a fast connection doesn't flash it.
-    const [module] = await Promise.all([import('./live.js'), wait(calm.matches ? 0 : 1300)]);
-    live = true; paint(); stop = module.start(); save('mode', 'live');
-    await wait(60);
-  } catch (error) {
-    stop?.(); live = false; paint();
-    note.textContent = "Live couldn't load. Check your connection and try again.";
-    console.error(error);
-  }
-  screen.dataset.done = '';
-  setTimeout(() => screen.remove(), calm.matches ? 0 : 450);
+    await change({ from, load, apply(m) { live = true; paint(); stop = m.start(1600); save('mode', 'live'); } });
+  } catch (error) { dropped = true; module?.forget(); turnOff(); if (error.message !== 'cancelled') failed(error); }
   busy = false;
 }
-function freeze() { if (busy) return; stop?.(); stop = null; live = false; paint(); save('mode', 'frozen'); }
+async function freeze(from) {
+  if (busy || !live) return;
+  busy = true;
+  await change({ from, apply() { turnOff(); save('mode', 'frozen'); } });
+  busy = false;
+}
+/** Live was chosen on an earlier visit. The page is already in its colours, and the demos follow when they are ready. */
+async function resume() {
+  live = true; paint();
+  try { const module = await import('./live.js'); if (live) stop = module.start(); } catch (error) { turnOff(); failed(error); }
+}
 
-mode.addEventListener('click', () => (live ? freeze() : thaw()));
+mode.addEventListener('click', () => (live ? freeze(mode) : thaw(mode)));
 theme.addEventListener('click', () => { dark = !dark; save('theme', dark ? 'dark' : 'light'); paint(); });
 device.addEventListener('change', (e) => { if (!read('theme')) { dark = e.matches; paint(); } });
-one('.s-shards').addEventListener('click', thaw);
-all('[data-go-live]').forEach((b) => b.addEventListener('click', thaw));
-all('[data-pick]').forEach((a) => a.addEventListener('click', () => { one('#p-' + a.dataset.pick).checked = true; }));
+one('.s-shards')?.addEventListener('click', (e) => thaw(e.currentTarget));
+all('[data-go-live]').forEach((b) => b.addEventListener('click', () => thaw(b)));
+all('[data-pick]').forEach((a) => a.addEventListener('click', () => { const radio = one('#p-' + a.dataset.pick); radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }));
 // On phones the switches are behind one icon. Escape and a press outside close them.
 const opener = one('.s-controls__open'), open = (yes) => { opener.setAttribute('aria-expanded', yes); note.textContent = ''; };
 opener.addEventListener('click', () => open(opener.getAttribute('aria-expanded') !== 'true'));
 document.addEventListener('pointerdown', (e) => { if (!busy && !e.target.closest('.s-controls')) open(false); });
 document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || busy) return; if (one('#controls').contains(document.activeElement)) opener.focus(); open(false); });
 all('.needs-js').forEach((el) => { el.hidden = false; });
-paint();
-if (read('mode') === 'live') thaw();
+if (one('.hero .s-shards')) stand = lean(one('.hero .s-shards'), one('.hero'));
+all('.s-picker__names').forEach(marker);
+if (read('mode') === 'live') resume(); else paint();

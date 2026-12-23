@@ -15,6 +15,7 @@ sn0-y is Snowy's brand: a developer who builds and runs the software that online
 | Heading letters | Cut at an angle, like split ice | Flat and soft |
 | Glass | Frosted | Clear, bending what is behind it |
 | First screen | A solid sheet of ice, with the emblem glinting on it | Floes that part around the pointer |
+| Under the page | Large still sheets, cut sharp and finely cracked | The same sheets as floes that drift with the scrolling and the pointer |
 
 The change looks the same in both directions: the emblem turns once, and a soft gradient edge spreads the new mode from the control that was pressed. Going Live takes longer only while its code loads.
 
@@ -33,13 +34,14 @@ Keep both Frozen themes quiet, so that Live looks like something switched on.
 
 ## Colour
 
-- Text is `ink` on `ground`. Dates, captions and hints are `ink-muted`.
+- The first screen is `ground`. Below it the page gets deeper, through `deep-1` to `deep-2`, like going down under the ice. See [Deep](components/Deep/README.md).
+- Text is `ink` on any of these. Dates, captions and hints are `ink-muted`.
 - `mark` points at the answer: the chosen project, the winning bar, the connection being followed. One per view.
 - `accent` fills the button that runs something in a demo. It never colours text.
 - `danger` appears only inside a demo, next to words that say the same thing.
 - The `facet` colours cut ice into lit and shaded faces. Use all of them together or none.
 
-Text is at least 4.5:1 on its background in all four themes. Control edges are at least 3:1.
+Text is at least 4.5:1 on its background in all four themes, on a sheet and beside it. Control edges are at least 3:1.
 
 ## Type
 

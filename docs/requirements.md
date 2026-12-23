@@ -98,6 +98,8 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHILE Live is on, WHEN the servers first come into view THE SYSTEM SHALL send one request along its path, then rest.
 - WHEN a visitor goes from one page to another THE SYSTEM SHALL blend the two and carry the project's title across, WHERE the browser can.
 - THE SYSTEM SHALL never hide text or a control until the visitor scrolls to it.
+- THE SYSTEM SHALL let the page get deeper in colour below the first screen, with a few large sheets of ice under the content, in Frozen and without JavaScript too.
+- WHILE Live is on THE SYSTEM SHALL let those sheets pass at their own speed as the page scrolls and give way to the pointer, then rest.
 
 ### FR-17 Project scenes
 - THE SYSTEM SHALL open each project page with a scene of that project, drawn for this site.
@@ -155,6 +157,7 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: How long may the emblem move by itself? → A: About 5 seconds, then it rests until the visitor does something. It must never delay scrolling or hold the page up (22 Dec 2026).
 - Q: What does going back to Frozen look like? → A: The same gradient and turning emblem as going Live, about 1.3 seconds (22 Dec 2026).
 - Q: Does movement wait for a later version? → A: No, it is part of v1.0, before the release (22 Dec 2026).
-- Q: Is the new look approved? → A: Not yet. The owner approves a prototype of the change and of one project page first (22 Dec 2026).
+- Q: Is the new look approved? → A: The movement and the Prize draw page, yes: "exactly how I envisioned it" (23 Dec 2026).
+- Q: May the background below the first screen stay one colour? → A: No, that feels static. The page gets deeper, with sheets of ice under it, as in the approved prototype (23 Dec 2026).
 
 Open questions are on the Intake issue.
