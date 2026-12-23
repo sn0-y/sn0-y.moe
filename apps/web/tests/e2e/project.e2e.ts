@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { expect, type Page, type Route, test } from "@playwright/test";
 import { isFrozenScript } from "./frozen";
@@ -65,6 +67,13 @@ const orderedProjects: ProjectSpec[] = [
 	},
 ];
 
+/** A project has a scene when it has a file for one, so adding a scene changes nothing here. */
+const withScene = new Set(
+	readdirSync(join(import.meta.dirname, "../../src/components/scenes")).map(
+		(file) => file.replace(/\.astro$/, ""),
+	),
+);
+
 const folio = (value: number) => String(value).padStart(2, "0");
 
 test.describe("without JavaScript (FR-02, FR-03)", () => {
@@ -114,9 +123,7 @@ test.describe("without JavaScript (FR-02, FR-03)", () => {
 				await expect(page.locator("[data-play]")).toHaveCount(0);
 			}
 
-			if (
-				["prize-draw", "playtest-access", "floe-modmail"].includes(project.slug)
-			) {
+			if (withScene.has(project.slug)) {
 				await expect(page.locator("svg.scene")).toHaveCount(1);
 				await expect(page.locator("svg.scene")).toHaveAttribute(
 					"aria-hidden",
@@ -274,7 +281,9 @@ test("opening places the Prize draw scene beside the title from 900px, stacks be
 		);
 	}
 
-	for (const slug of ["leak-tracing", "map-assistant"]) {
+	for (const { slug } of orderedProjects.filter(
+		(p) => !withScene.has(p.slug),
+	)) {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto(`/work/${slug}/`);
 		const sceneless = await page.evaluate(() => {
