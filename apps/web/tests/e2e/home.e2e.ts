@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { isFrozenScript } from "./frozen";
 
 const copy = readFileSync(
@@ -264,6 +264,14 @@ test("says what docs/content.md says, and no more roles or projects", async ({
 	await expect(page.locator(".s-picker__panel")).toHaveCount(projects.length);
 });
 
+/** Where something sits. Fails when it is hidden, so a missing box can't pass as zero. */
+const boxOf = async (locator: Locator) => {
+	await expect(locator).toBeVisible();
+	const box = await locator.boundingBox();
+	if (!box) throw new Error(`${locator} has no box`);
+	return box;
+};
+
 test("Work menu link lands on the rule and intro clear of the sticky menu, and intros pair from 768px", async ({
 	page,
 }) => {
@@ -278,11 +286,9 @@ test("Work menu link lands on the rule and intro clear of the sticky menu, and i
 		const intro = page.locator("#work .part__intro");
 		await expect(rule).toBeInViewport({ ratio: 1 });
 		await expect(intro).toBeInViewport({ ratio: 1 });
-		const menuBox = await page.locator(".s-menu__bar").first().boundingBox();
-		const ruleBox = await rule.boundingBox();
-		expect(ruleBox?.y ?? 0, `${width}px`).toBeGreaterThan(
-			(menuBox?.y ?? 0) + (menuBox?.height ?? 0),
-		);
+		const menuBox = await boxOf(page.locator(".s-menu__bar").first());
+		const ruleBox = await boxOf(rule);
+		expect(ruleBox.y, `${width}px`).toBeGreaterThan(menuBox.y + menuBox.height);
 	}
 
 	const pairs = [
@@ -295,12 +301,12 @@ test("Work menu link lands on the rule and intro clear of the sticky menu, and i
 		await page.goto("/");
 		for (const selector of pairs) {
 			const children = page.locator(`${selector} > *`);
-			const first = await children.nth(0).boundingBox();
-			const second = await children.nth(1).boundingBox();
+			const first = await boxOf(children.nth(0));
+			const second = await boxOf(children.nth(1));
 			expect(
-				(first?.y ?? 0) + (first?.height ?? 0),
+				first.y + first.height,
 				`${selector} ${width}px`,
-			).toBeLessThanOrEqual((second?.y ?? 0) + 1);
+			).toBeLessThanOrEqual(second.y + 1);
 		}
 	}
 	for (const width of [768, 1440]) {
@@ -308,10 +314,10 @@ test("Work menu link lands on the rule and intro clear of the sticky menu, and i
 		await page.goto("/");
 		for (const selector of pairs) {
 			const children = page.locator(`${selector} > *`);
-			const first = await children.nth(0).boundingBox();
-			const second = await children.nth(1).boundingBox();
-			expect(second?.x ?? 0, `${selector} ${width}px`).toBeGreaterThanOrEqual(
-				(first?.x ?? 0) + (first?.width ?? 0) - 1,
+			const first = await boxOf(children.nth(0));
+			const second = await boxOf(children.nth(1));
+			expect(second.x, `${selector} ${width}px`).toBeGreaterThanOrEqual(
+				first.x + first.width - 1,
 			);
 		}
 	}
@@ -349,20 +355,20 @@ test("numbered project index changes columns at 640px and 900px and shows focus"
 				};
 			}),
 		);
-		const showBox = await page.locator(".s-picker__show").boundingBox();
+		const showBox = await boxOf(page.locator(".s-picker__show"));
 		const colXs = new Set(boxes.map((b) => b.x));
 		expect(colXs.size, `${width}px columns`).toBe(expectedCols);
-		const namesBox = await picker(page).boundingBox();
+		const namesBox = await boxOf(picker(page));
 		if (leftOfShow) {
 			expect(
-				(namesBox?.x ?? 0) + (namesBox?.width ?? 0),
+				namesBox.x + namesBox.width,
 				`${width}px left`,
-			).toBeLessThanOrEqual((showBox?.x ?? 0) + 1);
+			).toBeLessThanOrEqual(showBox.x + 1);
 		} else {
 			expect(
-				(namesBox?.y ?? 0) + (namesBox?.height ?? 0),
+				namesBox.y + namesBox.height,
 				`${width}px above`,
-			).toBeLessThanOrEqual((showBox?.y ?? 0) + 1);
+			).toBeLessThanOrEqual(showBox.y + 1);
 		}
 	};
 
@@ -499,11 +505,9 @@ test("every role link selects its project and Contact matches the prototype (FR-
 		await expect(shown(page).getByRole("heading")).toHaveText(
 			expectedTitles[i],
 		);
-		const menuBox = await page.locator(".s-menu__bar").first().boundingBox();
-		const ruleBox = await page.locator("#work h2.s-rule").boundingBox();
-		expect(ruleBox?.y ?? 0).toBeGreaterThan(
-			(menuBox?.y ?? 0) + (menuBox?.height ?? 0),
-		);
+		const menuBox = await boxOf(page.locator(".s-menu__bar").first());
+		const ruleBox = await boxOf(page.locator("#work h2.s-rule"));
+		expect(ruleBox.y).toBeGreaterThan(menuBox.y + menuBox.height);
 	}
 
 	const contact = page.locator("#contact");
