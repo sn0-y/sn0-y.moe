@@ -68,21 +68,32 @@ const imageUrl = new URL(image.src, Astro.site);
 				}
 				const mode = live ? "live" : "frozen";
 				document.documentElement.dataset.theme = dark ? `${mode}-dark` : mode;
-				addEventListener(
-					"error",
-					(event) => {
-						if (event.target instanceof HTMLScriptElement) {
-							const theme = document.documentElement.dataset.theme;
-							if (theme) {
-								document.documentElement.dataset.theme = theme.replace(
-									/^live/,
-									"frozen",
-								);
+				if (live) {
+					addEventListener(
+						"error",
+						(event) => {
+							if (window.__sn0yReady) return;
+							if (
+								event.target instanceof HTMLScriptElement ||
+								event instanceof ErrorEvent
+							) {
+								const theme = document.documentElement.dataset.theme;
+								if (theme) {
+									document.documentElement.dataset.theme = theme.replace(
+										/^live/,
+										"frozen",
+									);
+								}
+								try {
+									sessionStorage.setItem("live-failed", "");
+								} catch {
+									// Storage is blocked.
+								}
 							}
-						}
-					},
-					true,
-				);
+						},
+						true,
+					);
+				}
 			})();
 		</script>
 	</head>

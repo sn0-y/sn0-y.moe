@@ -398,6 +398,24 @@ test("saved Live returns to Frozen with message if it can't load, with no loadin
 	).toBe(false);
 });
 
+test("saved Live falls back to Frozen and records failure if the page script fails to load", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		localStorage.setItem("mode", "live");
+	});
+	await page.route("**/_astro/Layout.astro*.js", (route) => route.abort());
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "frozen");
+	expect(await page.evaluate(() => sessionStorage.getItem("live-failed"))).toBe(
+		"",
+	);
+	expect(await savedMode(page)).toBe("live");
+	await page.unroute("**/_astro/Layout.astro*.js");
+	await page.goto("/work/leak-tracing/");
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "frozen");
+});
+
 test("without view transitions the change is immediate and everything else works (FR-06)", async ({
 	page,
 }) => {

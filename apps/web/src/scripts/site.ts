@@ -317,6 +317,7 @@ window.addEventListener("pageshow", (event) => {
 
 paint();
 if (controls) controls.hidden = false;
+(window as { __sn0yReady?: boolean }).__sn0yReady = true;
 void resumeLive();
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
