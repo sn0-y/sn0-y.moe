@@ -1,0 +1,145 @@
+/* Editorial project sheet layout aligned with docs/site/prize-draw.html (#70, #73).
+   Scene graphics and Live playback/motion belong to #57. */
+
+.sheet {
+	padding-bottom: var(--section-gap);
+}
+
+.sheet .part {
+	margin-top: var(--section-gap);
+	padding-block: 0;
+}
+
+/* Opening: index, title, summary, links and ice, reserving column 2 from 900px for a scene. */
+.open {
+	position: relative;
+	isolation: isolate;
+	padding-top: clamp(90px, 10vw, 144px);
+}
+
+.open .s-ice {
+	bottom: auto;
+	height: min(100%, 650px);
+	opacity: 0.56;
+}
+
+.open__in {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-5);
+}
+
+.open__index {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+	align-items: center;
+	margin-bottom: var(--space-2);
+}
+
+.open__title {
+	width: fit-content;
+	margin-left: -0.035em;
+}
+
+.open__text .intro {
+	max-width: 26em;
+	margin-top: var(--space-5);
+	text-wrap: pretty;
+}
+
+.open__text .links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 28px;
+	margin-top: var(--space-3);
+}
+
+@media (min-width: 900px) {
+	.open__in {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--space-5) var(--space-7);
+	}
+}
+
+@media (max-width: 899px) {
+	.open:has(.scene) .s-ice {
+		top: 270px;
+		height: 440px;
+		-webkit-mask-image: radial-gradient(
+			ellipse 64% 46% at 64% 50%,
+			black 10%,
+			transparent
+		);
+		mask-image: radial-gradient(
+			ellipse 64% 46% at 64% 50%,
+			black 10%,
+			transparent
+		);
+	}
+
+	.open__text .intro {
+		margin-top: var(--space-4);
+	}
+}
+
+/* Facts: real definition list with hairlines, two columns from 900px. */
+.facts {
+	margin: 0;
+	--line: var(--rule);
+}
+
+.facts div {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	gap: var(--space-4);
+	padding-block: var(--space-4);
+	border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+	color: var(--ink-muted);
+	overflow-wrap: anywhere;
+}
+
+.facts dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+	.facts {
+		columns: 2;
+		column-gap: var(--space-7);
+	}
+
+	.facts div {
+		grid-template-columns: 112px minmax(0, 1fr);
+		break-inside: avoid;
+	}
+}
+
+/* Questions: five independent folds with two-column summary (heading + icon). */
+.answers .s-fold summary {
+	grid-template-columns: minmax(0, 1fr) 20px;
+}
+
+.answers .s-fold summary svg {
+	grid-column: 2;
+}
+
+/* Next project: editorial rule label above display-scale title link. */
+.next h2 a {
+	display: block;
+	text-decoration: none;
+	color: var(--ink);
+}
+
+.next h2 a:hover {
+	color: var(--link);
+}
+
+.next .s-rule {
+	margin-bottom: var(--space-5);
+}
