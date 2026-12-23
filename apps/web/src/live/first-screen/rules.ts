@@ -11,15 +11,17 @@ export const spring = (): Spring => ({ at: 0, speed: 0 });
 /**
  * Moves a spring for `dt` frames of a 60 Hz screen, so faster screens show the same movement. Says whether it
  * still moves. Once it is slow and within `close` of its place, it is put there.
+ * `keep` is how much of its speed is left after a frame.
  */
-function pull(
+export function pull(
 	s: Spring,
 	to: number,
 	strength: number,
 	dt: number,
 	close = 0.1,
+	keep = 0.86,
 ): boolean {
-	s.speed = (s.speed + (to - s.at) * strength * dt) * 0.86 ** dt;
+	s.speed = (s.speed + (to - s.at) * strength * dt) * keep ** dt;
 	s.at += s.speed * dt;
 	if (Math.abs(s.speed) > close / 4 || Math.abs(to - s.at) > close) return true;
 	settle(s, to);

@@ -1,6 +1,7 @@
 // Everything Live needs. scripts/site.ts imports this only when a visitor turns Live on.
+import { startDeep } from "./deep";
 import { startDemos } from "./demos";
-import { restFirstScreen, startPreparedIce } from "./first-screen";
+import { extra, restFirstScreen, startPreparedIce } from "./first-screen";
 import { reducedMotion } from "./kit";
 import { type Stop, startAll } from "./parts";
 
@@ -33,6 +34,7 @@ export function start(later = 0): Stop {
 			() => startDemos(later),
 			ice ? () => ice : startPreparedIce,
 			...restFirstScreen,
+			extra(startDeep),
 		]);
 	} catch (error) {
 		ice?.();

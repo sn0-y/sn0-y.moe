@@ -276,7 +276,7 @@ test("if the ice can't start, the rest of Live still runs", async ({
 	});
 	await page.goto("/");
 	await goLive(page);
-	expect(logged.join()).toContain("Part of the first screen couldn't start.");
+	expect(logged.join()).toContain("Part of Live's look couldn't start.");
 	expect((await pieces(page))[0]).toContain("translate");
 	await expect(canvas(page)).toHaveCount(0);
 	await expect(page.locator('[data-demo="leak"] img')).toHaveCount(0);
