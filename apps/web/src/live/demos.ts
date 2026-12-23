@@ -41,31 +41,55 @@ function startDemo(el: HTMLElement, mount: Mount): Stop {
 }
 
 /** Starts each demo when it comes near the screen. It then keeps its state while others are looked at. */
-export function startDemos(): Stop {
+export function startDemos(later = 0): Stop {
 	const waiting = new Set<Element>();
 	const running = new Map<Element, Stop>();
-	const near = new IntersectionObserver(
-		(entries) => {
-			for (const { target, isIntersecting } of entries) {
-				// This can still be called just after Live is turned off. Nothing is waiting then.
-				if (!isIntersecting || !waiting.delete(target)) continue;
-				near.unobserve(target);
-				const el = target as HTMLElement;
-				const mount = find(el.dataset.demo);
-				if (mount) running.set(el, startDemo(el, mount));
-			}
-		},
-		{ rootMargin: "600px" },
-	);
-	return startAll(
-		[...document.querySelectorAll("[data-demo]")].map((el) => () => {
-			near.observe(el);
-			waiting.add(el);
+	const watch = (rootMargin: string) => {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const { target, isIntersecting } of entries) {
+					// This can still be called just after Live is turned off. Nothing is waiting then.
+					if (!isIntersecting || !waiting.delete(target)) continue;
+					observer.unobserve(target);
+					const el = target as HTMLElement;
+					const mount = find(el.dataset.demo);
+					if (mount) running.set(el, startDemo(el, mount));
+				}
+			},
+			{ rootMargin },
+		);
+		for (const el of waiting) observer.observe(el);
+		return observer;
+	};
+	let near: IntersectionObserver | undefined;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	return startAll([
+		() => {
+			// Observe every slot up front so partial-failure rollback stays consistent.
+			const initial = watch(later ? "0px" : "600px");
+			near = initial;
 			return () => {
-				near.unobserve(el);
+				clearTimeout(timer);
+				near?.disconnect();
+			};
+		},
+		...[...document.querySelectorAll("[data-demo]")].map((el) => () => {
+			waiting.add(el);
+			near?.observe(el);
+			return () => {
+				near?.unobserve(el);
 				waiting.delete(el);
 				running.get(el)?.();
 			};
 		}),
-	);
+		() => {
+			if (later > 0) {
+				timer = setTimeout(() => {
+					near?.disconnect();
+					near = watch("600px");
+				}, later);
+			}
+			return () => clearTimeout(timer);
+		},
+	]);
 }

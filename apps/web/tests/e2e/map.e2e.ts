@@ -21,7 +21,7 @@ async function open(page: Page, path = PATH) {
 	await page.addInitScript(() => localStorage.setItem("mode", "live"));
 	await page.goto(path);
 	await expect(page.locator("html")).toHaveAttribute("data-theme", /^live/);
-	await expect(page.locator(".s-loading")).toHaveCount(0);
+	await expect(page.locator(".s-turning, [data-turning]")).toHaveCount(0);
 	if (path === "/") {
 		await page.getByRole("radio", { name: "Map Assistant" }).check();
 	}

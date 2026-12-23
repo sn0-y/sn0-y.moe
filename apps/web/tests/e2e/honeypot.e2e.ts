@@ -18,7 +18,8 @@ async function open(page: Page, path = "/work/honeypot/") {
 	await page.evaluate((font) => document.fonts.load(font), FONT);
 	await page.getByRole("button", { name: "Go live" }).click();
 	await expect(chip(page, "Mirror")).toBeVisible();
-	await expect(page.locator(".s-loading")).toHaveCount(0);
+	await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+	await expect(page.locator(".s-turning, [data-turning]")).toHaveCount(0);
 }
 
 /** The dark squares of both hashes, and what the page says about them. */

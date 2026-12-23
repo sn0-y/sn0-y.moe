@@ -12,7 +12,10 @@ const ice = (page: Page) =>
 async function goLive(page: Page) {
 	await mode(page).click();
 	await expect(mode(page)).toBeChecked();
-	await expect(page.locator(".s-loading")).toHaveCount(0);
+	await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+	await expect(page.locator(".s-turning, [data-turning], .s-seam")).toHaveCount(
+		0,
+	);
 }
 
 /** Counts what the first screen draws: floes on the canvas, and pieces of the emblem. */
@@ -165,6 +168,11 @@ test("turning Live off removes everything it added (FR-06)", async ({
 		await expect(page.locator('svg [id^="glass-"]')).toHaveCount(2);
 		await expect(canvas(page)).toHaveCount(path === "/" ? 1 : 0);
 		await mode(page).click();
+		await expect(mode(page)).not.toBeChecked();
+		await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+		await expect(
+			page.locator(".s-turning, [data-turning], .s-seam"),
+		).toHaveCount(0);
 		expect(await markup()).toBe(frozen);
 		const stopped = await draws();
 		await page.mouse.move(700, 300, { steps: 5 });

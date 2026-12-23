@@ -65,9 +65,40 @@ test("loads without errors, and asks for no demo code while it is used (FR-02)",
 	for (const role of await page.locator("summary").all()) await role.click();
 	await page.waitForLoadState("networkidle");
 
-	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+	// Frozen allows only finite FR-02 animations on the emblem, mode change, and small answers.
+	const active = await page.evaluate(() => {
+		const allowed =
+			".s-shards, .s-shards *, .s-turning, .s-turning *, .s-button, .s-fold summary svg, .s-marker";
+		return document.getAnimations().map((animation) => {
+			const target =
+				animation.effect instanceof KeyframeEffect
+					? animation.effect.target
+					: null;
+			const iterations = animation.effect?.getTiming().iterations ?? 0;
+			return {
+				allowed: target instanceof Element && target.matches(allowed),
+				finite: Number.isFinite(iterations),
+			};
+		});
+	});
+	expect(active.every((a) => a.allowed && a.finite)).toBe(true);
+	await expect
+		.poll(() => page.evaluate(() => document.getAnimations().length))
+		.toBe(0);
 	expect(problems).toEqual([]);
 	expect(scripts.filter((url) => !isFrozenScript(url))).toEqual([]);
+});
+
+test("with reduced motion nothing moves in Frozen (NFR-03)", async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	for (const { title } of projects) {
+		await choose(page, title);
+	}
+	for (const role of await page.locator("summary").all()) await role.click();
+	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
 
 test("the first screen fits a phone (FR-01)", async ({ page }) => {

@@ -17,7 +17,7 @@ async function finished(page: Page): Promise<string[]> {
 /** Waits for Live and goes to the demo, which starts when it comes near the screen. */
 async function arrive(page: Page) {
 	await expect(page.locator("html")).toHaveAttribute("data-theme", /^live/);
-	await expect(page.locator(".s-loading")).toHaveCount(0);
+	await expect(page.locator(".s-turning, [data-turning]")).toHaveCount(0);
 	await race(page).scrollIntoViewIfNeeded();
 	await expect(start(page)).toBeVisible();
 }

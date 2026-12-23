@@ -21,7 +21,7 @@ async function open(page: Page, path = "/") {
 	// A demo starts when it comes near the screen.
 	await slot(page).scrollIntoViewIfNeeded();
 	await expect(asStaff(page)).toBeVisible();
-	await expect(page.locator(".s-loading")).toHaveCount(0);
+	await expect(page.locator(".s-turning, [data-turning]")).toHaveCount(0);
 }
 
 for (const path of ["/", "/work/floe-modmail/"]) {
