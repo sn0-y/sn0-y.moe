@@ -1,0 +1,108 @@
+<svg class="scene" viewBox="0 0 560 400" aria-hidden="true">
+	<defs>
+		<g id="floe-member" stroke="none">
+			<circle r="40" fill="var(--mark)" />
+			<circle cy="-9" r="11" fill="var(--ground)" />
+			<path d="M-21 21a21 17 0 0 1 42 0Z" fill="var(--ground)" />
+		</g>
+		<g id="floe-bot">
+			<path d="M0-30v-15" />
+			<circle cy="-48" r="5" fill="currentColor" />
+			<rect x="-44" y="-30" width="88" height="62" rx="20" />
+			<path d="M-14-6v10M14-6v10" stroke-width="8" />
+		</g>
+		<g id="floe-mail" fill="none">
+			<rect x="-28" y="-20" width="56" height="40" rx="6" fill="var(--mark)" stroke="none" />
+			<path d="M-21-12 0 3l21-15" stroke="var(--ground)" />
+		</g>
+	</defs>
+	<g class="stage write">
+		<use href="#floe-member" x="98" y="190" />
+		<use href="#floe-bot" x="462" y="190" />
+		<text x="98" y="271">Member</text>
+		<text x="462" y="271">Bot</text>
+		<path d="M163 190h63m108 0h57l-12-12m12 12-12 12" />
+		<use href="#floe-mail" x="280" y="190" />
+	</g>
+	<g class="stage lookup">
+		<use href="#floe-member" x="102" y="200" />
+		<text x="102" y="279">Member</text>
+		<path d="M164 200h72" stroke-dasharray="5 9" />
+		<text x="370" y="74">API</text>
+		{[130,200,270].map(y => (
+			<g transform={`translate(370 ${y})`} opacity={y === 200 ? 1 : 0.45}>
+				<rect x="-127" y="-29" width="254" height="58" rx="12" />
+				{y === 200 ? <use href="#floe-member" transform="translate(-91 0) scale(.5)" /> : <circle cx="-91" r="15" />}
+				<path d="M-49-6H96M-49 7H42" />
+			</g>
+		))}
+		<circle cx="462" cy="200" r="35" fill="none" stroke="var(--mark)" />
+		<path d="M487 225l28 28" stroke="var(--mark)" stroke-width="8" />
+	</g>
+	<g class="stage answer">
+		<use href="#floe-member" x="66" y="200" />
+		<use href="#floe-bot" x="268" y="200" />
+		<text x="66" y="278">Member</text>
+		<text x="268" y="278">Bot</text>
+		<path d="M208 200h-85l12-12m-12 12 12 12M378 200h-50l12-12m-12 12 12 12" />
+		<use href="#floe-mail" x="166" y="157" />
+		<rect x="390" y="99" width="154" height="204" rx="16" />
+		<text x="467" y="139">Discord</text>
+
+		<path fill="none" d="M390 157h154m-96 48v-12a19 19 0 0 1 38 0v12" />
+		<rect x="438" y="205" width="58" height="38" rx="7" />
+		<path d="M467 219v9" stroke-width="6" />
+		<text x="467" y="280">Staff reply</text>
+	</g>
+	<g class="stage history">
+		<rect x="56" y="38" width="448" height="324" rx="20" />
+		<text x="280" y="79">Dashboard</text>
+		<path d="M56 99h448" />
+		<use href="#floe-member" transform="translate(108 148) scale(.6)" />
+		<path d="M151 140h209m-209 16h137" />
+		<path d="M409 200H200m209 16H272" />
+		<use href="#floe-mail" x="452" y="208" />
+		<rect x="84" y="259" width="392" height="75" rx="10" stroke-dasharray="6 6" />
+		<text x="164" y="304">Staff notes</text>
+		<path d="M248 289h196m-196 16h126" />
+	</g>
+</svg>
+
+<style>
+	.scene {
+		color: var(--ink);
+		fill: var(--surface);
+		stroke: currentColor;
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	text {
+		font: 700 22px var(--font-sans);
+		text-anchor: middle;
+		fill: currentColor;
+		stroke: none;
+	}
+	.stage {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	:global(.open:has(#step-1:checked)) .write,
+	:global(.open:has(#step-2:checked)) .lookup,
+	:global(.open:has(#step-3:checked)) .answer,
+	:global(.open:has(#step-4:checked)) .history {
+		opacity: 1;
+		transform: none;
+	}
+	@supports not selector(:has(*)) {
+		.write {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global([data-theme^="live"]) .stage {
+			transition: opacity 0.3s ease, transform 0.45s ease;
+		}
+	}
+</style>
