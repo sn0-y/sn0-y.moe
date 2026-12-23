@@ -61,6 +61,8 @@ all('[data-go-live]').forEach((button) => button.addEventListener('click', async
   }
 }));
 // The prototype has one sheet. Its Next link targets the corresponding radio in this index.
+const next = one('[data-next]');
+if (next) next.href = next.dataset.next;
 const pick = (radio) => {
   if (!radio?.matches('input[name="project"]')) return;
   radio.checked = true;

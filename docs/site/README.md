@@ -33,7 +33,7 @@ Measured on 23 December 2026 with the CPU slowed 4 times and no graphics card, s
 
 ## Not here yet
 
-- The other five project pages (FR-03). Next on Prize draw returns to Map Assistant in the index. Astro links to the actual project page.
+- The other five project pages (FR-03). Next on Prize draw selects Map Assistant in the index. Without script it reveals the same summary, map and link on the sheet. Astro links to the actual project page.
 - The CV link: there is a comment in `index.html` where it goes (issue 8)
 - The link preview image (NFR-05)
 - Entering names in the prize draw (FR-07). Here the six names are fixed

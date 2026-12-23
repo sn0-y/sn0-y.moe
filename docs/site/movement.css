@@ -115,8 +115,10 @@ html:not(.is-changing) #p-race:checked+span,html:not(.is-changing) .open__title{
 [data-theme^="live"]{interpolate-size:allow-keywords}
 [data-theme^="live"] .s-fold::details-content{height:0;overflow:clip;transition:height var(--duration-open) ease-out,content-visibility var(--duration-open) allow-discrete}
 [data-theme^="live"] .s-fold[open]::details-content{height:auto}
-.next a { display: block; text-decoration: none; color: var(--ink) }
-.next a:hover { color: var(--link) }
+.next h2 a { display: block; text-decoration: none; color: var(--ink) }
+.next h2 a:hover { color: var(--link) }
+.next:not(:target) .next__preview { display: none }
+.next__preview { margin-top: var(--space-6); max-width: 640px }
 .next .s-rule { margin-bottom: var(--space-5) }
 
 /* Under the ice: the page gets deeper towards its end, with a few very large sheets below the words. Still and cut sharp in

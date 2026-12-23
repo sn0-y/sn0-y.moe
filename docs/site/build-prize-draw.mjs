@@ -64,6 +64,12 @@ let sheet = -1; const depths = [3, 14, 40, 52, 78];
 const menu = cut(home, '<body>', '<main>').replaceAll('href="#', 'href="index.html#').replace(/ *<i class="sheet".*\n/g, (line) => (++sheet < depths.length ? line.replace(/--y:[^;]+/, `--y:${depths[sheet]}%`) : '')), emblem = '<svg viewBox="166 166 920 920" aria-hidden="true">' + cut(home, '<svg viewBox="166 166 920 920" aria-hidden="true"><defs>', '</svg><span class="glint">').replace(/^/, '<defs>') + '</svg>';
 const still = cut(home, '<div class="demo" data-demo="race">', '\n');
 
+// Without script, a fragment cannot check a radio. Reuse the next project's still on this sheet.
+const mapPanel = cut(home, 'data-panel="map">', '\n            </div>');
+const mapPreview = mapPanel.slice(mapPanel.indexOf('<p class="work__what'))
+  .replace(/\s*<p class="work__live.*?<\/p>/, '')
+  .replace(' data-demo="map"', '');
+
 const page = home.slice(0, home.indexOf('<body>')).replace('<title>sn0-y</title>', '<title>Prize draw · sn0-y</title>').replace(/content="sn0-y builds[^"]+"/, `content="${summary}"`).replace('</head>', `<style>\n${css}\n</style>\n</head>`) + `<body>${menu}<main>
   <section class="open" id="top" data-steps>
     <div class="s-ice" aria-hidden="true"></div>
@@ -101,7 +107,10 @@ const page = home.slice(0, home.indexOf('<body>')).replace('<title>sn0-y</title>
       <h2 class="s-rule heading">Questions</h2>
       ${answers.map(([q, a], i) => `<details class="s-fold"${i ? '' : ' open'}><summary><h3 class="heading">${q}</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1V15M1 8H15"></path></svg></summary><div class="s-fold__in"><p>${html(a)}</p></div></details>`).join('\n      ')}
     </section>
-    <p class="part next"><a class="display" href="index.html#p-map"><span class="s-rule heading">Next</span>Map Assistant</a></p>
+    <section class="part next" id="map-assistant" tabindex="-1">
+      <h2><a class="display" href="#map-assistant" data-next="index.html#p-map"><span class="s-rule heading">Next</span>Map Assistant</a></h2>
+      <div class="next__preview">${mapPreview.trim()}</div>
+    </section>
   </div>
 </main>
 <template id="emblem">${emblem}</template>
