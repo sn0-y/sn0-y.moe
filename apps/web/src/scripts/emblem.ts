@@ -127,7 +127,8 @@ export function mend(stopLive: () => void): void {
 		if (transform) {
 			piece.animate(
 				{ transform: [transform, "none"] },
-				{ duration: 600, easing: "ease-out" },
+				// Added to where the piece is, so it never holds Live's pieces back if Live returns meanwhile.
+				{ duration: 600, easing: "ease-out", composite: "add" },
 			);
 		}
 	});

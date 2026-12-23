@@ -260,6 +260,46 @@ test("the emblem doesn't jump when Live takes over or gives it back (FR-02, FR-0
 	await expect.poll(() => glints(page)).toEqual([]);
 });
 
+test("Live's pieces follow Live, even while they still close up from the last time (FR-06)", async ({
+	page,
+}) => {
+	const watched = await watch(page);
+	await page.goto("/");
+	await rested(page, watched);
+	const toggle = async (live: boolean) => {
+		await mode(page).focus();
+		await page.keyboard.press("Space");
+		await expect(mode(page)).toBeChecked({ checked: live });
+		await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+		await expect(page.locator("[data-turning]")).toHaveCount(0);
+	};
+	await toggle(true);
+	// Holds the closing up at its start, as if Live came back at that moment.
+	await page.evaluate(() => {
+		const animate = Element.prototype.animate;
+		Element.prototype.animate = function (frames, options) {
+			const animation = animate.call(this, frames, options);
+			if (this.closest(".s-shards")) animation.pause();
+			return animation;
+		};
+	});
+	await toggle(false);
+	await toggle(true);
+	// Moves a piece the way Live does, and measures how far it goes on the screen.
+	const moved = await page.evaluate(() => {
+		const piece = document.querySelector(".s-shards svg > g");
+		if (!piece) throw new Error("No piece");
+		const held = piece.getAnimations().length;
+		const left = () => piece.getBoundingClientRect().left;
+		piece.setAttribute("transform", "translate(0 0)");
+		const before = left();
+		piece.setAttribute("transform", "translate(100 0)");
+		return { held, by: left() - before };
+	});
+	expect(moved.held).toBe(1);
+	expect(moved.by).toBeGreaterThan(20);
+});
+
 test("pressing the emblem while it still drifts turns Live on, and the opening doesn't come back (FR-02)", async ({
 	page,
 }) => {
