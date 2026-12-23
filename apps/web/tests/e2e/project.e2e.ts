@@ -941,10 +941,8 @@ test("sliding marker tracks only the step name, text blends and questions unfold
 		"rgba(0, 0, 0, 0)",
 	);
 	expect(
-		Number.parseFloat(
-			await marker.evaluate((el) => getComputedStyle(el).transitionDuration),
-		),
-	).toBeGreaterThan(0);
+		await marker.evaluate((el) => getComputedStyle(el).transitionDuration),
+	).toBe("0s");
 
 	const checkAlignment = async (label: string) => {
 		const align = await page.evaluate(() => {
@@ -975,6 +973,11 @@ test("sliding marker tracks only the step name, text blends and questions unfold
 
 	await checkAlignment("initial 1440px");
 	await page.getByRole("radio", { name: "Shortlist" }).check();
+	expect(
+		Number.parseFloat(
+			await marker.evaluate((el) => getComputedStyle(el).transitionDuration),
+		),
+	).toBeGreaterThan(0);
 	await expect
 		.poll(() =>
 			page.evaluate(() => {

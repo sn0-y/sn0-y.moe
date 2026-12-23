@@ -25,32 +25,6 @@
 	overflow: visible;
 }
 
-/* Sliding marker under the chosen step name (FR-16). Scoped to .steps so #work stays owned by #56. */
-.steps .s-picker__names {
-	position: relative;
-}
-
-.steps .s-picker__names[data-marker] :checked + span {
-	text-decoration-color: transparent;
-}
-
-.steps .s-marker {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100px;
-	height: 3px;
-	background: var(--mark);
-	transform-origin: left;
-	pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.steps .s-picker__names[data-marker] > .s-marker {
-		transition: transform 0.38s cubic-bezier(0.3, 0.9, 0.3, 1);
-	}
-}
-
 .open .s-ice {
 	bottom: auto;
 	height: min(100%, 650px);
@@ -161,26 +135,6 @@
 
 .answers .s-fold summary svg {
 	grid-column: 2;
-}
-
-/* Smooth question unfolding in Live (FR-16). Scoped to .answers so #experience stays owned by #56.
-   Guarded by prefers-reduced-motion because the universal rule does not match ::details-content. */
-@media (prefers-reduced-motion: no-preference) {
-	[data-theme^="live"] .answers {
-		interpolate-size: allow-keywords;
-	}
-
-	[data-theme^="live"] .answers .s-fold::details-content {
-		height: 0;
-		overflow: clip;
-		transition:
-			height var(--duration-open) ease-out,
-			content-visibility var(--duration-open) allow-discrete;
-	}
-
-	[data-theme^="live"] .answers .s-fold[open]::details-content {
-		height: auto;
-	}
 }
 
 /* Next project: editorial rule label above display-scale title link. */

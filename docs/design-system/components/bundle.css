@@ -101,13 +101,16 @@ ul{list-style:none}
 /* Picker: names on one side, the chosen project on the other. Radio buttons, so it works without JavaScript. */
 .s-picker{display:grid;gap:36px;min-width:0}
 .s-picker>*{min-width:0}
-.s-picker__names{display:grid;align-content:start;justify-items:start}
+.s-picker__names{position:relative;display:grid;align-content:start;justify-items:start}
 .s-picker__names label{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--ink-muted);cursor:pointer}
 .s-picker__names label:hover,.s-picker__names :checked+span{color:var(--ink)}
 .s-picker__names :checked+span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.36em;text-decoration-color:var(--mark)}
+.s-picker__names[data-marker] :checked+span{text-decoration-color:transparent}
+.s-marker{position:absolute;top:0;left:0;width:100px;height:3px;background:var(--mark);transform-origin:left;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.s-marker[data-move]{transition:transform .38s cubic-bezier(.3,.9,.3,1)}}
 .s-picker__names input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .s-picker__names :focus-visible+span{outline:3px solid var(--link);outline-offset:5px;border-radius:4px}
-@supports selector(:has(*)){.s-picker__panel{display:none}}
+@supports selector(:has(*)){.s-picker__show{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.s-picker__panel{display:none;grid-area:1/1;min-width:0}.s-picker__panel[data-leaving]{display:block;pointer-events:none;z-index:0}.s-picker__show:has([data-leaving]) .s-picker__panel:not([data-leaving]){position:relative;z-index:1}}
 @media (min-width:900px){.s-picker{grid-template-columns:216px minmax(0,1fr);gap:56px}.s-picker__names label{min-height:48px}.s-picker__show{min-height:596px}}
 
 /* Fold: a row that opens. A native details element. */
@@ -123,6 +126,7 @@ ul{list-style:none}
 .s-fold__in li{margin-top:4px;padding-left:2px}
 .s-fold__in .s-chips{margin-top:18px}
 @media (min-width:760px){.s-fold summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 20px}.s-fold summary svg{grid-column:3}}
+@media (prefers-reduced-motion:no-preference){[data-theme^="live"]{interpolate-size:allow-keywords}[data-theme^="live"] .s-fold::details-content{height:0;overflow:clip;transition:height var(--duration-open) ease-out,content-visibility var(--duration-open) allow-discrete}[data-theme^="live"] .s-fold[open]::details-content{height:auto}}
 
 /* The emblem in glass ice, and the cubes cut from the same material */
 .s-shards{display:block;width:100%;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
