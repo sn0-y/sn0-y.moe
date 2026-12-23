@@ -393,21 +393,20 @@ test("scrolling causes no long task, with the CPU slowed 4 times (NFR-06)", asyn
 				name: string;
 				pid: number;
 				tid: number;
-				tdur?: number;
+				dur?: number;
 				args: { name?: string };
 			}[];
 		};
 		const mains = traceEvents.filter(
 			(e) => e.name === "thread_name" && e.args.name === "CrRendererMain",
 		);
-		// The time the task itself took, so waiting for other programs doesn't count.
 		const tasks = traceEvents
 			.filter(
 				(e) =>
 					e.name.endsWith("RunTask") &&
 					mains.some((main) => main.pid === e.pid && main.tid === e.tid),
 			)
-			.map((e) => (e.tdur ?? 0) / 1000);
+			.map((e) => (e.dur ?? 0) / 1000);
 		expect(tasks.length).toBeGreaterThan(50);
 		expect(Math.max(...tasks)).toBeGreaterThan(0);
 		return Math.max(...tasks);
