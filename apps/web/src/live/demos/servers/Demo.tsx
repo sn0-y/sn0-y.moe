@@ -25,6 +25,8 @@ import {
 /** In milliseconds. The dots are timed in the stylesheet to arrive when TRIP is over. */
 const TRIP = 1400;
 const REST = 500;
+/** Persists across Live -> Frozen -> Live toggles on the same page so auto-play happens only once. */
+let autoPlayed = false;
 
 type View = {
 	off: Off;
@@ -78,7 +80,6 @@ export function Demo({ live }: DemoProps) {
 	});
 	const mapRef = useRef<HTMLDivElement>(null);
 	const touched = useRef(false);
-	const played = useRef(false);
 
 	useEffect(() => {
 		if (!tale || advance(tale) === tale) return;
@@ -103,7 +104,7 @@ export function Demo({ live }: DemoProps) {
 		};
 		const maybePlay = () => {
 			if (
-				played.current ||
+				autoPlayed ||
 				touched.current ||
 				!inView ||
 				document.hidden ||
@@ -111,7 +112,7 @@ export function Demo({ live }: DemoProps) {
 			) {
 				return;
 			}
-			played.current = true;
+			autoPlayed = true;
 			cleanup();
 			setView((view) => {
 				if (touched.current || view.tale || view.off.size > 0) return view;

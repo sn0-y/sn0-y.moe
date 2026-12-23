@@ -49,6 +49,11 @@ function startPanelBlend(picker: HTMLElement): Stop {
 		clearLeaving();
 	};
 
+	const readOpacity = (el: HTMLElement, fallback: number): number => {
+		const value = Number.parseFloat(getComputedStyle(el).opacity);
+		return Number.isFinite(value) ? value : fallback;
+	};
+
 	const onChange = (): void => {
 		const next = selectedPanel();
 		if (!next || next === current) return;
@@ -58,20 +63,19 @@ function startPanelBlend(picker: HTMLElement): Stop {
 			clearAll();
 			return;
 		}
-		const prevOpacity = enteringAnim
-			? Number.parseFloat(getComputedStyle(prev).opacity) || 1
-			: 1;
+		const prevStart = readOpacity(prev, 1);
+		const nextStart = leaving === next ? readOpacity(next, 0) : 0;
 		clearAll();
 		leaving = prev;
 		prev.dataset.leaving = "";
 		prev.inert = true;
 		prev.setAttribute("aria-hidden", "true");
-		const out = prev.animate([{ opacity: prevOpacity }, { opacity: 0 }], {
+		const out = prev.animate([{ opacity: prevStart }, { opacity: 0 }], {
 			duration: BLEND_MS,
 			easing: "ease-out",
 			fill: "forwards",
 		});
-		const enter = next.animate([{ opacity: 0 }, { opacity: 1 }], {
+		const enter = next.animate([{ opacity: nextStart }, { opacity: 1 }], {
 			duration: BLEND_MS,
 			easing: "ease-out",
 		});
@@ -107,45 +111,64 @@ function startPanelBlend(picker: HTMLElement): Stop {
 /** Softens each home section heading from cut letters to round ones the first time it enters view. */
 function startHeadingSoften(home: HTMLElement): Stop {
 	const parts = [...home.querySelectorAll<HTMLElement>(".part")];
-	if (parts.length === 0 || reducedMotion()) return () => {};
+	if (parts.length === 0) return () => {};
 
 	const calm = matchMedia("(prefers-reduced-motion: reduce)");
-	const targets = new Map<Element, HTMLElement>();
-	for (const part of parts) {
-		part.dataset.soft = "waiting";
-		targets.set(part.querySelector("h2.s-rule") ?? part, part);
-	}
+	const softened = new WeakSet<HTMLElement>();
+	let observer: IntersectionObserver | undefined;
 
-	const clear = (): void => {
-		observer.disconnect();
-		targets.clear();
+	const stopWatching = (): void => {
+		observer?.disconnect();
+		observer = undefined;
 		for (const part of parts) delete part.dataset.soft;
 	};
 
-	const observer = new IntersectionObserver(
-		(entries) => {
-			for (const entry of entries) {
-				if (!entry.isIntersecting) continue;
-				const part = targets.get(entry.target);
-				if (!part) continue;
-				part.dataset.soft = "done";
-				observer.unobserve(entry.target);
-				targets.delete(entry.target);
+	const startWatching = (skipVisible: boolean): void => {
+		stopWatching();
+		const targets = new Map<Element, HTMLElement>();
+		for (const part of parts) {
+			if (softened.has(part)) continue;
+			const target = part.querySelector("h2.s-rule") ?? part;
+			if (skipVisible) {
+				const rect = target.getBoundingClientRect();
+				if (rect.bottom > 0 && rect.top < innerHeight) {
+					softened.add(part);
+					continue;
+				}
 			}
-		},
-		{ threshold: 0.5 },
-	);
+			part.dataset.soft = "waiting";
+			targets.set(target, part);
+		}
+		if (targets.size === 0) return;
+		const nextObserver = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					const part = targets.get(entry.target);
+					if (!part) continue;
+					softened.add(part);
+					part.dataset.soft = "done";
+					nextObserver.unobserve(entry.target);
+					targets.delete(entry.target);
+				}
+			},
+			{ threshold: 0.5 },
+		);
+		observer = nextObserver;
+		for (const target of targets.keys()) nextObserver.observe(target);
+	};
 
-	for (const target of targets.keys()) observer.observe(target);
+	if (!reducedMotion()) startWatching(false);
 
 	const onCalm = (): void => {
-		if (calm.matches) clear();
+		if (calm.matches) stopWatching();
+		else startWatching(true);
 	};
 	calm.addEventListener("change", onCalm);
 
 	return () => {
 		calm.removeEventListener("change", onCalm);
-		clear();
+		stopWatching();
 	};
 }
 

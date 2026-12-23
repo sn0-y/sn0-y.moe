@@ -159,9 +159,51 @@ test("in Live, project panels crossfade cleanly and keep demo state (FR-16)", as
 		page.locator("[data-leaving], .s-picker__panel[inert]"),
 	).toHaveCount(0);
 
-	// Rapidly switching back and forth and turning Live off mid-blend cleans up completely.
-	await picker(page).getByRole("radio", { name: "Prize draw" }).check();
-	await picker(page).getByRole("radio", { name: "Floe Modmail" }).check();
+	// Rapidly switching back mid-blend resumes opacity smoothly instead of jumping to 0 or 1.
+	await picker(page).getByRole("radio", { name: "Leak tracing" }).check();
+	await expect(leaving).toHaveCount(0);
+	await picker(page).getByRole("radio", { name: "Honeypot" }).check();
+	await page.waitForTimeout(100);
+	await picker(page).getByRole("radio", { name: "Leak tracing" }).check();
+	const reversedStarts = await page.evaluate(() => {
+		const panelStart = (slug: string) => {
+			const panel = document.querySelector(`[data-panel="${slug}"]`);
+			const anim = panel?.getAnimations()[0];
+			const kf =
+				anim?.effect instanceof KeyframeEffect
+					? anim.effect.getKeyframes()[0]
+					: undefined;
+			return kf ? Number(kf.opacity) : null;
+		};
+		return {
+			leak: panelStart("leak-tracing"),
+			honeypot: panelStart("honeypot"),
+		};
+	});
+	expect(reversedStarts.leak ?? 0).toBeGreaterThan(0);
+	expect(reversedStarts.leak ?? 1).toBeLessThan(1);
+	expect(reversedStarts.honeypot ?? 0).toBeGreaterThan(0);
+	expect(reversedStarts.honeypot ?? 1).toBeLessThan(1);
+	await expect(leaving).toHaveCount(0);
+
+	// Immediate back-to-back switch does not flash the incoming panel from 0 up to 1.
+	const quickOut = await page.evaluate(() => {
+		const check = (id: string) => {
+			const radio = document.getElementById(id) as HTMLInputElement;
+			radio.checked = true;
+			radio.dispatchEvent(new Event("change", { bubbles: true }));
+		};
+		check("p-prize-draw");
+		check("p-floe-modmail");
+		const panel = document.querySelector('[data-panel="prize-draw"]');
+		const anim = panel?.getAnimations()[0];
+		const kf =
+			anim?.effect instanceof KeyframeEffect
+				? anim.effect.getKeyframes()[0]
+				: undefined;
+		return kf ? Number(kf.opacity) : null;
+	});
+	expect(quickOut ?? 1).toBeLessThanOrEqual(0.25);
 	await picker(page).getByRole("radio", { name: "Leak tracing" }).check();
 	await mode(page).click();
 	await expect(mode(page)).not.toBeChecked();
@@ -404,6 +446,18 @@ test("servers demo auto-plays once on first view, rests, and does not replay (FR
 	await expect(said).toHaveText(
 		"The address leads straight to the worker that runs it. The control server is never in the way. That worker's own Traefik handles HTTPS and answers.",
 	);
+
+	// Turning Live off and back on on the same page must not replay it either.
+	await mode(page).click();
+	await expect(mode(page)).not.toBeChecked();
+	await settled(page);
+	await goLive(page);
+	await servers.scrollIntoViewIfNeeded();
+	await page.waitForTimeout(400);
+	await expect(said).toHaveText(
+		"Pick something to follow, or press a server to switch it off.",
+	);
+	await expect(servers.locator("line[data-followed]")).toHaveCount(0);
 });
 
 test("servers demo auto-play does not interrupt a visitor who already interacted (FR-16)", async ({
@@ -469,7 +523,7 @@ test("reduced motion keeps every home change immediate and skips server auto-pla
 	).toContain('"SHRP" 0');
 	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 
-	// Switching to reduced motion mid-Live softens any remaining waiting headings immediately.
+	// Switching to reduced motion mid-Live softens waiting headings, and switching back resumes observation.
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.evaluate(() => localStorage.clear());
 	await page.goto("/");
@@ -486,6 +540,29 @@ test("reduced motion keeps every home change immediate and skips server auto-pla
 			.locator("#contact h2.s-rule")
 			.evaluate((el) => getComputedStyle(el).fontVariationSettings),
 	).toContain('"SHRP" 0');
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await expect
+		.poll(() => page.locator("#contact").getAttribute("data-soft"))
+		.toBe("waiting");
+	await page.locator("#contact h2.s-rule").scrollIntoViewIfNeeded();
+	await expect
+		.poll(() => page.locator("#contact").getAttribute("data-soft"))
+		.toBe("done");
+
+	// Starting Live under reduced motion and then enabling motion sets up softening for off-screen headings.
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.evaluate(() => localStorage.clear());
+	await page.goto("/");
+	await goLive(page);
+	expect(await page.locator("#contact").getAttribute("data-soft")).toBeNull();
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await expect
+		.poll(() => page.locator("#contact").getAttribute("data-soft"))
+		.toBe("waiting");
+	await page.locator("#contact h2.s-rule").scrollIntoViewIfNeeded();
+	await expect
+		.poll(() => page.locator("#contact").getAttribute("data-soft"))
+		.toBe("done");
 });
 
 test("Frozen script budget stays at or below 10 KB compressed with marker.ts (NFR-01)", async ({
