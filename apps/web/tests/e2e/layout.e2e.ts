@@ -275,7 +275,7 @@ for (const width of [768, 1440]) {
 	});
 }
 
-for (const width of [320, 390, 768, 1440]) {
+for (const width of [320, 390, 767, 768, 1440]) {
 	test(`fits a ${width}px screen, below the menu and without sideways scrolling`, async ({
 		page,
 	}) => {
@@ -300,15 +300,104 @@ for (const width of [320, 390, 768, 1440]) {
 				.all()) {
 				const box = await control.boundingBox();
 				expect(box?.height).toBeGreaterThanOrEqual(44);
+				expect(box?.width).toBeGreaterThanOrEqual(44);
 				expect(box?.x).toBeGreaterThanOrEqual(0);
 				expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
 			}
 		};
 		await expectFit();
 		if (width < 768) {
-			await page.getByRole("button", { name: "Live and theme" }).click();
+			const opener = page.getByRole("button", { name: "Live and theme" });
+			await opener.click();
 			await expect(page.getByRole("switch")).toHaveCount(2);
+			await expect(
+				page.locator("header").getByText("Work", { exact: true }),
+			).toBeHidden();
 			await expectFit();
+			await page.keyboard.press("Escape");
+			await expect(opener).toHaveAttribute("aria-expanded", "false");
+			await expect(opener).toBeFocused();
+		} else {
+			await expect(
+				page.getByRole("button", { name: "Live and theme" }),
+			).toHaveCount(0);
+			await expect(page.getByRole("switch")).toHaveCount(2);
+		}
+	});
+}
+
+for (const path of ["/", "/work/leak-tracing/"]) {
+	for (const [width, expectedWidth] of [
+		[768, 768 - 2 * (768 * 0.05)],
+		[1440, 1200],
+	] as const) {
+		test(`${path}: menu bars and content share the ${expectedWidth}px spread at ${width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: 844 });
+			await page.goto(path);
+			const menuBox = await page.locator(".s-menu").boundingBox();
+			const leftBar = await page.locator(".s-menu__bar").first().boundingBox();
+			const rightBar = await page.locator(".s-controls").boundingBox();
+			const spreads = await page.locator(".s-spread").all();
+			expect(spreads.length).toBeGreaterThan(0);
+			expect(menuBox?.width ?? 0).toBeCloseTo(expectedWidth, 0);
+			for (const spread of spreads) {
+				const box = await spread.boundingBox();
+				expect(box?.width ?? 0).toBeCloseTo(expectedWidth, 0);
+				expect(Math.abs((menuBox?.x ?? 0) - (box?.x ?? 0))).toBeLessThanOrEqual(
+					1,
+				);
+				expect(Math.abs((leftBar?.x ?? 0) - (box?.x ?? 0))).toBeLessThanOrEqual(
+					1,
+				);
+				expect(
+					Math.abs(
+						(rightBar?.x ?? 0) +
+							(rightBar?.width ?? 0) -
+							((box?.x ?? 0) + (box?.width ?? 0)),
+					),
+				).toBeLessThanOrEqual(1);
+			}
+		});
+	}
+}
+
+for (const width of [320, 767, 768]) {
+	test(`header controls show visible keyboard focus at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		const checkFocus = async () => {
+			const focus = await page.evaluate(() => {
+				const el = document.activeElement;
+				if (!el) return null;
+				const style = getComputedStyle(el);
+				return {
+					tag: el.tagName,
+					outlineStyle: style.outlineStyle,
+					outlineWidth: Number.parseFloat(style.outlineWidth),
+				};
+			});
+			expect(focus?.outlineStyle).not.toBe("none");
+			expect(focus?.outlineWidth ?? 0).toBeGreaterThanOrEqual(2);
+		};
+		await page.keyboard.press("Tab");
+		await checkFocus();
+		for (let i = 0; i < 4; i++) {
+			await page.keyboard.press("Tab");
+			await checkFocus();
+		}
+		if (width < 768) {
+			const opener = page.getByRole("button", { name: "Live and theme" });
+			await expect(opener).toBeFocused();
+			await page.keyboard.press("Enter");
+			await page.keyboard.press("Tab");
+			await checkFocus();
+			await page.keyboard.press("Escape");
+			await expect(opener).toBeFocused();
+			await checkFocus();
 		}
 	});
 }

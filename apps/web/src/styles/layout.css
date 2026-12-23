@@ -1,10 +1,5 @@
-/* What every page shares: the container and the space around a section. Colours, type and controls come
-   from docs/design-system. */
-.wrap {
-	max-width: calc(var(--container) + 2 * var(--space-6));
-	margin-inline: auto;
-	padding-inline: var(--space-4);
-}
+/* What every page shares: the space around a section. Width and gutters come from .s-spread in
+   docs/design-system/components/editorial.css. */
 .part {
 	padding-block: var(--space-7);
 }
@@ -12,9 +7,6 @@
 	max-width: 15em;
 }
 @media (min-width: 768px) {
-	.wrap {
-		padding-inline: var(--space-6);
-	}
 	.part {
 		padding-block: var(--space-8);
 	}

@@ -106,28 +106,128 @@ test("the first screen fits a phone (FR-01)", async ({ page }) => {
 	await page.goto("/");
 	const hero = page.locator("#top");
 	const brand = hero.getByRole("heading", { level: 1, name: "sn0-y" });
+	const standfirst = hero.locator(".standfirst");
+	const breakIce = hero.getByRole("button", { name: "Break the ice" });
+	const plate = hero.locator(".s-plate");
 	const name = hero.getByText("Sheikh Showhanur Rahman, United Arab Emirates");
 	const workLink = page
 		.getByRole("navigation", { name: "Main" })
 		.getByRole("link", { name: "Work" });
+	await expect(standfirst).toHaveText(
+		"I build and run the software that online communities depend on.",
+	);
 	for (const item of [
 		brand,
-		hero.getByText(
-			"I build and run the software that online communities depend on.",
-		),
-		hero.getByRole("button", { name: "Break the ice" }),
+		standfirst,
+		breakIce,
 		workLink,
+		plate,
 		name,
 		page.getByRole("button", { name: "Live and theme" }),
 	]) {
 		await expect(item).toBeInViewport({ ratio: 1 });
 	}
+	expect((await breakIce.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(
+		44,
+	);
+	expect((await workLink.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(
+		44,
+	);
 	const size = (el: Element) =>
 		Number.parseFloat(getComputedStyle(el).fontSize);
 	expect(await name.evaluate(size)).toBeLessThan(await brand.evaluate(size));
 
 	await workLink.click();
 	await expect(picker(page)).toBeInViewport();
+});
+
+for (const width of [320, 390, 767]) {
+	test(`cover stacks the drawing above the type without overlap at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		const menu = await page.locator(".s-menu__bar").first().boundingBox();
+		const plate = await page.locator(".s-plate").boundingBox();
+		const brand = await page.locator("h1.masthead").boundingBox();
+		const standfirst = await page.locator(".standfirst").boundingBox();
+		const breakIce = await page
+			.getByRole("button", { name: "Break the ice" })
+			.boundingBox();
+		const byline = await page.locator(".s-cover__by").boundingBox();
+		const menuBottom = (menu?.y ?? 0) + (menu?.height ?? 0);
+		expect(plate?.y ?? 0).toBeGreaterThanOrEqual(menuBottom);
+		expect((plate?.y ?? 0) + (plate?.height ?? 0)).toBeLessThanOrEqual(
+			(brand?.y ?? 0) + 1,
+		);
+		expect((brand?.y ?? 0) + (brand?.height ?? 0)).toBeLessThanOrEqual(
+			(standfirst?.y ?? 0) + 1,
+		);
+		expect(
+			(standfirst?.y ?? 0) + (standfirst?.height ?? 0),
+		).toBeLessThanOrEqual((breakIce?.y ?? 0) + 1);
+		expect((breakIce?.y ?? 0) + (breakIce?.height ?? 0)).toBeLessThanOrEqual(
+			(byline?.y ?? 0) + 1,
+		);
+		expect(breakIce?.height ?? 0).toBeGreaterThanOrEqual(44);
+	});
+}
+
+for (const width of [768, 1440]) {
+	test(`cover pairs the type and drawing side by side without overlap at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto("/");
+		const textCol = await page
+			.locator(".s-cover__in > div:first-child")
+			.boundingBox();
+		const plate = await page.locator(".s-plate").boundingBox();
+		const brand = await page.locator("h1.masthead").boundingBox();
+		const standfirst = await page.locator(".standfirst").boundingBox();
+		const breakIce = await page
+			.getByRole("button", { name: "Break the ice" })
+			.boundingBox();
+		const byline = await page.locator(".s-cover__by").boundingBox();
+		const textRight = (textCol?.x ?? 0) + (textCol?.width ?? 0);
+		expect(plate?.x ?? 0).toBeGreaterThanOrEqual(textRight - 1);
+		for (const item of [brand, standfirst, breakIce]) {
+			const itemRight = (item?.x ?? 0) + (item?.width ?? 0);
+			expect(itemRight).toBeLessThanOrEqual((plate?.x ?? 0) + 1);
+		}
+		expect((plate?.y ?? 0) + (plate?.height ?? 0)).toBeLessThanOrEqual(
+			(byline?.y ?? 0) + 1,
+		);
+	});
+}
+
+test("editorial drawing and byline mark load as decorative CSS masks", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const masks = await page.evaluate(() => {
+		const plateBefore = getComputedStyle(
+			document.querySelector(".s-plate") as Element,
+			"::before",
+		);
+		const bylineBefore = getComputedStyle(
+			document.querySelector(".s-cover__by") as Element,
+			"::before",
+		);
+		return {
+			plateMask: plateBefore.maskImage,
+			platePointerEvents: plateBefore.pointerEvents,
+			bylineMask: bylineBefore.maskImage,
+		};
+	});
+	expect(masks.plateMask).not.toBe("none");
+	expect(masks.platePointerEvents).toBe("none");
+	expect(masks.bylineMask).not.toBe("none");
+	await expect(
+		page
+			.locator(".s-plate")
+			.locator("a, button, input, select, textarea, [tabindex]"),
+	).toHaveCount(0);
 });
 
 test("says what docs/content.md says, and no more roles or projects", async ({
