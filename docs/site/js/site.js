@@ -11,7 +11,8 @@ const device = matchMedia('(prefers-color-scheme: dark)');
 let stand = null, live = false, busy = false, stop = null;
 let dark = read('theme') ? read('theme') === 'dark' : device.matches;
 
-const mode = one('.s-switch'), theme = one('.s-theme'), note = one('#live-note');
+const mode = one('.s-switch'), theme = one('.s-theme'), note = one('#live-note'), heroNote = one('#hero-live-note');
+const clearNotes = () => { if (note) note.textContent = ''; if (heroNote) heroNote.textContent = ''; };
 function paint() {
   root.dataset.theme = (live ? 'live' : 'frozen') + (dark ? '-dark' : '');
   if (live) stand?.();
@@ -21,18 +22,18 @@ function paint() {
   all('.only-live').forEach((el) => { el.hidden = !live; });
 }
 
-const failed = (error) => { note.textContent = "Live couldn't load. Check your connection and try again."; console.error(error); };
+const failed = (error, target = note) => { if (target) target.textContent = "Live couldn't load. Check your connection and try again."; console.error(error); };
 const turnOff = () => { stop?.(); stop = null; live = false; paint(); };
 
 /** `from` is the control the visitor used. The change spreads from there. */
-async function thaw(from) {
+async function thaw(from, target = note) {
   if (busy || live) return;
-  busy = true; note.textContent = '';
+  busy = true; clearNotes();
   let module, dropped = false;
   const load = import('./live.js').then(async (m) => { if (dropped) return; module = m; await m.prepare(); return m; });
   try {
     await change({ from, load, apply(m) { live = true; paint(); stop = m.start(1600); save('mode', 'live'); } });
-  } catch (error) { dropped = true; module?.forget(); turnOff(); if (error.message !== 'cancelled') failed(error); }
+  } catch (error) { dropped = true; module?.forget(); turnOff(); if (error.message !== 'cancelled') failed(error, target); }
   busy = false;
 }
 async function freeze(from) {
@@ -51,6 +52,14 @@ mode.addEventListener('click', () => (live ? freeze(mode) : thaw(mode)));
 theme.addEventListener('click', () => { dark = !dark; save('theme', dark ? 'dark' : 'light'); paint(); });
 device.addEventListener('change', (e) => { if (!read('theme')) { dark = e.matches; paint(); } });
 one('.s-shards')?.addEventListener('click', (e) => thaw(e.currentTarget));
+one('[data-break-ice]')?.addEventListener('click', async (e) => {
+  const button = e.currentTarget;
+  await thaw(one('.hero .s-shards') ?? button, heroNote ?? note);
+  if (live && (document.activeElement === button || document.activeElement === document.body)) {
+    const target = mode.getClientRects().length ? mode : opener;
+    target?.focus({ preventScroll: true });
+  }
+});
 // The link disappears in Live. Keep keyboard focus at that demo unless the visitor moved on.
 all('[data-go-live]').forEach((button) => button.addEventListener('click', async () => {
   const demo = button.closest('.s-picker__panel, .part')?.querySelector('[data-demo]');

@@ -1,7 +1,6 @@
 # Content
 
-The copy on the approved page, Version 6, 22 December 2026. Change it here first, then on the page.
-Facts marked _confirm_ need the owner's answer before release.
+The approved copy, settled on 23 December 2026 (#7). Change it here first, then on the page.
 
 Clients that may be named: Strinova, Fate Trigger, Game Test Pilot, Ordinary Oddness. Any other is
 "one more under NDA". Partners of the Prize draw event may be named with it: aimdle.gg, the official Valorant
@@ -19,24 +18,24 @@ First screen, Work, Servers, Experience, Contact.
 >
 > _Sheikh Showhanur Rahman, United Arab Emirates_
 
-Button: **See the work**.
+Button: **Break the ice** (shown in Frozen when JavaScript is available; activates Live through the emblem without scrolling).
 
 The switches, **Frozen / Live** and light or dark, are at the top right of every page.
 
 ## Work
 
-> **Game studios use my bots to protect their visual assets.**
+> **I build the tools behind gaming communities.**
 >
 > I work with Strinova, Fate Trigger, Ordinary Oddness, Game Test Pilot and one more under NDA.
 
 | Order | Project | Copy | Demo | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Leak tracing | Every picture is marked for the person who receives it. If it leaks, the mark says who had it. | FR-09 | General technique, never client code |
-| 2 | Playtest access | Staff import the sign-up sheet, chosen testers get their role, and each one collects their own key. | FR-12 | Used for Fate Trigger and Strinova |
-| 3 | Honeypot | Catches hacked accounts that post scams. A trap channel gives them away, and known scam pictures are recognised even after someone changes them. I built it, it is in use, and it will soon run in Game Test Pilot and Ordinary Oddness too. | FR-11 | Own work, inspired by communities the owner has worked for. Change the last sentence when it runs in those two |
-| 4 | Floe Modmail | A support desk for Discord communities, in development. Members write to one bot, staff answer in a ticket inside Discord, and a dashboard keeps every conversation. | FR-08 | Own product. Staff never answer from the dashboard |
-| 5 | Prize draw | A fair draw for a community challenge. Every day you check in is one more ticket, and the result is fixed before the race is shown. | FR-07 | Made for Game Test Pilot and its event partners |
-| 6 | Map Assistant | A map planner for Strinova players. I am its second-highest contributor. This small version is drawn for this site. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
+| 1 | Leak tracing | Each image carries a unique watermark tied to its recipient. If it leaks, the original recipient can be identified. | FR-09 | General technique, never client code |
+| 2 | Playtest access | The bot checks who can join a playtest. Depending on the event, it grants a Discord role, hands out a test account or delivers a personal key. | FR-12 | Used for Fate Trigger and Strinova |
+| 3 | Honeypot | I built a bot that catches compromised accounts through a trap channel and recognises edited copies of known scam images. It's already in use, with Game Test Pilot and Ordinary Oddness next. | FR-11 | Own work, inspired by communities the owner has worked for. Change the last sentence when it runs in those two |
+| 4 | Floe Modmail | I'm building a Discord support desk where members message a bot and staff reply in private tickets. The dashboard keeps the conversation history and staff notes. | FR-08 | Own product. Staff never answer from the dashboard |
+| 5 | Prize draw | Each daily check-in earns one ticket for the shortlist. Once the finalists are chosen, everyone in each race has an equal chance, and the result is set before the carts move. | FR-07 | Made for Game Test Pilot and its event partners |
+| 6 | Map Assistant | I built the drawing tools and image layers that Strinova teams use to plan routes together. Try a smaller version here. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
 
 Under each still: "Go live to use this one."
 Then a link to the project's own page: "More about Leak tracing", and so on.
@@ -47,7 +46,7 @@ The text of each project's own page is under [Project pages](#project-pages).
 
 > **It all runs on servers I look after.**
 >
-> Three of them. I used to join them with a WireGuard mesh I set up by hand. Now each one stands on its own, which is simpler and breaks less.
+> I run three servers. One builds and deploys the software. The other two run it.
 
 | Part | Caption |
 | --- | --- |
@@ -57,13 +56,13 @@ The text of each project's own page is under [Project pages](#project-pages).
 | Backups | S3 storage |
 | GitHub, Visitors, Discord | My code; Open a site; Members and messages |
 
-> One server only deploys. Two run everything. Each worker has its own Docker, its own Traefik and its own firewall, so neither depends on the other.
+> I used to connect the servers through a WireGuard mesh I configured by hand. Now each worker has its own Docker, Traefik and firewall, so it can run independently.
 
 ## Experience
 
 **Freelance software developer**, game studios and communities, since 2025
 
-> I build Discord bots and web apps for game studios and communities, then keep them running on my own servers.
+> I build and host Discord bots and web apps for game studios and their communities.
 
 - For Fate Trigger and Strinova: playtest access
 - For Game Test Pilot: message exports and a prize draw app
@@ -71,7 +70,7 @@ The text of each project's own page is under [Project pages](#project-pages).
 
 **Lead moderator**, Strinova
 
-> I lead moderation in the official Strinova Discord, and build the tools the team uses.
+> I lead moderation on Strinova's official Discord and build the tools our moderators use.
 
 - Wrote Strinova Navigator, the server's open-source bot: events, prize claims, weekly moderator reports and bulk roles
 - Host its support desk and documentation
@@ -79,7 +78,7 @@ The text of each project's own page is under [Project pages](#project-pages).
 
 **Community manager**, Ordinary Oddness
 
-> I set up the game's Discord server and run its community until the full release.
+> I set up the Ordinary Oddness Discord server and manage the community through to launch.
 
 - Built the server from nothing: channels, roles and permissions
 - Wrote and published its rules
@@ -87,7 +86,7 @@ The text of each project's own page is under [Project pages](#project-pages).
 
 **Administrator**, Game Test Pilot
 
-> I look after a community that tests games before they come out: its bots, moderation, events and documentation.
+> I manage bots, moderation, events and documentation for a community that tests games before release.
 
 - Built its playtest access, message export and prize draw tools
 - Set up its documentation site
@@ -141,7 +140,7 @@ the Work table, "Next: Playtest access", and the last one leads back to the firs
 2. **Button.** The chat gets a message with a button, tied to that media ID. The picture itself isn't shown.
 3. **Open.** Another tester presses the button, and the bot queues a watermark job for them.
 4. **Mark.** The job marks their copy with a viewer ID, made for that one person and that one picture.
-5. **Trace.** If the copy turns up outside, the ID leads back to the picture, the person and the time.
+5. **Trace.** If the copy turns up outside, the ID traces it to the picture, its recipient and the time.
 
 **Who needed it**
 
@@ -157,7 +156,7 @@ watermark on it, so it pointed at the wrong person. It forced us to turn attachm
 
 A bot that stands between the person who posts a picture and the people who look at it. Nobody sees a
 picture until they ask for it, and asking is what creates their marked copy. Two people who open the same
-screenshot get two different copies, so a leaked one belongs to exactly one of them.
+screenshot get two different copies, so a leaked copy can be traced back to its recipient.
 
 **One hard decision**
 
@@ -167,9 +166,9 @@ so the bot does one thing, and does it for pictures only.
 
 **What happened next**
 
-Testers can share screenshots again, through the bot, and a leaked one can be traced. Video is still unsolved.
+Testers can share screenshots again, through the bot, and a leaked copy can be traced back to its recipient. Video is still unsolved.
 The demo on this page uses a general technique I wrote for this site, not the one the bot uses. You can mark
-a picture, leak it, and then try to hide who did it.
+a picture for a recipient, edit it, and see whether the mark still identifies whose copy it was.
 
 ### Playtest access
 
@@ -389,7 +388,7 @@ Competitive Strinova players, who want to plan a game with their own team before
 **What was going wrong**
 
 We didn't really have a planner. So a few of us from the community got together to make one, as a web app
-that a team can plan on. It was the first time I had worked on a project with other people.
+that a team can plan on.
 
 **What I built**
 
@@ -406,8 +405,8 @@ my code with one called Pikaso, and built the drawing tools and the picture laye
 **What happened next**
 
 The planner is online, and anyone can use it. The code is public too, under my old name, Mieko Hikari. I
-started on it in September 2024, before AI took over coding, so everything was manual. Every line of it was
-written by hand. The small version on this page is drawn for this site.
+started contributing in September 2024. It was my first team project. The small version on this page is
+drawn for this site.
 
 Links: [Open the real tool](https://strinova.fsltech.cn/),
 [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant)

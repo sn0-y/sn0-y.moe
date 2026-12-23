@@ -891,6 +891,128 @@ test("pressing the emblem starts Live, and it stays out of the tab order", async
 	await expect(page.locator(".s-shards")).not.toHaveAttribute("tabindex");
 });
 
+test("Break the ice activates Live through the emblem without scrolling and restores on Freeze (FR-01, FR-06)", async ({
+	page,
+}) => {
+	for (const [width, focusTarget] of [
+		[1440, () => mode(page)],
+		[390, () => page.getByRole("button", { name: "Live and theme" })],
+	] as const) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		await page.evaluate(() => localStorage.clear());
+		await page.reload();
+		const breakIce = page.getByRole("button", { name: "Break the ice" });
+		await expect(breakIce).toBeVisible();
+		const emblemBox = await page.locator(".hero .s-shards").boundingBox();
+		if (!emblemBox) throw new Error("Hero emblem has no bounding box");
+		await breakIce.focus();
+		await page.keyboard.press("Enter");
+		await expect(page.locator("html.s-changing .s-seam")).toHaveCount(1);
+		const snap = await page.evaluate(() => {
+			const style = getComputedStyle(document.documentElement);
+			const turning = document.querySelector(".s-turning, [data-turning]");
+			return {
+				fromX: Number.parseFloat(style.getPropertyValue("--from-x")),
+				fromY: Number.parseFloat(style.getPropertyValue("--from-y")),
+				overlay: Boolean(turning?.classList.contains("s-turning")),
+				scrollY: window.scrollY,
+			};
+		});
+		expect(snap.scrollY).toBe(0);
+		expect(
+			Math.abs(snap.fromX - (emblemBox.x + emblemBox.width / 2)),
+		).toBeLessThan(4);
+		expect(
+			Math.abs(snap.fromY - (emblemBox.y + emblemBox.height / 2)),
+		).toBeLessThan(4);
+		expect(snap.overlay).toBe(false);
+		await settled(page);
+		await expect(breakIce).toBeHidden();
+		await expect(focusTarget()).toBeFocused();
+		expect(await page.evaluate(() => window.scrollY)).toBe(0);
+		if (width < 768) await focusTarget().click();
+		await expect(mode(page)).toBeChecked();
+		await mode(page).click();
+		await expectFrozen(page);
+		await expect(breakIce).toBeVisible();
+	}
+});
+
+test("Break the ice cancels on Escape, reports load failure, retries, and respects reduced motion (FR-01, FR-06, NFR-03)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const breakIce = page.getByRole("button", { name: "Break the ice" });
+
+	// Escape while loading stays Frozen and keeps focus on Break the ice.
+	let release = () => {};
+	const held = new Promise<void>((done) => {
+		release = done;
+	});
+	await page.route("**/live.*.js", async (route) => {
+		await held;
+		await route.continue();
+	});
+	await breakIce.focus();
+	await page.keyboard.press("Enter");
+	await expect(status(page)).toHaveCount(1);
+	await page.keyboard.press("Escape");
+	await expect(status(page)).toHaveCount(0);
+	await expect(page.getByText(FAILED)).toHaveCount(0);
+	await expectFrozen(page);
+	await expect(breakIce).toBeVisible();
+	await expect(breakIce).toBeFocused();
+	const loaded = page.waitForResponse("**/live.*.js");
+	release();
+	await loaded;
+	await page.waitForTimeout(300);
+	await expectFrozen(page);
+	await page.unroute("**/live.*.js");
+
+	// Fresh page so the ES module loaded above isn't cached before testing abort failure.
+	await page.goto("/");
+	await page.route("**/live.*.js", (route) => route.abort());
+	await breakIce.click();
+	await expect(page.locator("#top").getByText(FAILED)).toBeVisible();
+	await expectFrozen(page);
+	await expect(breakIce).toBeVisible();
+	await expect(breakIce).toBeFocused();
+	await page.unroute("**/live.*.js");
+
+	// Reduced motion changes immediately without scrolling or transition layers.
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	const began = Date.now();
+	await breakIce.click();
+	await expect(mode(page)).toBeChecked();
+	expect(Date.now() - began).toBeLessThan(1000);
+	await expect(page.locator("html.s-changing, .s-seam")).toHaveCount(0);
+	await expect(page.locator("#top").getByText(FAILED)).toHaveCount(0);
+	await expect(breakIce).toBeHidden();
+	await expect(mode(page)).toBeFocused();
+	expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("saved Live opens with Break the ice hidden and restores it on Freeze or failure (FR-01, FR-06)", async ({
+	page,
+}) => {
+	await page.addInitScript(() => localStorage.setItem("mode", "live"));
+	await page.goto("/");
+	const breakIce = page.getByRole("button", { name: "Break the ice" });
+	await expect(mode(page)).toBeChecked();
+	await expect(breakIce).toBeHidden();
+	await mode(page).click();
+	await expectFrozen(page);
+	await expect(breakIce).toBeVisible();
+
+	await page.addInitScript(() => localStorage.setItem("mode", "live"));
+	await page.route("**/live.*.js", (route) => route.abort());
+	await page.goto("/");
+	await expect(page.locator("header").getByText(FAILED)).toBeVisible();
+	await expectFrozen(page);
+	await expect(breakIce).toBeVisible();
+});
+
 test("with reduced motion nothing turns, waits or moves (NFR-03)", async ({
 	page,
 }) => {

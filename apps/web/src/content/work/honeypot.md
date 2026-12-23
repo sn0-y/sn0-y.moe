@@ -1,6 +1,6 @@
 ---
 title: Honeypot
-summary: "Catches hacked accounts that post scams. A trap channel gives them away, and known scam pictures are recognised even after someone changes them. I built it, it is in use, and it will soon run in Game Test Pilot and Ordinary Oddness too."
+summary: "I built a bot that catches compromised accounts through a trap channel and recognises edited copies of known scam images. It's already in use, with Game Test Pilot and Ordinary Oddness next."
 status: live
 order: 3
 facts:

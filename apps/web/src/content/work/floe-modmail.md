@@ -1,6 +1,6 @@
 ---
 title: Floe Modmail
-summary: "A support desk for Discord communities, in development. Members write to one bot, staff answer in a ticket inside Discord, and a dashboard keeps every conversation."
+summary: "I'm building a Discord support desk where members message a bot and staff reply in private tickets. The dashboard keeps the conversation history and staff notes."
 status: in-development
 order: 4
 facts:

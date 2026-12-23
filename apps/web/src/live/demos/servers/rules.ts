@@ -61,7 +61,7 @@ export const LINKS: [PartId, PartId][] = [
 ];
 
 export const STILL =
-	"One server only deploys. Two run everything. Each worker has its own Docker, its own Traefik and its own firewall, so neither depends on the other.";
+	"I used to connect the servers through a WireGuard mesh I configured by hand. Now each worker has its own Docker, Traefik and firewall, so it can run independently.";
 export const HINT =
 	"Pick something to follow, or press a server to switch it off.";
 

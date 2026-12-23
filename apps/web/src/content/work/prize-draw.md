@@ -1,6 +1,6 @@
 ---
 title: Prize draw
-summary: "A fair draw for a community challenge. Every day you check in is one more ticket, and the result is fixed before the race is shown."
+summary: "Each daily check-in earns one ticket for the shortlist. Once the finalists are chosen, everyone in each race has an equal chance, and the result is set before the carts move."
 status: live
 order: 5
 facts:

@@ -30,11 +30,16 @@ const projects = (await getCollection("work"))
 const show = projects
 	.map(({ id }) => `.s-picker:has(#p-${id}:checked) [data-panel="${id}"]`)
 	.join();
+
+const statusLabels: Partial<Record<string, string>> = {
+	"in-development": "In development",
+	"not-in-use": "Not in use yet",
+};
 ---
 
 <section class="part">
 	<h2 class="statement">
-		Game studios use my bots to protect their visual assets.
+		I build the tools behind gaming communities.
 	</h2>
 	<p class="more intro muted">
 		I work with Strinova, Fate Trigger, Ordinary Oddness, Game Test Pilot and
@@ -59,6 +64,9 @@ const show = projects
 			projects.map(({ id, data, Still }) => (
 				<div class="s-picker__panel" data-panel={id}>
 					<h3 class="vh">{data.title}</h3>
+					{statusLabels[data.status] && (
+						<p class="status small muted">{statusLabels[data.status]}</p>
+					)}
 					<p class="what intro">{data.summary}</p>
 					<LiveDemo demo={data.demo}>
 						<Still {...data} />
@@ -88,6 +96,9 @@ const show = projects
 	.more {
 		max-width: var(--measure);
 		margin-top: var(--space-4);
+	}
+	.status {
+		margin-bottom: var(--space-2);
 	}
 	.what {
 		max-width: 34em;

@@ -1,6 +1,6 @@
 ---
 title: Playtest access
-summary: "Staff import the sign-up sheet, chosen testers get their role, and each one collects their own key."
+summary: "The bot checks who can join a playtest. Depending on the event, it grants a Discord role, hands out a test account or delivers a personal key."
 status: live
 order: 2
 facts:

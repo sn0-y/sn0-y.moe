@@ -107,12 +107,19 @@ test("the first screen fits a phone (FR-01)", async ({ page }) => {
 	const hero = page.locator("#top");
 	const brand = hero.getByRole("heading", { level: 1, name: "sn0-y" });
 	const standfirst = hero.locator(".standfirst");
-	const workLink = hero.getByRole("link", { name: "See the work" });
+	const breakIce = hero.getByRole("button", { name: "Break the ice" });
 	const plate = hero.locator(".s-plate");
 	const name = hero.getByText("Sheikh Showhanur Rahman, United Arab Emirates");
+	const workLink = page
+		.getByRole("navigation", { name: "Main" })
+		.getByRole("link", { name: "Work" });
+	await expect(standfirst).toHaveText(
+		"I build and run the software that online communities depend on.",
+	);
 	for (const item of [
 		brand,
 		standfirst,
+		breakIce,
 		workLink,
 		plate,
 		name,
@@ -120,6 +127,9 @@ test("the first screen fits a phone (FR-01)", async ({ page }) => {
 	]) {
 		await expect(item).toBeInViewport({ ratio: 1 });
 	}
+	expect((await breakIce.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(
+		44,
+	);
 	expect((await workLink.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(
 		44,
 	);
@@ -141,8 +151,8 @@ for (const width of [320, 390, 767]) {
 		const plate = await page.locator(".s-plate").boundingBox();
 		const brand = await page.locator("h1.masthead").boundingBox();
 		const standfirst = await page.locator(".standfirst").boundingBox();
-		const workLink = await page
-			.getByRole("link", { name: "See the work" })
+		const breakIce = await page
+			.getByRole("button", { name: "Break the ice" })
 			.boundingBox();
 		const byline = await page.locator(".s-cover__by").boundingBox();
 		const menuBottom = (menu?.y ?? 0) + (menu?.height ?? 0);
@@ -155,11 +165,11 @@ for (const width of [320, 390, 767]) {
 		);
 		expect(
 			(standfirst?.y ?? 0) + (standfirst?.height ?? 0),
-		).toBeLessThanOrEqual((workLink?.y ?? 0) + 1);
-		expect((workLink?.y ?? 0) + (workLink?.height ?? 0)).toBeLessThanOrEqual(
+		).toBeLessThanOrEqual((breakIce?.y ?? 0) + 1);
+		expect((breakIce?.y ?? 0) + (breakIce?.height ?? 0)).toBeLessThanOrEqual(
 			(byline?.y ?? 0) + 1,
 		);
-		expect(workLink?.height ?? 0).toBeGreaterThanOrEqual(44);
+		expect(breakIce?.height ?? 0).toBeGreaterThanOrEqual(44);
 	});
 }
 
@@ -175,13 +185,13 @@ for (const width of [768, 1440]) {
 		const plate = await page.locator(".s-plate").boundingBox();
 		const brand = await page.locator("h1.masthead").boundingBox();
 		const standfirst = await page.locator(".standfirst").boundingBox();
-		const workLink = await page
-			.getByRole("link", { name: "See the work" })
+		const breakIce = await page
+			.getByRole("button", { name: "Break the ice" })
 			.boundingBox();
 		const byline = await page.locator(".s-cover__by").boundingBox();
 		const textRight = (textCol?.x ?? 0) + (textCol?.width ?? 0);
 		expect(plate?.x ?? 0).toBeGreaterThanOrEqual(textRight - 1);
-		for (const item of [brand, standfirst, workLink]) {
+		for (const item of [brand, standfirst, breakIce]) {
 			const itemRight = (item?.x ?? 0) + (item?.width ?? 0);
 			expect(itemRight).toBeLessThanOrEqual((plate?.x ?? 0) + 1);
 		}
@@ -386,6 +396,12 @@ test.describe("without JavaScript (FR-02)", () => {
 			await expect(inside).toBeVisible();
 		}
 		await expect(page.locator("[role=switch]:visible")).toHaveCount(0);
+		await expect(
+			page.getByRole("button", { name: "Break the ice" }),
+		).toBeHidden();
+		await expect(
+			page.locator("button:visible", { hasText: "Break the ice" }),
+		).toHaveCount(0);
 	});
 
 	test("every link leads somewhere", async ({ page }) => {
