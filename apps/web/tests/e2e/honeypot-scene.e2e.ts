@@ -32,6 +32,24 @@ test.describe("Frozen without JavaScript", () => {
 	});
 });
 
+test("Report highlights the same differences as Compare (FR-17)", async ({
+	page,
+}) => {
+	await page.goto(url);
+	const highlights = (selector: string) =>
+		page
+			.locator(`svg.scene ${selector} > rect:not(.paper)`)
+			.evaluateAll((bars) =>
+				bars.map((bar) => bar.matches(".accent, .missing")),
+			);
+	const posted = await highlights('[data-step="Compare"] > g:first-child');
+	expect(posted.filter(Boolean)).toHaveLength(1);
+	expect(await highlights('[data-step="Compare"] > g:last-child')).toEqual(
+		posted,
+	);
+	expect(await highlights('[data-step="Report"]')).toEqual(posted);
+});
+
 test("Live plays through the five drawings (FR-17)", async ({ page }) => {
 	await page.goto(url);
 	await page.getByRole("switch", { name: /^Live/ }).click();

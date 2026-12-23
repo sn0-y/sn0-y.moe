@@ -1,6 +1,7 @@
 ---
 const posted = "1011010010110101";
 const known = "1011010010010101";
+const differences = [...posted].map((bit, i) => bit !== known[i]);
 ---
 <svg class="scene" viewBox="0 0 560 400" aria-hidden="true">
 	<defs>
@@ -44,7 +45,7 @@ const known = "1011010010010101";
 				<text x="392" y="83">Hash</text>
 				{[...bits].map((bit, i) => (
 					<rect x={277 + i * 15} y="-40" width="10" height="80" rx="3"
-						class={posted[i] !== known[i] ? (bit === "1" ? "accent" : "missing") : bit === "1" ? "bit" : "blank"} />
+						class={differences[i] ? (bit === "1" ? "accent" : "missing") : bit === "1" ? "bit" : "blank"} />
 				))}
 			</g>
 		))}
@@ -69,8 +70,8 @@ const known = "1011010010010101";
 		<use href="#hp-picture" transform="translate(383 183) scale(.8) rotate(-8)" />
 		<text x="177" y="274">Posted</text>
 		<text x="383" y="274">Known scam</text>
-		{[...posted].map((bit, i) => (
-			<rect x={106 + i * 22} y="304" width="18" height="17" rx="3" class={bit === known[i] ? "accent" : "blank"} />
+		{differences.map((different, i) => (
+			<rect x={106 + i * 22} y={different ? 297 : 304} width="18" height={different ? 31 : 17} rx="3" class={different ? "accent" : "blank"} />
 		))}
 	</g>
 </svg>
