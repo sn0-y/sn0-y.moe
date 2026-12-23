@@ -352,7 +352,7 @@ if (controls) controls.hidden = false;
 void resumeLive();
 
 for (const names of document.querySelectorAll<HTMLElement>(
-	".s-index .s-picker__names",
+	".s-index .s-picker__names, .steps .s-picker__names",
 )) {
 	startMarker(names);
 }

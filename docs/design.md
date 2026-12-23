@@ -87,7 +87,7 @@ with them, and issue 5 added Playwright.
 | --- | --- |
 | `apps/web/src/pages/index.astro` | Home |
 | `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
-| `apps/web/src/components/scenes/` | The scene of each project: one inline SVG with a state for each step |
+| `apps/web/src/components/scenes/` | The scene of each project: one `<slug>.astro` file auto-discovered by `[slug].astro`, containing one inline SVG with a state for each step |
 | `apps/web/src/components/home/` | The sections of the home page |
 | `apps/web/src/components/stills/` | The still of each demo and of the servers. A demo task replaces its own |
 | `apps/web/src/components/LiveDemo.astro` | Goes around a still that Live replaces: marks it with `data-demo` and adds the "Go live" link and its message |
@@ -96,11 +96,11 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/assets/work/` | Their pictures, except Floe's in `assets/floe` |
 | `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
 | `apps/web/src/scripts/site.ts` | The two switches, and the links from a role to its projects. With the three files below, the only script Frozen loads, plus the small helper Vite adds to fetch Live |
-| `apps/web/src/scripts/change.ts`, `emblem.ts`, `marker.ts` | The change between modes, the emblem in Frozen, and the sliding marker on the project index. Part of the script Frozen loads |
+| `apps/web/src/scripts/change.ts`, `emblem.ts`, `marker.ts` | The change between modes, the emblem in Frozen, and the sliding marker on the project index and project steps. Part of the script Frozen loads |
 | `apps/web/src/live/index.ts` | The Live module: `start()` runs every part of Live and returns a function that stops them |
 | `apps/web/src/live/demos.ts` | Finds each demo's folder, and starts, stops and isolates the demos |
 | `apps/web/src/live/first-screen/` | The ice, the emblem and the clear glass: one file each, their shared loop in `follow.ts` and their movement in `rules.ts` |
-| `apps/web/src/live/movement.ts` | Movement below the first screen, and playing the steps of a scene |
+| `apps/web/src/live/movement.ts`, `steps.ts` | Movement below the first screen, and playing the steps of a scene |
 | `apps/web/src/live/mount.tsx`, `kit.ts` | Shared demo code: a Preact component as a demo module; token values, theme changes and reduced motion |
 | `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts`, its styles and, where it draws, `draw.ts`. The styles are a CSS module, `Demo.module.css`, or `demo.css` for the race. Astro puts them in every page, so keep them short. `<name>` is the `demo` of its project, or `servers` |
 | `apps/web/src/live/demos/placeholder/` | Runs for every demo that isn't built yet. Deleted with the last one |
@@ -163,9 +163,13 @@ A spec sheet you can use, at `/work/<slug>`. Its text is in [content.md](content
 | 5 | Five questions | One `<details>` each. The first starts open | They unfold |
 | 6 | Next project | A link | The same |
 
-A scene is one inline SVG in `components/scenes/`, with a group for each step. The chosen radio button shows
-the group through `:has()`, so it works without JavaScript. It takes its colours from the tokens, so it fits all
-four themes. The steps already say in words what it shows, so it is hidden from screen readers.
+A scene is one self-contained file `apps/web/src/components/scenes/<slug>.astro` matching the project's
+filename in `content/work/`. `[slug].astro` discovers scenes automatically with `import.meta.glob`, so adding
+a scene changes no shared file. Each scene renders one inline `<svg class="scene" viewBox="0 0 560 400" aria-hidden="true">`
+with scoped CSS that uses design tokens, `:global(.open:has(#step-N:checked))` for each step (plus a
+`@supports not selector(:has(*))` fallback showing step 1), and `:global([data-theme^="live"])` for Live
+transitions. The steps already say in words what it shows, so it is hidden from screen readers. When a project
+has no scene file yet, its opening renders the title and summary directly on the ice without an empty frame.
 
 The diagram uses the Picker's method and the questions use Fold, both from the design system, so the
 page needs no JavaScript in Frozen. Without `:has()`, every step's text shows, in order. On phones the

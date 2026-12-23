@@ -12,7 +12,7 @@ const { title, steps, ordered } = Astro.props;
 const folio = (index: number) => String(index + 1).padStart(2, "0");
 ---
 
-<div class="steps">
+<div class="steps" data-steps={ordered ? "" : undefined}>
 	<h2 class="s-rule heading" id="steps-title">{title}</h2>
 	<fieldset
 		class:list={["s-picker__names", ordered ? "s-sequence" : "steps__choices"]}
@@ -49,6 +49,15 @@ const folio = (index: number) => String(index + 1).padStart(2, "0");
 				))
 			}
 		</div>
+		{
+			ordered && (
+				<button
+					class="s-button s-button--quiet label steps__play"
+					type="button"
+					data-play
+				>{"Play the steps"}</button>
+			)
+		}
 	</div>
 </div>
 
@@ -87,11 +96,20 @@ const folio = (index: number) => String(index + 1).padStart(2, "0");
 	.steps__text b {
 		font-weight: 650;
 	}
+	.steps__play {
+		justify-self: start;
+		min-width: 158px;
+	}
+	:global(html:not([data-theme^="live"])) .steps__play,
+	.steps:not([data-play-ready]) .steps__play {
+		display: none;
+	}
 	/* The texts share one place, so choosing a step moves nothing else on the page. */
 	@supports selector(:has(*)) {
 		.steps__text {
 			grid-area: 1 / 1;
 			visibility: hidden;
+			opacity: 0;
 		}
 		.steps__text b {
 			display: none;
@@ -103,6 +121,22 @@ const folio = (index: number) => String(index + 1).padStart(2, "0");
 		.steps:has(#step-5:checked) #step-5-text,
 		.steps:has(#step-6:checked) #step-6-text {
 			visibility: visible;
+			opacity: 1;
+		}
+		:global([data-theme^="live"]) .steps__text {
+			transition:
+				opacity 0.35s ease,
+				visibility 0s linear 0.35s;
+		}
+		:global([data-theme^="live"]) .steps:has(#step-1:checked) #step-1-text,
+		:global([data-theme^="live"]) .steps:has(#step-2:checked) #step-2-text,
+		:global([data-theme^="live"]) .steps:has(#step-3:checked) #step-3-text,
+		:global([data-theme^="live"]) .steps:has(#step-4:checked) #step-4-text,
+		:global([data-theme^="live"]) .steps:has(#step-5:checked) #step-5-text,
+		:global([data-theme^="live"]) .steps:has(#step-6:checked) #step-6-text {
+			transition:
+				opacity 0.35s ease,
+				visibility 0s;
 		}
 	}
 	@media (min-width: 768px) {
@@ -124,7 +158,8 @@ const folio = (index: number) => String(index + 1).padStart(2, "0");
 	/* Without :has() every text shows with its step name, and there is nothing to choose.
 	   Last, so it wins over the row rules above and in editorial.css. */
 	@supports not selector(:has(*)) {
-		.steps fieldset {
+		.steps fieldset,
+		.steps .steps__play {
 			display: none;
 		}
 	}

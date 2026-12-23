@@ -1,0 +1,406 @@
+---
+// Prize draw opening scene (FR-17). Matches docs/site/build-prize-draw.mjs deterministically at build time.
+interface Placement {
+	transform: string;
+	opacity: number;
+}
+
+interface Ticket {
+	id: number;
+	placements: Placement[];
+	hasCart: boolean;
+}
+
+let seed = 11;
+const random = () => {
+	seed = (seed * 16807) % 2147483647;
+	return seed / 2147483647;
+};
+function shuffle<T>(items: T[]): T[] {
+	for (let i = items.length - 1; i > 0; i--) {
+		const j = Math.floor(random() * (i + 1));
+		[items[i], items[j]] = [items[j] as T, items[i] as T];
+	}
+	return items;
+}
+
+const PEOPLE = 40;
+const MINE = 14;
+const W = 560;
+const H = 400;
+
+const at = (x: number, y: number, scale = 1, turn = 0) =>
+	`translate(${Math.round(x)}px,${Math.round(y)}px) rotate(${turn}deg) scale(${scale})`;
+
+const tickets: Ticket[] = Array.from({ length: PEOPLE }, (_, id) => ({
+	id,
+	placements: [],
+	hasCart: false,
+}));
+const put = (
+	ticket: Ticket,
+	step: number,
+	opacity: number,
+	x: number,
+	y: number,
+	scale = 1,
+	turn = 0,
+) => {
+	ticket.placements[step] = { transform: at(x, y, scale, turn), opacity };
+};
+
+// 1 Check in: three messages, and a ticket for each. The last one is the visitor's.
+const messages = [66, 196, 326];
+const messageTurns = [-7, 5, -4];
+const messageNameWidths = [96, 74, 112];
+const messageBarWidths = [78, 54, 66];
+tickets.forEach((ticket, i) => {
+	const m = i === MINE ? 2 : i % 2;
+	put(
+		ticket,
+		1,
+		i === MINE || i < 2 ? 1 : 0,
+		430,
+		messages[m] as number,
+		1.9,
+		messageTurns[m] as number,
+	);
+});
+
+// 2 Count: a pile for each person, as many tickets as days.
+const days = [5, 2, 7, 1, 4, 6];
+const piles: [number, number][] = days.flatMap((n, person) =>
+	Array.from({ length: n }, (_, k): [number, number] => [
+		75 + person * 82,
+		318 - k * 31,
+	]),
+);
+const minePile = piles.splice(5 + 2 + 6, 1)[0];
+let pileIndex = 0;
+tickets.forEach((ticket, i) => {
+	const place = i === MINE ? minePile : piles[pileIndex++];
+	put(
+		ticket,
+		2,
+		place ? 1 : 0,
+		place ? place[0] : 280,
+		place ? place[1] : 180,
+		1.25,
+	);
+});
+
+// 3 Shortlist: 40 of everyone.
+const crowd: [number, number][] = Array.from({ length: 77 }, (_, i) => [
+	40 + (i % 11) * 48,
+	38 + Math.floor(i / 11) * 54,
+]);
+const shortlistOrder = shuffle(crowd.map((_, i) => i));
+tickets.forEach((ticket, i) => {
+	const pos = crowd[shortlistOrder[i] as number] as [number, number];
+	put(ticket, 3, 1, pos[0], pos[1], 1.05);
+});
+const leftOut = shortlistOrder
+	.slice(PEOPLE)
+	.map((i) => crowd[i] as [number, number]);
+
+// 4 Group: five groups of eight.
+const groups: [number, number][] = [
+	[108, 72],
+	[452, 72],
+	[280, 200],
+	[108, 328],
+	[452, 328],
+];
+const lane = (row: number) => 46 + row * 44;
+const seats = shuffle(
+	tickets.map((ticket) => ticket.id).filter((id) => id !== MINE),
+);
+seats.splice(2 * 8 + 3, 0, MINE);
+
+// 5 Roll and 6 Race: the group in the middle runs. Lane by lane, the place each one gets.
+const places = [6, 2, 8, 3, 1, 7, 5, 4];
+const ends = [0, 474, 452, 430, 408, 316, 282, 244, 196];
+seats.forEach((id, n) => {
+	const ticket = tickets[id] as Ticket;
+	const g = Math.floor(n / 8);
+	const k = n % 8;
+	const [x, y] = groups[g] as [number, number];
+	put(
+		ticket,
+		4,
+		1,
+		x - 66 + (k % 4) * 44,
+		y - 18 + Math.floor(k / 4) * 36,
+		1.25,
+	);
+	if (g === 2) {
+		ticket.hasCart = true;
+		put(ticket, 5, 1, 70, lane(k), 1.1);
+		put(ticket, 6, 1, ends[places[k] as number] as number, lane(k) - 9, 0.92);
+	} else {
+		const awayX = x < 280 ? -60 : 620;
+		put(ticket, 5, 0, awayX, y, 0.6);
+		put(ticket, 6, 0, awayX, y, 0.6);
+	}
+});
+
+// Keep the visitor's ticket on top.
+const orderedTickets = [...tickets].sort(
+	(a, b) => Number(a.id === MINE) - Number(b.id === MINE),
+);
+
+const ticketStyle = (ticket: Ticket) => {
+	const vars = [`--i:${ticket.id}`];
+	for (let step = 1; step <= 6; step++) {
+		const place = ticket.placements[step] as Placement;
+		vars.push(`--p${step}:${place.transform}`);
+		vars.push(`--o${step}:${place.opacity}`);
+	}
+	return vars.join(";");
+};
+
+const checkers = Array.from({ length: 32 }, (_, k) => k).filter(
+	(k) => (k + (k >> 1)) % 2 === 0,
+);
+---
+
+<svg class="scene" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+	<g class="k" data-k="1">
+		{
+			messages.map((y, i) => (
+				<>
+					<path class="rail" d={`M298 ${y}H384`} stroke-dasharray="2 7" />
+					<circle class="head" cx="60" cy={y - 30} r="17" />
+					<rect
+						class="bar"
+						x="92"
+						y={y - 50}
+						width={messageNameWidths[i]}
+						height="10"
+						rx="5"
+					/>
+					<rect
+						class="paper"
+						x="92"
+						y={y - 30}
+						width="190"
+						height="82"
+						rx="10"
+					/>
+					<circle class="rail" cx="134" cy={y + 11} r="20" fill="none" />
+					<path
+						class="rail"
+						d={`M134 ${y - 17}V${y - 3}M134 ${y + 25}V${y + 39}M106 ${y + 11}H120M148 ${y + 11}H162`}
+					/>
+					{[0, 1, 2].map((k) => (
+						<rect
+							class="bar"
+							x="180"
+							y={y - 12 + k * 18}
+							width={messageBarWidths[(k + i) % 3]}
+							height="9"
+							rx="4.5"
+						/>
+					))}
+				</>
+			))
+		}
+	</g>
+	<g class="k" data-k="2">
+		<path class="rail" d="M34 338H526" />
+		{
+			days.map((_, i) => (
+				<>
+					<circle class="head" cx={75 + i * 82} cy="357" r="9" />
+					<path class="head" d={`M${59 + i * 82} 386a16 16 0 0 1 32 0Z`} />
+				</>
+			))
+		}
+	</g>
+	<g class="k" data-k="3">
+		{
+			leftOut.map(([x, y]) => (
+				<rect class="pale" x={x - 15} y={y - 10} width="30" height="20" rx="3" />
+			))
+		}
+	</g>
+	<g class="k" data-k="5">
+		{
+			places.map((place, i) => (
+				<>
+					<path
+						class="rail"
+						d={`M100 ${lane(i)}H462`}
+						stroke-dasharray="2 7"
+					/>
+					<text x="494" y={lane(i) + 7}>
+						{place}
+					</text>
+				</>
+			))
+		}
+	</g>
+	<g class="k" data-k="6">
+		{
+			places.map((place, i) => (
+				<>
+					<path class="rail" d={`M20 ${lane(i) + 23}H516`} />
+					<text
+						x="542"
+						y={lane(i) + 9}
+						class={place > 4 ? "muted-text" : undefined}
+					>
+						{place}
+					</text>
+				</>
+			))
+		}
+		{
+			checkers.map((k) => (
+				<rect
+					class="solid"
+					x={366 + (k % 2) * 8}
+					y={18 + (k >> 1) * 22.4}
+					width="8"
+					height="22.4"
+				/>
+			))
+		}
+	</g>
+	{
+		orderedTickets.map((ticket) => (
+			<g class="t" style={ticketStyle(ticket)}>
+				{ticket.hasCart && (
+					<g class="cart">
+						<path class="head" d="M-24 8H24L18 25H-18Z" />
+						<circle class="solid" cx="-11" cy="27" r="5" />
+						<circle class="solid" cx="11" cy="27" r="5" />
+					</g>
+				)}
+				<path
+					class:list={["tk", ticket.id === MINE && "tk--mine"]}
+					d="M-15-10H15V-3.5A3.5 3.5 0 0 0 15 3.5V10H-15V3.5A3.5 3.5 0 0 0-15-3.5Z"
+				/>
+				<path class="tk__cut" d="M6-8V8" />
+			</g>
+		))
+	}
+</svg>
+
+<style>
+	.scene text {
+		font: 700 19px var(--font-sans);
+		fill: var(--ink);
+		text-anchor: middle;
+	}
+	.scene text.muted-text {
+		fill: var(--ink-muted);
+	}
+	.tk {
+		fill: var(--surface);
+		stroke: var(--line-strong);
+		stroke-width: 1.6;
+	}
+	.tk--mine {
+		fill: var(--mark);
+		stroke: var(--mark);
+	}
+	.tk__cut {
+		stroke: var(--line-strong);
+		stroke-width: 1.4;
+		stroke-dasharray: 2.5 2.5;
+	}
+	.tk--mine + .tk__cut {
+		stroke: var(--ground);
+	}
+	.pale {
+		fill: none;
+		stroke: var(--line);
+		stroke-width: 1.4;
+	}
+	.rail {
+		stroke: var(--line-strong);
+		stroke-width: 1.6;
+	}
+	.solid {
+		fill: var(--ink);
+	}
+	.paper {
+		fill: var(--surface);
+		stroke: var(--line-strong);
+		stroke-width: 1.6;
+	}
+	.bar {
+		fill: var(--line);
+	}
+	.head {
+		fill: var(--ink-muted);
+	}
+	.t,
+	.k,
+	.cart {
+		opacity: 0;
+	}
+	.t {
+		transform: var(--p1);
+		opacity: var(--o1);
+	}
+	:global(.open:has(#step-1:checked)) .t {
+		transform: var(--p1);
+		opacity: var(--o1);
+	}
+	:global(.open:has(#step-1:checked)) [data-k="1"] {
+		opacity: 1;
+	}
+	:global(.open:has(#step-2:checked)) .t {
+		transform: var(--p2);
+		opacity: var(--o2);
+	}
+	:global(.open:has(#step-2:checked)) [data-k="2"] {
+		opacity: 1;
+	}
+	:global(.open:has(#step-3:checked)) .t {
+		transform: var(--p3);
+		opacity: var(--o3);
+	}
+	:global(.open:has(#step-3:checked)) [data-k="3"] {
+		opacity: 1;
+	}
+	:global(.open:has(#step-4:checked)) .t {
+		transform: var(--p4);
+		opacity: var(--o4);
+	}
+	:global(.open:has(#step-5:checked)) .t {
+		transform: var(--p5);
+		opacity: var(--o5);
+	}
+	:global(.open:has(#step-5:checked)) [data-k="5"] {
+		opacity: 1;
+	}
+	:global(.open:has(#step-6:checked)) .t {
+		transform: var(--p6);
+		opacity: var(--o6);
+	}
+	:global(.open:has(#step-6:checked)) [data-k="6"] {
+		opacity: 1;
+	}
+	:global(.open:has(#step-6:checked)) .cart {
+		opacity: 1;
+	}
+	@supports not selector(:has(*)) {
+		[data-k="1"] {
+			opacity: 1;
+		}
+	}
+	:global([data-theme^="live"]) .t {
+		transition:
+			transform 0.8s cubic-bezier(0.5, 0, 0.15, 1) calc(var(--i) * 7ms),
+			opacity 0.4s ease calc(var(--i) * 7ms);
+	}
+	:global([data-theme^="live"]) .k {
+		transition: opacity 0.35s ease;
+	}
+	:global([data-theme^="live"]) .cart {
+		transition: opacity 0.4s ease 0.25s;
+	}
+</style>

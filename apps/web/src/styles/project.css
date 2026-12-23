@@ -1,5 +1,4 @@
-/* Editorial project sheet layout aligned with docs/site/prize-draw.html (#70, #73).
-   Scene graphics and Live playback/motion belong to #57. */
+/* Editorial project sheet layout aligned with docs/site/prize-draw.html (#57, #70, #73). */
 
 .sheet {
 	padding-bottom: var(--section-gap);
@@ -14,7 +13,16 @@
 .open {
 	position: relative;
 	isolation: isolate;
+	overflow-x: clip;
 	padding-top: clamp(90px, 10vw, 144px);
+}
+
+.scene {
+	display: block;
+	width: min(100%, 560px);
+	margin-inline: auto;
+	height: auto;
+	overflow: visible;
 }
 
 .open .s-ice {
