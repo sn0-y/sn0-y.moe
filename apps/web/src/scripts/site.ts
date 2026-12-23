@@ -1,5 +1,6 @@
-// The only script a Frozen page loads, with change.ts. It runs the two switches and loads Live when asked.
+// The only script a Frozen page loads, with change.ts and emblem.ts. It runs the two switches and loads Live when asked.
 import { Cancelled, change } from "./change";
+import { mend, startLean } from "./emblem";
 
 type LiveModule = typeof import("../live");
 
@@ -54,6 +55,7 @@ function setFailed(failed: boolean): void {
 	}
 }
 
+const wakeEmblem = startLean();
 let chosen = savedTheme();
 let live = false;
 let wanted = false;
@@ -81,10 +83,11 @@ function paint(): void {
 	)) {
 		el.hidden = live;
 	}
+	wakeEmblem();
 }
 
 function turnOff(): void {
-	stopLive?.();
+	if (stopLive) mend(stopLive);
 	stopLive = undefined;
 	live = false;
 	paint();
@@ -233,6 +236,8 @@ function requestMode(
 		return;
 	}
 	void sync();
+	// The emblem has begun to turn, so it stands up straight.
+	wakeEmblem();
 }
 
 /** Live was saved on an earlier visit: keep Live colours from first paint, with no loading screen. */
