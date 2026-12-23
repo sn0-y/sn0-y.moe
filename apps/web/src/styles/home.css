@@ -1,0 +1,30 @@
+/* Home sections below the cover, matching docs/site/site.css without changing project pages (#73). */
+.home {
+	padding-bottom: var(--section-gap);
+}
+.home .part {
+	margin-top: var(--section-gap);
+	padding-block: 0;
+}
+.home .part__intro,
+.home .closing {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-5);
+	align-items: center;
+}
+.home .part__intro {
+	margin-bottom: clamp(24px, 4vw, 64px);
+}
+.home .part__intro .intro {
+	max-width: var(--measure);
+	overflow-wrap: anywhere;
+	text-wrap: pretty;
+}
+@media (min-width: 768px) {
+	.home .part__intro,
+	.home .closing {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		gap: 8%;
+	}
+}

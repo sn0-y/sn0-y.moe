@@ -78,9 +78,9 @@ const rows = await Promise.all(
 );
 ---
 
-<section class="part record" id="experience">
-	<h2 class="title">Experience</h2>
-	<div class="rows">
+<section class="part" id="experience">
+	<h2 class="s-rule heading">Experience</h2>
+	<div>
 		{
 			rows.map(({ title, place, summary, facts, work }) => (
 				<details class="s-fold">
@@ -113,20 +113,3 @@ const rows = await Promise.all(
 		}
 	</div>
 </section>
-
-<style>
-	.record {
-		display: grid;
-		gap: 12px;
-	}
-	@media (min-width: 900px) {
-		.record {
-			grid-template-columns: 260px minmax(0, 1fr);
-			gap: 72px;
-		}
-		/* Lines the first role up with the title. */
-		.rows {
-			margin-top: -14px;
-		}
-	}
-</style>
