@@ -429,7 +429,7 @@ test("all six projects keep links, status, Live demos and state, and Servers wor
 		await expect(panel.getByRole("button", { name: "Go live" })).toBeVisible();
 		await expect(
 			panel.getByRole("link", { name: `More about ${title}` }),
-		).toHaveAttribute("href", `/work/${slugs[i]}`);
+		).toHaveAttribute("href", `/work/${slugs[i]}/`);
 		if (title === "Floe Modmail") {
 			await expect(panel).toContainText("In development");
 		}

@@ -53,6 +53,17 @@ const imageUrl = new URL(image.src, Astro.site);
 		<link rel="icon" href={pngIcon} sizes="32x32" />
 		<link rel="apple-touch-icon" href={touchIcon} />
 		<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+		{
+			/* Blends one page into the next, where the browser can (FR-16). Inline, because Chrome decides
+			   before a linked stylesheet has loaded and would sometimes change the page at once. */
+		}
+		<style is:inline>
+			@media (prefers-reduced-motion: no-preference) {
+				@view-transition {
+					navigation: auto;
+				}
+			}
+		</style>
 		<script is:inline>
 			// Runs before anything is drawn, so a saved mode or theme never flashes another.
 			(() => {
