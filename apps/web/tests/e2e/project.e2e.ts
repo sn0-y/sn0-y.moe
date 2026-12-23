@@ -838,6 +838,46 @@ test("Play the steps advances, restarts, stops on user actions or tab hide, and 
 	expect(await checkedIndex()).toBe(0);
 });
 
+test("Play the steps stays hidden in saved Live until the Live module has loaded (FR-17, #86)", async ({
+	page,
+}) => {
+	await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+	await page.addInitScript(() => {
+		localStorage.setItem("mode", "live");
+	});
+	let release = () => {};
+	const held = new Promise<void>((done) => {
+		release = done;
+	});
+	let sawLiveChunk = false;
+	await page.route("**/live.*.js", async (route) => {
+		sawLiveChunk = true;
+		await held;
+		await route.continue();
+	});
+
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto("/work/prize-draw/");
+
+		const steps = page.locator("[data-steps]");
+		const play = page.locator("[data-play]");
+		await expect(page.locator("html")).toHaveAttribute("data-theme", "live");
+		await expect.poll(() => sawLiveChunk).toBe(true);
+		await expect(steps).not.toHaveAttribute("data-play-ready", "");
+		await expect(play).toBeHidden();
+
+		release();
+		await expect(steps).toHaveAttribute("data-play-ready", "");
+		await expect(play).toBeVisible();
+		await play.click();
+		await expect(play).toHaveText("Stop");
+		await expect(page.getByRole("radio").nth(1)).toBeChecked();
+	} finally {
+		release();
+	}
+});
+
 test("opening ice parts in Live on project pages and restores Frozen DOM on stop (FR-15, NFR-03)", async ({
 	page,
 }) => {

@@ -100,7 +100,8 @@ const folio = (index: number) => String(index + 1).padStart(2, "0");
 		justify-self: start;
 		min-width: 158px;
 	}
-	:global(html:not([data-theme^="live"])) .steps__play {
+	:global(html:not([data-theme^="live"])) .steps__play,
+	.steps:not([data-play-ready]) .steps__play {
 		display: none;
 	}
 	/* The texts share one place, so choosing a step moves nothing else on the page. */

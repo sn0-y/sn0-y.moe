@@ -92,9 +92,11 @@ function startStepPlayer(el: HTMLElement): Stop {
 	el.addEventListener("change", onChange);
 	el.addEventListener("click", onClick);
 	document.addEventListener("visibilitychange", onVisibilityChange);
+	el.dataset.playReady = "";
 
 	return () => {
 		stop();
+		delete el.dataset.playReady;
 		button.removeEventListener("click", onPress);
 		el.removeEventListener("change", onChange);
 		el.removeEventListener("click", onClick);
