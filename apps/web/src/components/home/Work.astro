@@ -62,7 +62,9 @@ const statusLabels: Partial<Record<string, string>> = {
 							id={`p-${id}`}
 							checked={i === 0}
 						/>
-						<span class="choice">{data.title}</span>
+						<span class="choice" style={`--page-title: title-${id}`}>
+							{data.title}
+						</span>
 					</label>
 				))
 			}
@@ -80,7 +82,7 @@ const statusLabels: Partial<Record<string, string>> = {
 							<Still {...data} />
 						</LiveDemo>
 						<p class="links">
-							<a class="s-link s-link--block" href={`/work/${id}`}>
+							<a class="s-link s-link--block" href={`/work/${id}/`}>
 								More about {data.title}
 							</a>
 							{data.links

@@ -148,6 +148,12 @@
 	color: var(--link);
 }
 
+/* As wide as its words, like the title it becomes on the next page. */
+.next__title {
+	display: block;
+	width: fit-content;
+}
+
 .next .s-rule {
 	margin-bottom: var(--space-5);
 }

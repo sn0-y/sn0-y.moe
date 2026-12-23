@@ -15,3 +15,17 @@
 .part--first {
 	padding-top: 112px;
 }
+/* From page to page, where the browser can (FR-16). The rule that turns it on is in the head of Layout.astro.
+   Each title is named after its own project, so only the same project's title is carried across: the chosen
+   name on the home page, the title of a project page and the link to the next one. A change of mode on one
+   page leaves them out. */
+@media (prefers-reduced-motion: no-preference) {
+	:root:not(.s-changing)
+		:is(.s-index :checked + .choice, .open__title, .next__title) {
+		view-transition-name: var(--page-title);
+	}
+	/* The page can be used while the two blend. */
+	:root:not(.s-changing)::view-transition {
+		pointer-events: none;
+	}
+}
