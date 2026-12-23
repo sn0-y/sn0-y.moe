@@ -114,7 +114,7 @@ test.describe("without JavaScript (FR-02, FR-03)", () => {
 				await expect(page.locator("[data-play]")).toHaveCount(0);
 			}
 
-			if (project.slug === "prize-draw") {
+			if (["prize-draw", "playtest-access"].includes(project.slug)) {
 				await expect(page.locator("svg.scene")).toHaveCount(1);
 				await expect(page.locator("svg.scene")).toHaveAttribute(
 					"aria-hidden",

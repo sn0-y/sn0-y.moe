@@ -1,0 +1,328 @@
+---
+// Playtest access opening scene (FR-17): the same people under three rules for who gets what.
+// The versions are there to compare, so nothing in the drawing puts them in an order.
+interface Place {
+	x: number;
+	y: number;
+	scale?: number;
+	shown?: boolean;
+}
+
+/** One place for each version. */
+type Places = [Place, Place, Place];
+
+const PEOPLE = 6;
+const ME = 3;
+const people = Array.from({ length: PEOPLE }, (_, i) => i);
+// One fewer than the people, so the pool runs out.
+const gifts = people.slice(0, -1);
+
+const style = (index: number, places: Places) =>
+	[
+		`--i:${index}`,
+		...places.flatMap(({ x, y, scale = 1, shown = true }, v) => [
+			`--p${v + 1}:translate(${x}px,${y}px) scale(${scale})`,
+			`--o${v + 1}:${shown ? 1 : 0}`,
+		]),
+	].join(";");
+
+// Member list: the visitor is level with their row. The other person is level with none.
+const listRow = (row: number) => 80 + row * 48;
+const nameWidths = [66, 58, 78, 50, 70, 60];
+const MY_ROW = 1;
+const strangerY = 296;
+const channels = [
+	{ y: 128, width: 58 },
+	{ y: 168, width: 44 },
+	{ y: 208, width: 52 },
+];
+
+// First come, first served: a line of people under the pool.
+const queueX = (i: number) => 65 + i * 86;
+const POOL_Y = 82;
+
+// Matched in advance: which row holds each person's key.
+const pairY = (row: number) => 48 + row * 76;
+const keyRow = [2, 0, 4, 1, 3];
+const keyY = (i: number) => pairY(keyRow[i] as number);
+
+const personPlaces = (i: number): Places => [
+	i === ME
+		? { x: 58, y: listRow(MY_ROW), scale: 1.3 }
+		: { x: 58, y: strangerY, scale: 1.3, shown: i === PEOPLE - 1 },
+	{ x: queueX(i), y: 306, scale: 1.3 },
+	{ x: 484, y: pairY(Math.min(i, 4)), scale: 1.2, shown: i < PEOPLE - 1 },
+];
+const giftPlaces = (i: number): Places => [
+	// Out of sight in the pool, so in Live they leave it when that version is chosen.
+	{ x: queueX(i), y: POOL_Y, shown: false },
+	{ x: queueX(i), y: 228 },
+	i === ME ? { x: 414, y: pairY(i) } : { x: 76, y: keyY(i) },
+];
+---
+
+<svg class="scene" viewBox="0 0 560 400" aria-hidden="true">
+	<g class="k" data-k="1">
+		<path class="rail rail--mine" d={`M88 ${listRow(MY_ROW)}H420`} />
+		<path class="rail" d={`M88 ${strangerY}H142`} stroke-dasharray="2 7" />
+		<path class="rail" d={`M146 ${strangerY - 6}l12 12m0 -12l-12 12`} />
+		<rect class="paper" x="168" y="44" width="150" height="312" rx="12" />
+		{
+			nameWidths.map((width, row) => (
+				<>
+					<circle class="head" cx="192" cy={listRow(row)} r="7" />
+					<rect
+						class="bar"
+						x="208"
+						y={listRow(row) - 5}
+						width={width}
+						height="10"
+						rx="5"
+					/>
+				</>
+			))
+		}
+		<rect
+			class="match"
+			x="176"
+			y={listRow(MY_ROW) - 19}
+			width="134"
+			height="38"
+			rx="9"
+		/>
+		<path class="tick" d={`M284 ${listRow(MY_ROW)}l5 6l10 -12`} />
+		<rect class="paper" x="420" y="44" width="120" height="194" rx="12" />
+		<path class="tick" d="M472 78V71a8 8 0 0 1 15.5 -2.6" />
+		<rect class="solid" x="468" y="78" width="24" height="18" rx="4" />
+		{
+			channels.map(({ y, width }) => (
+				<>
+					<path
+						class="rail"
+						d={`M439 ${y - 8}l-3 16M448 ${y - 8}l-3 16M434 ${y - 3}h16M433 ${y + 3}h16`}
+					/>
+					<rect
+						class="bar"
+						x="462"
+						y={y - 5}
+						width={width}
+						height="10"
+						rx="5"
+					/>
+				</>
+			))
+		}
+		<g class="role">
+			<rect
+				class="solid"
+				x="336"
+				y={listRow(MY_ROW) - 14}
+				width="66"
+				height="28"
+				rx="14"
+			/>
+			<circle class="cut" cx="351" cy={listRow(MY_ROW)} r="5" />
+			<rect
+				class="cut"
+				x="362"
+				y={listRow(MY_ROW) - 4}
+				width="28"
+				height="8"
+				rx="4"
+			/>
+		</g>
+	</g>
+	<g class="k" data-k="2">
+		<rect class="paper" x="22" y="42" width="430" height="80" rx="12" />
+		{
+			gifts.map((i) => (
+				<>
+					<rect
+						class="empty"
+						x={queueX(i) - 30}
+						y={POOL_Y - 20}
+						width="60"
+						height="40"
+						rx="6"
+					/>
+					<path
+						class:list={["rail", i === ME && "rail--mine"]}
+						d={`M${queueX(i)} 122V206`}
+						stroke-dasharray={i === ME ? undefined : "2 7"}
+					/>
+				</>
+			))
+		}
+		<path class="rail" d="M22 346H538" />
+	</g>
+	<g class="k" data-k="3">
+		{
+			gifts.map((i) => (
+				<>
+					<rect
+						class={i === ME ? "empty" : "paper"}
+						x="38"
+						y={keyY(i) - 24}
+						width="76"
+						height="48"
+						rx="9"
+					/>
+					<path
+						class:list={["rail", i === ME && "rail--mine"]}
+						d={`M114 ${keyY(i)}C250 ${keyY(i)} 250 ${pairY(i)} ${i === ME ? 382 : 452} ${pairY(i)}`}
+						stroke-dasharray={i === ME ? undefined : "2 7"}
+					/>
+				</>
+			))
+		}
+	</g>
+	{
+		people.map((i) => (
+			<g
+				class:list={["t", "person", i === ME && "mine"]}
+				style={style(i, personPlaces(i))}
+			>
+				<circle cx="0" cy="-11" r="10" />
+				<path d="M-18 21a18 18 0 0 1 36 0Z" />
+			</g>
+		))
+	}
+	{
+		gifts.map((i) => (
+			<g
+				class:list={["t", "gift", i === ME && "mine"]}
+				style={style(i, giftPlaces(i))}
+			>
+				<g class="account">
+					<rect class="gift__body" x="-30" y="-20" width="60" height="40" rx="6" />
+					<circle class="gift__ink" cx="-15" cy="-4" r="5" />
+					<path class="gift__ink" d="M-24 11a9 9 0 0 1 18 0Z" />
+					<rect class="gift__ink" x="2" y="-8" width="20" height="5" rx="2.5" />
+					<rect class="gift__ink" x="2" y="3" width="14" height="5" rx="2.5" />
+				</g>
+				<path
+					class="key"
+					d="M-6 0a9 9 0 1 0 -18 0a9 9 0 1 0 18 0H24V8M15 0V7"
+				/>
+			</g>
+		))
+	}
+</svg>
+
+<style>
+	.rail,
+	.match,
+	.tick,
+	.key {
+		fill: none;
+		stroke: var(--line-strong);
+		stroke-width: 1.6;
+	}
+	.rail--mine,
+	.match,
+	.tick,
+	.mine .key {
+		stroke: var(--mark);
+		stroke-width: 2.4;
+	}
+	.tick,
+	.key {
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.key {
+		stroke-width: 3;
+	}
+	.mine .key {
+		stroke-width: 4;
+	}
+	.paper,
+	.gift__body {
+		fill: var(--surface);
+		stroke: var(--line-strong);
+		stroke-width: 1.6;
+	}
+	.empty {
+		fill: none;
+		stroke: var(--line-strong);
+		stroke-width: 1.4;
+		stroke-dasharray: 4 4;
+	}
+	/* --line is too faint for this in the dark themes. */
+	.bar {
+		fill: var(--line-strong);
+		opacity: 0.6;
+	}
+	.head,
+	.person,
+	.gift__ink {
+		fill: var(--ink-muted);
+	}
+	.solid,
+	.person.mine,
+	.mine .gift__body {
+		fill: var(--mark);
+	}
+	.mine .gift__body {
+		stroke: var(--mark);
+	}
+	.cut,
+	.mine .gift__ink {
+		fill: var(--ground);
+	}
+	.k,
+	.account,
+	.key {
+		opacity: 0;
+	}
+	.t {
+		transform: var(--p1);
+		opacity: var(--o1);
+	}
+	.role {
+		transform: translateX(-52px);
+	}
+	:global(.open:has(#step-1:checked)) [data-k="1"],
+	:global(.open:has(#step-2:checked)) [data-k="2"],
+	:global(.open:has(#step-3:checked)) [data-k="3"],
+	:global(.open:has(#step-2:checked)) .account,
+	:global(.open:has(#step-3:checked)) .key {
+		opacity: 1;
+	}
+	:global(.open:has(#step-1:checked)) .role {
+		transform: none;
+	}
+	:global(.open:has(#step-2:checked)) .t {
+		transform: var(--p2);
+		opacity: var(--o2);
+	}
+	:global(.open:has(#step-3:checked)) .t {
+		transform: var(--p3);
+		opacity: var(--o3);
+	}
+	@supports not selector(:has(*)) {
+		[data-k="1"] {
+			opacity: 1;
+		}
+		.role {
+			transform: none;
+		}
+	}
+	:global([data-theme^="live"]) .t {
+		transition:
+			transform 0.8s cubic-bezier(0.5, 0, 0.15, 1) calc(var(--i) * 40ms),
+			opacity 0.4s ease;
+	}
+	/* One account after another, as people ask. */
+	:global([data-theme^="live"] .open:has(#step-2:checked)) .gift {
+		transition-delay: calc(250ms + var(--i) * 220ms), 0s;
+	}
+	:global([data-theme^="live"]) .role {
+		transition: transform 0.6s cubic-bezier(0.5, 0, 0.15, 1) 0.2s;
+	}
+	:global([data-theme^="live"]) .k,
+	:global([data-theme^="live"]) .account,
+	:global([data-theme^="live"]) .key {
+		transition: opacity 0.35s ease;
+	}
+</style>
