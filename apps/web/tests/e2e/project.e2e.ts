@@ -1,5 +1,5 @@
 import { gzipSync } from "node:zlib";
-import { expect, type Route, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
 import { isFrozenScript } from "./frozen";
 
 interface ProjectSpec {
@@ -114,7 +114,9 @@ test.describe("without JavaScript (FR-02, FR-03)", () => {
 				await expect(page.locator("[data-play]")).toHaveCount(0);
 			}
 
-			if (["prize-draw", "playtest-access"].includes(project.slug)) {
+			if (
+				["prize-draw", "playtest-access", "floe-modmail"].includes(project.slug)
+			) {
 				await expect(page.locator("svg.scene")).toHaveCount(1);
 				await expect(page.locator("svg.scene")).toHaveAttribute(
 					"aria-hidden",
@@ -139,6 +141,8 @@ test.describe("without JavaScript (FR-02, FR-03)", () => {
 			const expectedCarts = [0, 0, 0, 0, 0, 8];
 			for (const [chosen, step] of steps.entries()) {
 				await step.check();
+				if (project.slug === "floe-modmail")
+					await expectFloeStage(page, chosen);
 				for (let i = 0; i < steps.length; i++) {
 					await expect(texts.nth(i)).toBeVisible({ visible: i === chosen });
 					await expect(texts.nth(i).locator("b")).toBeHidden();
@@ -1210,4 +1214,67 @@ test("Prize draw first load stays under 200 KB and scrolling causes no long task
 	const all = [await longest()];
 	while (Math.min(...all) >= 50 && all.length < 3) all.push(await longest());
 	expect(Math.min(...all)).toBeLessThan(50);
+});
+
+async function expectFloeStage(page: Page, chosen: number) {
+	const labels = [
+		["Member", "Bot"],
+		["Member", "API"],
+		["Member", "Bot", "Discord", "Staff reply"],
+		["Dashboard", "Staff notes"],
+	];
+	const stages = page.locator("svg.scene .stage");
+	await expect(stages).toHaveCount(labels.length);
+	for (const [index, expected] of labels.entries()) {
+		await expect(stages.nth(index)).toHaveCSS(
+			"opacity",
+			index === chosen ? "1" : "0",
+		);
+		if (index === chosen)
+			await expect(stages.nth(index).locator("text")).toHaveText(expected);
+	}
+}
+
+test("Floe Modmail plays the four stages and changes immediately with reduced motion", async ({
+	page,
+}) => {
+	await page.goto("/work/floe-modmail/");
+	const first = page.locator("svg.scene .write");
+	await expect(first).toHaveCSS("transition-duration", "0s");
+	await page.getByRole("switch", { name: /^Live/ }).click();
+	await expect(page.locator("html:not(.s-changing)")).toHaveAttribute(
+		"data-theme",
+		"live",
+	);
+	await expect(first).not.toHaveCSS("transition-duration", "0s");
+	const played = await page.evaluateHandle(() => {
+		const steps: string[] = [];
+		document
+			.querySelectorAll<HTMLInputElement>('input[name="step"]')
+			.forEach((radio) => {
+				radio.addEventListener("change", () => steps.push(radio.id));
+			});
+		return steps;
+	});
+	await page.locator("[data-play]").click();
+	await expect(page.getByRole("radio").last()).toBeChecked();
+	await expectFloeStage(page, 3);
+	expect(await played.jsonValue()).toEqual(["step-2", "step-3", "step-4"]);
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect(first).toHaveCSS("transition-duration", "0s");
+	await page.getByRole("radio").first().check();
+	await expectFloeStage(page, 0);
+});
+
+test("Floe Modmail first load stays under 200 KB", async ({ page }) => {
+	const cdp = await page.context().newCDPSession(page);
+	let bytes = 0;
+	await cdp.send("Network.enable");
+	cdp.on("Network.loadingFinished", (event) => {
+		bytes += event.encodedDataLength;
+	});
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/work/floe-modmail/", { waitUntil: "networkidle" });
+	expect(bytes).toBeGreaterThan(10_000);
+	expect(bytes).toBeLessThan(200_000);
 });
