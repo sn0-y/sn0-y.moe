@@ -95,8 +95,8 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/content/work/*.md` | Project text and metadata |
 | `apps/web/src/assets/work/` | Their pictures, except Floe's in `assets/floe` |
 | `apps/web/src/styles/` | Page styles. Tokens and components are imported from `docs/design-system` |
-| `apps/web/src/scripts/site.ts` | The two switches, and the links from a role to its projects. With the two files below, the only script Frozen loads, plus the small helper Vite adds to fetch Live |
-| `apps/web/src/scripts/change.ts`, `emblem.ts` | The change between modes, and the emblem in Frozen. Part of the script Frozen loads |
+| `apps/web/src/scripts/site.ts` | The two switches, and the links from a role to its projects. With the three files below, the only script Frozen loads, plus the small helper Vite adds to fetch Live |
+| `apps/web/src/scripts/change.ts`, `emblem.ts`, `marker.ts` | The change between modes, the emblem in Frozen, and the sliding marker on the project index. Part of the script Frozen loads |
 | `apps/web/src/live/index.ts` | The Live module: `start()` runs every part of Live and returns a function that stops them |
 | `apps/web/src/live/demos.ts` | Finds each demo's folder, and starts, stops and isolates the demos |
 | `apps/web/src/live/first-screen/` | The ice, the emblem and the clear glass: one file each, their shared loop in `follow.ts` and their movement in `rules.ts` |

@@ -69,6 +69,7 @@ type Path = { from: PartId; to: PartId; refused?: boolean };
 /** A step without a path is where the story stops, because a server is off. */
 export type Step = { words: string; path?: Path };
 export type StoryId = "push" | "visit" | "message" | "breakIn" | "backup";
+export const FIRST_STORY: StoryId = "visit";
 
 export const STORIES: Record<
 	StoryId,

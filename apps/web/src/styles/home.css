@@ -28,3 +28,15 @@
 		gap: 8%;
 	}
 }
+/* In Live, section headings soften from cut letters to round ones as they come into view (FR-16). */
+@media (prefers-reduced-motion: no-preference) {
+	[data-theme^="live"] .home .part[data-soft] :is(h2.s-rule, .deck, .display) {
+		transition: font-variation-settings 700ms ease-out;
+	}
+	[data-theme^="live"]
+		.home
+		.part[data-soft="waiting"]
+		:is(h2.s-rule, .deck, .display) {
+		font-variation-settings: "SHRP" 100;
+	}
+}

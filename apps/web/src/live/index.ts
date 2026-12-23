@@ -3,6 +3,7 @@ import { startDeep } from "./deep";
 import { startDemos } from "./demos";
 import { extra, restFirstScreen, startPreparedIce } from "./first-screen";
 import { reducedMotion } from "./kit";
+import { startHomeMovement } from "./movement";
 import { type Stop, startAll } from "./parts";
 
 let prepared: Stop | undefined;
@@ -35,6 +36,7 @@ export function start(later = 0): Stop {
 			ice ? () => ice : startPreparedIce,
 			...restFirstScreen,
 			extra(startDeep),
+			extra(startHomeMovement),
 		]);
 	} catch (error) {
 		ice?.();
