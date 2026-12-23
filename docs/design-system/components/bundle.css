@@ -129,13 +129,29 @@ ul{list-style:none}
 .s-shards svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 18px var(--drop))}
 .f-l{fill:var(--facet-light)}.f-m{fill:var(--facet)}.f-d{fill:var(--facet-deep)}.f-e{fill:none;stroke:var(--facet-edge);stroke-width:4;stroke-linejoin:round}.f-0{fill:var(--ground)}
 
-/* Loading: the emblem turns while Live loads */
-.s-loading{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--ground);animation:s-in .25s ease-out;transition:opacity var(--duration-thaw) ease-in}
-.s-loading svg{width:132px;height:132px;overflow:visible;animation:s-turn var(--duration-turn) cubic-bezier(.5,.1,.5,.9) infinite;transition:scale var(--duration-thaw) cubic-bezier(.6,0,.9,.4)}
-.s-loading[data-done]{opacity:0;pointer-events:none}
-.s-loading[data-done] svg{scale:2.6}
+/* Change of mode: the emblem turns while the other mode spreads behind a soft gradient edge. */
+@property --spread{syntax:"<number>";inherits:false;initial-value:0}
+@keyframes s-spread{from{--spread:0}to{--spread:1}}
 @keyframes s-turn{to{rotate:360deg}}
 @keyframes s-in{from{opacity:0}}
+.s-changing::view-transition-group(*){animation:none}
+.s-changing::view-transition-old(*),.s-changing::view-transition-new(*){animation:none;mix-blend-mode:normal}
+.s-seam{position:fixed;inset:0 auto auto 0;width:1px;height:1px;pointer-events:none;view-transition-name:seam}
+.s-changing::view-transition-image-pair(seam){display:none}
+.s-turning{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,var(--ground) 60px,transparent 230px)}
+.s-turning svg{width:148px;height:148px;overflow:visible}
+.s-changing .s-turning,.s-changing .s-shards[data-turning]{view-transition-name:turning}
+.s-changing::view-transition-group(turning){z-index:1}
+.s-changing::view-transition-old(turning){display:none}
+.s-changing .f-l,.s-changing .f-m,.s-changing .f-d{fill:currentColor}
+.s-changing .f-l{color:var(--facet-light)}.s-changing .f-m{color:var(--facet)}.s-changing .f-d{color:var(--facet-deep)}
+@media (prefers-reduced-motion:no-preference){
+ .s-changing::view-transition-new(root){clip-path:circle(calc(var(--spread)*var(--reach)*.72) at var(--from-x) var(--from-y));animation:s-spread var(--duration-change) var(--ease-change) both}
+ .s-changing::view-transition-group(seam){width:512px;height:512px;transform:translate(calc(var(--from-x) - 256px),calc(var(--from-y) - 256px)) scale(calc(var(--spread)*var(--grow)));animation:s-spread var(--duration-change) var(--ease-change) both;background:radial-gradient(closest-side,transparent 46%,color-mix(in srgb,var(--edge) 35%,transparent) 55%,var(--edge) 66%,var(--edge-light) 72%,var(--edge) 78%,color-mix(in srgb,var(--edge) 35%,transparent) 89%,transparent)}
+ .s-turning svg,.s-shards[data-turning] svg{animation:s-turn var(--duration-turn) cubic-bezier(.45,.05,.4,1) infinite}
+ .s-turning{animation:s-in .2s ease-out;transition:opacity var(--duration-thaw) ease-in}
+ .s-turning[data-done]{opacity:0}
+}
 
 /* Ice behind the first screen. Frozen shows a picture; Live draws floes on a canvas in its place. */
 .s-ice{position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ice-picture) 70% 40%/cover;-webkit-mask-image:radial-gradient(ellipse 80% 45% at 90% 22%,#000 20%,transparent);mask-image:radial-gradient(ellipse 80% 45% at 90% 22%,#000 20%,transparent)}
@@ -144,8 +160,10 @@ ul{list-style:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--ice-picture:url(../assets/ice/frozen-dark.webp)}}
 [data-theme^="live"] .s-ice{background:none;-webkit-mask-image:radial-gradient(ellipse 54% 58% at 76% 42%,#000 34%,transparent);mask-image:radial-gradient(ellipse 54% 58% at 76% 42%,#000 34%,transparent)}
 .s-ice canvas{position:absolute;inset:0;width:100%;height:100%}
+[data-theme^="frozen"] .s-ice canvas{opacity:0}
 @media (min-width:768px){.s-ice{-webkit-mask-image:radial-gradient(ellipse 40% 54% at 76% 44%,#000 20%,transparent);mask-image:radial-gradient(ellipse 40% 54% at 76% 44%,#000 20%,transparent)}}
 
-/* Frozen never moves, and neither does anything for people who ask for less motion. */
-html:not([data-theme^="live"]) *:not(.s-loading):not(.s-loading *){animation:none!important;transition:none!important}
+/* Frozen moves only the emblem, the change to another mode or page, and small answers to the visitor (FR-02).
+   With reduced motion, nothing moves. */
+html:not([data-theme^="live"]) :not(.s-shards,.s-shards *,.s-turning,.s-turning *,.s-button,.s-fold summary svg,.s-marker){animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

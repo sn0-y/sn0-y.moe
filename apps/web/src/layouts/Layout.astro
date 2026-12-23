@@ -53,18 +53,47 @@ const imageUrl = new URL(image.src, Astro.site);
 		<link rel="apple-touch-icon" href={touchIcon} />
 		<link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
 		<script is:inline>
-			// Runs before anything is drawn, so a saved theme never flashes the other one.
+			// Runs before anything is drawn, so a saved mode or theme never flashes another.
 			(() => {
 				let dark = matchMedia("(prefers-color-scheme: dark)").matches;
+				let live = false;
 				try {
 					const saved = localStorage.getItem("theme");
 					if (saved === "dark" || saved === "light") dark = saved === "dark";
+					live =
+						localStorage.getItem("mode") === "live" &&
+						sessionStorage.getItem("live-failed") === null;
 				} catch {
-					// Storage is blocked: follow the device.
+					// Storage is blocked: start Frozen and follow the device.
 				}
-				document.documentElement.dataset.theme = dark
-					? "frozen-dark"
-					: "frozen";
+				const mode = live ? "live" : "frozen";
+				document.documentElement.dataset.theme = dark ? `${mode}-dark` : mode;
+				if (live) {
+					addEventListener(
+						"error",
+						(event) => {
+							if (window.__sn0yReady) return;
+							if (
+								event.target instanceof HTMLScriptElement ||
+								event instanceof ErrorEvent
+							) {
+								const theme = document.documentElement.dataset.theme;
+								if (theme) {
+									document.documentElement.dataset.theme = theme.replace(
+										/^live/,
+										"frozen",
+									);
+								}
+								try {
+									sessionStorage.setItem("live-failed", "");
+								} catch {
+									// Storage is blocked.
+								}
+							}
+						},
+						true,
+					);
+				}
 			})();
 		</script>
 	</head>
@@ -73,12 +102,9 @@ const imageUrl = new URL(image.src, Astro.site);
 		<main>
 			<slot />
 		</main>
-		{/* The loading screen. scripts/site.ts shows a copy of it while Live loads. */}
-		<template id="loading">
-			<div class="s-loading" role="status">
-				<IceEmblem id="loading-emblem" />
-				<span class="vh">Loading the live version</span>
-			</div>
+		{/* Used when the emblem on the first screen isn't in view during a change of mode. */}
+		<template id="mode-emblem">
+			<IceEmblem id="turning-emblem" />
 		</template>
 		<script>
 			import "../scripts/site";

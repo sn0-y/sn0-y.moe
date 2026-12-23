@@ -1,4 +1,8 @@
-// The only script a Frozen page loads. It runs the two switches and loads Live when a visitor asks for it.
+// The only script a Frozen page loads, with change.ts. It runs the two switches and loads Live when asked.
+import { Cancelled, change } from "./change";
+
+type LiveModule = typeof import("../live");
+
 const root = document.documentElement;
 const device = matchMedia("(prefers-color-scheme: dark)");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -7,6 +11,10 @@ const modeSwitch = document.querySelector<HTMLButtonElement>(".s-switch");
 const controls = document.querySelector<HTMLElement>(".s-controls");
 const controlsButton =
 	controls?.querySelector<HTMLElement>(".s-controls__open");
+
+const FAILED = "live-failed";
+const LIMIT = 20_000;
+const ERROR_TEXT = "Live couldn't load. Check your connection and try again.";
 
 function saved(key: string): string | null {
 	try {
@@ -29,13 +37,37 @@ function savedTheme(): "light" | "dark" | null {
 	return value === "light" || value === "dark" ? value : null;
 }
 
-// Kept here as well as in storage, so the choice lasts for this page when storage is blocked.
+function hasFailed(): boolean {
+	try {
+		return sessionStorage.getItem(FAILED) !== null;
+	} catch {
+		return false;
+	}
+}
+
+function setFailed(failed: boolean): void {
+	try {
+		if (failed) sessionStorage.setItem(FAILED, "");
+		else sessionStorage.removeItem(FAILED);
+	} catch {
+		// Storage is blocked.
+	}
+}
+
 let chosen = savedTheme();
 let live = false;
+let wanted = false;
+let running = false;
+let loading = false;
+let stopLive: (() => void) | undefined;
+let cancelLoad: (() => void) | undefined;
+let finishEarly: (() => void) | undefined;
+let cancelResume: (() => void) | undefined;
+let pendingFrom: Element | null = controls;
+let pendingControl: Element | null = controls;
+let pendingFocusDemo = false;
 
-function isDark(): boolean {
-	return chosen ? chosen === "dark" : device.matches;
-}
+const isDark = () => (chosen ? chosen === "dark" : device.matches);
 
 function paint(): void {
 	const mode = live ? "live" : "frozen";
@@ -49,194 +81,245 @@ function paint(): void {
 	}
 }
 
-themeSwitch?.addEventListener("click", () => {
-	chosen = isDark() ? "light" : "dark";
-	save("theme", chosen);
+function turnOff(): void {
+	stopLive?.();
+	stopLive = undefined;
+	live = false;
 	paint();
-});
-
-device.addEventListener("change", paint);
-
-/** One turn of the emblem and a little more, so a fast connection doesn't flash it. */
-const TURN = 1_300;
-/** How long the loading screen may cover the page before Live counts as failed. */
-const LIMIT = 20_000;
-/** `--duration-thaw`: the loading screen clears. */
-const THAW = 450;
-
-const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-
-/** Covers the page with the turning emblem, for the keyboard too. Returns a function that clears it. */
-function showLoading(): () => void {
-	const template = document.querySelector<HTMLTemplateElement>("#loading");
-	const screen = template?.content.firstElementChild?.cloneNode(true) as
-		| HTMLElement
-		| undefined;
-	if (!screen) return () => {};
-	const behind = document.querySelectorAll<HTMLElement>("body > *");
-	const focused = document.activeElement as HTMLElement | null;
-	document.body.append(screen);
-	screen.tabIndex = -1;
-	screen.focus({ preventScroll: true });
-	for (const el of behind) el.inert = true;
-	return () => {
-		for (const el of behind) el.inert = false;
-		focused?.focus({ preventScroll: true });
-		screen.dataset.done = "";
-		setTimeout(() => screen.remove(), calm.matches ? 0 : THAW);
-	};
 }
 
-// A failed load isn't tried again on every page, because each time the loading screen covers it.
-const FAILED = "live-failed";
-function hasFailed(): boolean {
-	try {
-		return sessionStorage.getItem(FAILED) !== null;
-	} catch {
-		return false;
-	}
-}
-function setFailed(failed: boolean): void {
-	try {
-		if (failed) sessionStorage.setItem(FAILED, "");
-		else sessionStorage.removeItem(FAILED);
-	} catch {
-		// Storage is blocked. Then no choice is saved either, and nothing loads on its own.
-	}
+function showError(control: Element | null, error: unknown): void {
+	console.error(error);
+	setFailed(true);
+	const note = control?.querySelector(":scope > [role=status]");
+	if (note) note.textContent = ERROR_TEXT;
 }
 
-/** While Live loads, this gives up on it. */
-let cancelLoad: (() => void) | undefined;
-let stopLive: (() => void) | undefined;
-
-/** Turns Live on. If that fails, the message goes next to `used`, the control the visitor used. */
-async function goLive(used: Element | null = controls): Promise<void> {
-	if (cancelLoad || live) return;
-	let cancelled = false;
-	const cancel = new Promise<never>((_, reject) => {
-		cancelLoad = () => {
-			cancelled = true;
-			reject(new Error("Live was cancelled."));
-		};
+function focusDemoOf(control: Element | null): void {
+	const demo = control?.querySelector<HTMLElement>("[data-demo]");
+	if (!demo) return;
+	demo.tabIndex = -1;
+	demo.focus({ preventScroll: true });
+	demo.addEventListener("blur", () => demo.removeAttribute("tabindex"), {
+		once: true,
 	});
+}
+
+function timeout(ms: number): { promise: Promise<never>; clear: () => void } {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const promise = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error("Live took too long.")), ms);
+	});
+	return { promise, clear: () => clearTimeout(timer) };
+}
+
+async function thaw(
+	from: Element | null,
+	control: Element | null,
+	focusDemo: boolean,
+): Promise<void> {
 	for (const note of document.querySelectorAll(
 		"[data-live-control] > [role=status]",
 	)) {
 		note.textContent = "";
 	}
-	const clearLoading = showLoading();
+	loading = true;
+	let dropped = false;
+	let mod: LiveModule | undefined;
+	const limit = timeout(LIMIT);
+	const load = Promise.race([
+		import("../live").then(async (m) => {
+			if (dropped) return m;
+			mod = m;
+			await m.prepare();
+			if (dropped) m.forget();
+			return m;
+		}),
+		limit.promise,
+	]);
 	try {
-		const [{ start }] = await Promise.race([
-			Promise.all([import("../live"), wait(calm.matches ? 0 : TURN)]),
-			wait(LIMIT).then(() => {
-				throw new Error("Live took too long to load.");
-			}),
-			cancel,
-		]);
-		// First, because what starts reads the colours of the theme.
-		live = true;
-		paint();
-		stopLive = start();
-		save("mode", "live");
+		await change({
+			from,
+			load,
+			onLoaded: () => {
+				loading = false;
+			},
+			onControl: (c) => {
+				cancelLoad = c.cancelLoad;
+				finishEarly = c.finishEarly;
+			},
+			apply(m) {
+				live = true;
+				paint();
+				const animate =
+					!calm.matches && typeof document.startViewTransition === "function";
+				stopLive = m.start(animate ? 1600 : 0);
+				save("mode", "live");
+				setFailed(false);
+				if (focusDemo) focusDemoOf(control);
+			},
+		});
+	} catch (error) {
+		dropped = true;
+		mod?.forget();
+		turnOff();
+		wanted = false;
+		if (!(error instanceof Cancelled)) showError(control, error);
+	} finally {
+		limit.clear();
+		loading = false;
+		cancelLoad = undefined;
+		finishEarly = undefined;
+	}
+}
+
+async function freeze(from: Element | null): Promise<void> {
+	try {
+		await change({
+			from,
+			onControl: (c) => {
+				finishEarly = c.finishEarly;
+			},
+			apply() {
+				turnOff();
+				save("mode", "frozen");
+			},
+		});
+	} finally {
+		finishEarly = undefined;
+	}
+}
+
+async function sync(): Promise<void> {
+	running = true;
+	try {
+		while (wanted !== live) {
+			const from = pendingFrom;
+			const control = pendingControl;
+			const focusDemo = pendingFocusDemo;
+			if (wanted) await thaw(from, control, focusDemo);
+			else await freeze(from);
+		}
+	} finally {
+		running = false;
+	}
+}
+
+function requestMode(
+	next: boolean,
+	from: Element | null,
+	control: Element | null = controls,
+	focusDemo = false,
+): void {
+	wanted = next;
+	pendingFrom = from;
+	pendingControl = control;
+	pendingFocusDemo = focusDemo;
+	if (!next) cancelResume?.();
+	if (running) {
+		finishEarly?.();
+		if (!next && loading) cancelLoad?.();
+		return;
+	}
+	void sync();
+}
+
+/** Live was saved on an earlier visit: keep Live colours from first paint, with no loading screen. */
+async function resumeLive(): Promise<void> {
+	if (
+		saved("mode") !== "live" ||
+		hasFailed() ||
+		live ||
+		running ||
+		cancelResume
+	)
+		return;
+	live = true;
+	wanted = true;
+	paint();
+	let cancelled = false;
+	const limit = timeout(LIMIT);
+	const cancel = new Promise<never>((_, reject) => {
+		cancelResume = () => {
+			cancelled = true;
+			reject(new Cancelled());
+		};
+	});
+	try {
+		const m = await Promise.race([import("../live"), limit.promise, cancel]);
+		if (cancelled || !live) return;
+		stopLive = m.start(0);
 		setFailed(false);
 	} catch (error) {
-		live = false;
-		paint();
 		if (!cancelled) {
-			console.error(error);
-			setFailed(true);
-			const note = used?.querySelector(":scope > [role=status]");
-			if (note) {
-				note.textContent =
-					"Live couldn't load. Check your connection and try again.";
-			}
+			turnOff();
+			wanted = false;
+			showError(controls, error);
 		}
+	} finally {
+		limit.clear();
+		cancelResume = undefined;
 	}
-	// In this order: giving the focus back must not count as the visitor moving on, which clears the message.
-	clearLoading();
-	cancelLoad = undefined;
 }
 
-/** Goes Live because of a saved choice, without the visitor asking for it here. */
-function resumeLive(): void {
-	if (saved("mode") === "live" && !hasFailed()) goLive();
-}
-
-function freeze(): void {
-	cancelLoad?.();
-	if (!live) return;
-	live = false;
-	stopLive?.();
-	stopLive = undefined;
-	paint();
-	save("mode", "frozen");
-}
-
-modeSwitch?.addEventListener("click", () => {
-	if (live) freeze();
-	else goLive();
-});
-
-document
-	.querySelector(".s-shards")
-	?.addEventListener("click", () => void goLive());
-
-for (const link of document.querySelectorAll<HTMLElement>("[data-go-live]")) {
-	link.addEventListener("click", async () => {
-		const control = link.closest("[data-live-control]");
-		await goLive(control);
-		if (!live) return;
-		// The link is gone now, so a keyboard carries on from the demo instead of the top of the page.
-		const demo = control?.querySelector<HTMLElement>("[data-demo]");
-		if (!demo) return;
-		demo.tabIndex = -1;
-		demo.focus({ preventScroll: true });
-		demo.addEventListener("blur", () => demo.removeAttribute("tabindex"), {
-			once: true,
-		});
-	});
-}
-
-/** Shows or hides the switches where they are behind one icon, and clears the message under them. */
 function openControls(open: boolean): void {
 	controlsButton?.setAttribute("aria-expanded", String(open));
 	const note = controls?.querySelector(":scope > [role=status]");
 	if (note) note.textContent = "";
 }
 
-controlsButton?.addEventListener("click", () => {
-	openControls(controlsButton.getAttribute("aria-expanded") !== "true");
+themeSwitch?.addEventListener("click", () => {
+	chosen = isDark() ? "light" : "dark";
+	save("theme", chosen);
+	paint();
 });
+device.addEventListener("change", paint);
 
-// They cover the navigation while they are open, so they close when the visitor goes anywhere else.
-// Not while Live loads: the focus has to come back to the switch.
+modeSwitch?.addEventListener("click", () => requestMode(!wanted, modeSwitch));
+document.querySelector(".s-shards")?.addEventListener("click", (event) => {
+	if (!wanted) requestMode(true, event.currentTarget as Element);
+});
+for (const link of document.querySelectorAll<HTMLElement>("[data-go-live]")) {
+	link.addEventListener("click", () =>
+		requestMode(true, link, link.closest("[data-live-control]"), true),
+	);
+}
+
+controlsButton?.addEventListener("click", () =>
+	openControls(controlsButton.getAttribute("aria-expanded") !== "true"),
+);
 for (const event of ["pointerdown", "focusin"]) {
 	document.addEventListener(event, ({ target }) => {
-		if (!cancelLoad && !controls?.contains(target as Node)) openControls(false);
+		if (!loading && !controls?.contains(target as Node)) openControls(false);
 	});
 }
 document.addEventListener("keydown", (event) => {
-	if (event.key !== "Escape" || cancelLoad) return;
+	if (event.key !== "Escape" || loading) return;
 	const inside = document.activeElement?.closest("#controls");
 	openControls(false);
-	// Where the icon isn't shown, this does nothing and the focus stays on the switch.
 	if (inside) controlsButton?.focus();
 });
 
-// The back button can restore a page from before a choice was changed on another one.
 window.addEventListener("pageshow", (event) => {
 	if (!event.persisted) return;
 	chosen = savedTheme() ?? chosen;
 	paint();
-	if (saved("mode") === "frozen") freeze();
-	else resumeLive();
+	if (saved("mode") === "frozen") {
+		wanted = false;
+		cancelResume?.();
+		cancelLoad?.();
+		finishEarly?.();
+		turnOff();
+	} else {
+		void resumeLive();
+	}
 });
 
 paint();
 if (controls) controls.hidden = false;
-resumeLive();
+(window as { __sn0yReady?: boolean }).__sn0yReady = true;
+void resumeLive();
 
-// A project named under a role leads to its page. Here that project is already on the page, so show it in Work.
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
 	"[data-pick]",
 )) {

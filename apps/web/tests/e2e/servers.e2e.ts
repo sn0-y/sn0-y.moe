@@ -18,7 +18,7 @@ const followed = (page: Page) =>
 async function openLive(page: Page) {
 	await page.addInitScript(() => localStorage.setItem("mode", "live"));
 	await page.goto("/");
-	await expect(page.locator(".s-loading")).toHaveCount(0);
+	await expect(page.locator(".s-turning, [data-turning]")).toHaveCount(0);
 	await slot(page).scrollIntoViewIfNeeded();
 	await expect(server(page, "Worker 1")).toBeVisible();
 }

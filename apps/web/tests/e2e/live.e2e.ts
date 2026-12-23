@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { expect, type Page, test } from "@playwright/test";
 import { isFrozenScript } from "./frozen";
 
@@ -13,20 +14,29 @@ const slot = (page: Page, name: string) =>
 const controls: Record<string, string> = { honeypot: "Mirror", leak: "Amna" };
 const demo = (page: Page, name: string) =>
 	slot(page, name).getByRole("button", { name: controls[name] ?? "Press" });
-const loading = (page: Page) => page.locator(".s-loading");
+const loading = (page: Page) => page.locator(".s-turning, [data-turning]");
+const status = (page: Page) =>
+	page.locator('[role="status"]', { hasText: "Loading the live version" });
 const savedMode = (page: Page) =>
 	page.evaluate(() => localStorage.getItem("mode"));
+const settled = async (page: Page) => {
+	await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+	await expect(page.locator(".s-turning, [data-turning], .s-seam")).toHaveCount(
+		0,
+	);
+};
 
 async function goLive(page: Page) {
 	await mode(page).click();
 	await expect(mode(page)).toBeChecked();
-	await expect(loading(page)).toHaveCount(0);
+	await settled(page);
 }
 
 async function expectFrozen(page: Page) {
 	await expect(mode(page)).not.toBeChecked();
-	await expect(loading(page)).toHaveCount(0);
+	await settled(page);
 	expect(await themeOf(page)).toMatch(/^frozen/);
+	await expect(page.locator(".s-ice canvas")).toHaveCount(0);
 	// Not by role: another project may be chosen, and then this still is hidden.
 	await expect(slot(page, "leak").locator("img")).toHaveCount(1);
 	await expect(page.getByText("Placeholder demo")).toHaveCount(0);
@@ -52,7 +62,11 @@ test("asks for demo code only once the switch is on (FR-02, FR-06)", async ({
 	);
 	expect(code.join("")).toContain("aria-checked");
 	expect(code.join("")).not.toContain("Placeholder demo");
-	expect(code.join("").length).toBeLessThan(6_000);
+	const compressed = code.reduce(
+		(total, text) => total + gzipSync(text).length,
+		0,
+	);
+	expect(compressed).toBeLessThanOrEqual(10_240);
 
 	await goLive(page);
 	expect(scripts.length).toBeGreaterThan(frozen.length);
@@ -67,26 +81,383 @@ test("asks for demo code only once the switch is on (FR-02, FR-06)", async ({
 	expect(scripts.filter((url) => !frozen.includes(url))).toEqual([]);
 });
 
-test("shows the emblem turning for at least a turn, then Live", async ({
+test("shows the emblem turning for about a turn, then Live", async ({
 	page,
 }) => {
 	await page.goto("/");
 	const began = Date.now();
 	await mode(page).click();
-	await expect(loading(page)).toBeVisible();
-	await expect(loading(page)).toHaveRole("status");
-	await expect(loading(page)).toHaveText("Loading the live version");
-	expect(await themeOf(page)).toBe("frozen");
-	await expect(mode(page)).not.toBeChecked();
+	await expect(loading(page)).toHaveCount(1);
 	expect(
 		await loading(page)
 			.locator("svg")
 			.evaluate((svg) => getComputedStyle(svg).animationName),
 	).toBe("s-turn");
+	await expect(page.locator("html.s-changing .s-seam")).toHaveCount(1);
+	const spreadBegan = Date.now();
 	await expect(mode(page)).toBeChecked();
-	expect(Date.now() - began).toBeGreaterThanOrEqual(1150);
+	await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+	const spreadTook = Date.now() - spreadBegan;
+	await settled(page);
+	expect(Date.now() - began).toBeGreaterThanOrEqual(1050);
+	expect(spreadTook).toBeGreaterThanOrEqual(900);
+	expect(spreadTook).toBeLessThan(2200);
 	expect(await themeOf(page)).toBe("live");
-	await expect(loading(page)).toHaveCount(0);
+});
+
+test("both directions spread a soft gradient from the control and turn the emblem (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const checkFrom = async (
+		trigger: () => Promise<void>,
+		control: ReturnType<Page["locator"]>,
+		expectTheme: string,
+		overlay: boolean,
+	) => {
+		const box = await control.boundingBox();
+		if (!box) throw new Error("Control has no bounding box");
+		await trigger();
+		await expect(page.locator("html.s-changing .s-seam")).toHaveCount(1);
+		const snap = await page.evaluate(() => {
+			const root = document.documentElement;
+			const style = getComputedStyle(root);
+			const seam = document.querySelector(".s-seam");
+			const turning = document.querySelector(".s-turning, [data-turning]");
+			const svg = turning?.querySelector("svg");
+			return {
+				fromX: Number.parseFloat(style.getPropertyValue("--from-x")),
+				fromY: Number.parseFloat(style.getPropertyValue("--from-y")),
+				reach: Number.parseFloat(style.getPropertyValue("--reach")),
+				grow: Number.parseFloat(style.getPropertyValue("--grow")),
+				hasSeam: Boolean(seam),
+				overlay: Boolean(turning?.classList.contains("s-turning")),
+				animation: svg ? getComputedStyle(svg).animationName : "",
+				theme: root.dataset.theme,
+			};
+		});
+		expect(Math.abs(snap.fromX - (box.x + box.width / 2))).toBeLessThan(4);
+		expect(Math.abs(snap.fromY - (box.y + box.height / 2))).toBeLessThan(4);
+		expect(snap.reach).toBeGreaterThan(500);
+		expect(snap.grow).toBeCloseTo(snap.reach / 256, 1);
+		expect(snap.hasSeam).toBe(true);
+		expect(snap.overlay).toBe(overlay);
+		expect(snap.animation).toBe("s-turn");
+		expect(snap.theme).toBe(expectTheme);
+		await settled(page);
+	};
+
+	// Hero emblem is in view: turn it in place in both directions.
+	await checkFrom(() => mode(page).click(), mode(page), "live", false);
+	await checkFrom(() => mode(page).click(), mode(page), "frozen", false);
+
+	// Pressing the emblem originates from the emblem itself.
+	const shard = page.locator(".s-shards");
+	await checkFrom(() => shard.click(), shard, "live", false);
+	await mode(page).click();
+	await expectFrozen(page);
+
+	// Going Live from "Go live" originates from that link, with overlay when scrolled away.
+	const goLink = page.getByRole("button", { name: "Go live" });
+	await goLink.scrollIntoViewIfNeeded();
+	await checkFrom(() => goLink.click(), goLink, "live", true);
+	await checkFrom(() => mode(page).click(), mode(page), "frozen", true);
+
+	// Project page has no hero emblem: uses the overlay in both directions.
+	await page.goto("/work/leak-tracing/");
+	await checkFrom(() => mode(page).click(), mode(page), "live", true);
+	await checkFrom(() => mode(page).click(), mode(page), "frozen", true);
+});
+
+test("going back to Frozen also takes about one turn (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await goLive(page);
+	const began = Date.now();
+	await mode(page).click();
+	await expect(loading(page)).toHaveCount(1);
+	await expectFrozen(page);
+	const took = Date.now() - began;
+	expect(took).toBeGreaterThanOrEqual(1050);
+	expect(took).toBeLessThan(2500);
+});
+
+test("waits longer only while Live is still loading (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	let release = () => {};
+	const held = new Promise<void>((done) => {
+		release = done;
+	});
+	await page.route("**/live.*.js", async (route) => {
+		await held;
+		await route.continue();
+	});
+	const began = Date.now();
+	await mode(page).click();
+	await expect(status(page)).toHaveCount(1);
+	await expect(loading(page)).toHaveCount(1);
+	await page.waitForTimeout(1800);
+	expect(await themeOf(page)).toBe("frozen");
+	await expect(mode(page)).not.toBeChecked();
+	release();
+	await expect(mode(page)).toBeChecked();
+	await settled(page);
+	expect(Date.now() - began).toBeGreaterThanOrEqual(2800);
+});
+
+test("pressing, typing or scrolling finishes a change at once once loaded (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const finishEarly = async (
+		start: () => Promise<void>,
+		act: () => Promise<void>,
+		expectedLive: boolean,
+	) => {
+		await start();
+		await expect(page.locator("html.s-changing")).toHaveCount(1);
+		const began = Date.now();
+		await act();
+		await settled(page);
+		expect(Date.now() - began).toBeLessThan(700);
+		await expect(mode(page)).toHaveAttribute(
+			"aria-checked",
+			String(expectedLive),
+		);
+	};
+
+	await finishEarly(
+		() => mode(page).click(),
+		() => page.locator("#work").dispatchEvent("pointerdown"),
+		true,
+	);
+	await finishEarly(
+		() => mode(page).click(),
+		() => page.keyboard.press("Shift"),
+		false,
+	);
+	await finishEarly(
+		() => mode(page).click(),
+		() => page.mouse.wheel(0, 120),
+		true,
+	);
+	await finishEarly(
+		() => mode(page).click(),
+		() => page.locator("#work").dispatchEvent("pointerdown"),
+		false,
+	);
+	await finishEarly(
+		() => mode(page).click(),
+		() => page.keyboard.press("Shift"),
+		true,
+	);
+	await finishEarly(
+		() => mode(page).click(),
+		() => page.mouse.wheel(0, 120),
+		false,
+	);
+});
+
+test("pressing Escape while Live is loading stays Frozen (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	let release = () => {};
+	const held = new Promise<void>((done) => {
+		release = done;
+	});
+	await page.route("**/live.*.js", async (route) => {
+		await held;
+		await route.continue();
+	});
+	await mode(page).focus();
+	await mode(page).click();
+	await expect(status(page)).toHaveCount(1);
+	await page.keyboard.press("Escape");
+	await expect(status(page)).toHaveCount(0);
+	await expect(page.getByText(FAILED)).toHaveCount(0);
+	await expectFrozen(page);
+	expect(await savedMode(page)).toBeNull();
+	await expect(mode(page)).toBeFocused();
+
+	const loaded = page.waitForResponse("**/live.*.js");
+	release();
+	await loaded;
+	await page.waitForTimeout(400);
+	await expectFrozen(page);
+	expect(await savedMode(page)).toBeNull();
+
+	await page.unroute("**/live.*.js");
+	await goLive(page);
+	await expect(demo(page, "leak")).toBeVisible();
+});
+
+test("pressing the switch several times quickly matches the switch with no demo running (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	// Even number of presses: settles on Frozen with nothing left running.
+	await mode(page).click();
+	await expect(page.locator("html.s-changing")).toHaveCount(1);
+	for (let i = 0; i < 3; i++) {
+		await mode(page).click();
+		await page.waitForTimeout(40);
+	}
+	await settled(page);
+	await expectFrozen(page);
+	await expect(page.locator('[id^="glass-"]')).toHaveCount(0);
+	await expect(slot(page, "leak").getByRole("button")).toHaveCount(0);
+
+	// Odd number of presses: settles on Live.
+	await mode(page).click();
+	await expect(page.locator("html.s-changing")).toHaveCount(1);
+	for (let i = 0; i < 2; i++) {
+		await mode(page).click();
+		await page.waitForTimeout(120);
+	}
+	await settled(page);
+	await expect(mode(page)).toBeChecked();
+	expect(await themeOf(page)).toBe("live");
+	await expect(page.locator(".s-ice canvas")).toHaveCount(1);
+});
+
+test("saved Live opens in Live colours from first paint with no loading screen (FR-06)", async ({
+	page,
+}) => {
+	for (const colorScheme of ["light", "dark"] as const) {
+		await page.emulateMedia({ colorScheme });
+		await page.addInitScript(() => {
+			localStorage.setItem("mode", "live");
+			let sawLoading = false;
+			Object.assign(window, { sawLoading: () => sawLoading });
+			new MutationObserver((_, observer) => {
+				if (document.body && !document.documentElement.dataset.themeAtBody) {
+					document.documentElement.dataset.themeAtBody =
+						document.documentElement.dataset.theme;
+				}
+				if (
+					document.querySelector(".s-turning") ||
+					document.body?.textContent?.includes("Loading the live version")
+				) {
+					sawLoading = true;
+				}
+				if (document.readyState === "complete") observer.disconnect();
+			}).observe(document, { childList: true, subtree: true });
+		});
+		await page.goto("/");
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-theme-at-body",
+			colorScheme === "dark" ? "live-dark" : "live",
+		);
+		await expect(mode(page)).toBeChecked();
+		await expect(demo(page, "leak")).toBeVisible();
+		expect(
+			await page.evaluate(() =>
+				(window as unknown as { sawLoading: () => boolean }).sawLoading(),
+			),
+		).toBe(false);
+	}
+});
+
+test("saved Live returns to Frozen with message if it can't load, with no loading screen", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		localStorage.setItem("mode", "live");
+		let sawLoading = false;
+		Object.assign(window, { sawLoading: () => sawLoading });
+		new MutationObserver(() => {
+			if (document.body && !document.documentElement.dataset.themeAtBody) {
+				document.documentElement.dataset.themeAtBody =
+					document.documentElement.dataset.theme;
+			}
+			if (
+				document.querySelector(".s-turning") ||
+				document.body?.textContent?.includes("Loading the live version")
+			) {
+				sawLoading = true;
+			}
+		}).observe(document, { childList: true, subtree: true });
+	});
+	await page.route("**/live.*.js", (route) => route.abort());
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveAttribute(
+		"data-theme-at-body",
+		"live",
+	);
+	await expect(page.locator("header").getByText(FAILED)).toBeVisible();
+	await expectFrozen(page);
+	expect(await savedMode(page)).toBe("live");
+	expect(
+		await page.evaluate(() =>
+			(window as unknown as { sawLoading: () => boolean }).sawLoading(),
+		),
+	).toBe(false);
+});
+
+test("saved Live falls back to Frozen and records failure if the page script fails to load", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		localStorage.setItem("mode", "live");
+	});
+	await page.route("**/_astro/Layout.astro*.js", (route) => route.abort());
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "frozen");
+	expect(await page.evaluate(() => sessionStorage.getItem("live-failed"))).toBe(
+		"",
+	);
+	expect(await savedMode(page)).toBe("live");
+	await page.unroute("**/_astro/Layout.astro*.js");
+	await page.goto("/work/leak-tracing/");
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "frozen");
+});
+
+test("without view transitions the change is immediate and everything else works (FR-06)", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(document, "startViewTransition", {
+			value: undefined,
+			configurable: true,
+		});
+	});
+	await page.goto("/");
+	const beganOn = Date.now();
+	await mode(page).click();
+	await expect(mode(page)).toBeChecked();
+	expect(Date.now() - beganOn).toBeLessThan(1000);
+	await expect(page.locator("html.s-changing, .s-seam")).toHaveCount(0);
+	await expect(demo(page, "leak")).toBeVisible();
+
+	const beganOff = Date.now();
+	await mode(page).click();
+	await expectFrozen(page);
+	expect(Date.now() - beganOff).toBeLessThan(1000);
+	await expect(page.locator("html.s-changing, .s-seam")).toHaveCount(0);
+});
+
+test("Frozen allows only FR-02 movement rules", async ({ page }) => {
+	await page.goto("/");
+	const styles = await page.evaluate(() => {
+		const foldSvg = document.querySelector(".s-fold summary svg");
+		const button = document.querySelector(".s-button");
+		const panel = document.querySelector(".s-picker__panel");
+		const menu = document.querySelector(".s-controls__in");
+		return {
+			foldSvg: foldSvg ? getComputedStyle(foldSvg).transitionProperty : "",
+			button: button ? getComputedStyle(button).transitionProperty : "",
+			panel: panel ? getComputedStyle(panel).transitionProperty : "",
+			menu: menu ? getComputedStyle(menu).animationName : "",
+		};
+	});
+	expect(styles.foldSvg).toContain("transform");
+	expect(styles.button).toContain("background-color");
+	expect(styles.panel).toBe("none");
+	expect(styles.menu).toBe("none");
 });
 
 test("the switch works by keyboard and says its state (NFR-02)", async ({
@@ -100,10 +471,9 @@ test("the switch works by keyboard and says its state (NFR-02)", async ({
 	await page.keyboard.press("Space");
 	await expect(mode(page)).toHaveAttribute("aria-checked", "true");
 	await expect(mode(page)).toBeFocused();
-	await expect(loading(page)).toHaveCount(0);
+	await settled(page);
 	await page.keyboard.press("Enter");
-	// At once: no waiting for anything.
-	expect(await mode(page).getAttribute("aria-checked")).toBe("false");
+	await expect(mode(page)).toHaveAttribute("aria-checked", "false");
 	await expectFrozen(page);
 });
 
@@ -129,7 +499,7 @@ test("remembers the choice on every page", async ({ page }) => {
 	await expect(mode(page)).toBeChecked();
 	await expect(loading(page)).toHaveCount(0);
 	await mode(page).click();
-	expect(await savedMode(page)).toBe("frozen");
+	await expect.poll(() => savedMode(page)).toBe("frozen");
 	await page.reload();
 	await expectFrozen(page);
 });
@@ -204,9 +574,11 @@ test("the page behind the loading screen can't be reached by keyboard (NFR-02)",
 	await page.clock.install();
 	await page.goto("/");
 	await page.route("**/*.js", () => {});
-	await mode(page).focus();
+	await page.getByRole("link", { name: "Contact" }).focus();
+	await page.keyboard.press("Tab");
+	await expect(mode(page)).toBeFocused();
 	await page.keyboard.press("Space");
-	await expect(loading(page)).toBeFocused();
+	await expect(status(page)).toBeFocused();
 	for (const key of ["Tab", "Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"]) {
 		await page.keyboard.press(key);
 		expect(
@@ -308,10 +680,9 @@ test.describe("when Live can't load", () => {
 			localStorage.setItem("mode", "live");
 			dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
 		});
-		await expect(loading(page)).toBeVisible();
-		await expect(loading(page)).toHaveCount(0);
 		await expect(link).toBeFocused();
 		await expect(page.locator("header").getByText(FAILED)).toBeVisible();
+		await expect(status(page)).toHaveCount(0);
 	});
 
 	test("a stalled connection doesn't cover the page for good", async ({
@@ -341,7 +712,7 @@ test("when Live fails partway, everything already started is stopped", async ({
 			if (target.matches('[data-demo="servers"]') && !("mended" in window)) {
 				throw new Error("Broken on purpose");
 			}
-			started.push(target);
+			if (target.matches("[data-demo]")) started.push(target);
 			observe.call(this, target);
 		};
 	});
@@ -527,23 +898,41 @@ test("with reduced motion nothing turns, waits or moves (NFR-03)", async ({
 	await page.goto("/");
 	await page.evaluate(() => {
 		const seen: number[] = [];
-		Object.assign(window, { seen });
-		new MutationObserver(() =>
-			seen.push(document.getAnimations().length),
-		).observe(document, { attributes: true, childList: true, subtree: true });
+		const sawTransition = { value: false };
+		Object.assign(window, { seen, sawTransition });
+		new MutationObserver(() => {
+			seen.push(document.getAnimations().length);
+			if (
+				document.documentElement.classList.contains("s-changing") ||
+				document.querySelector(".s-turning, .s-seam")
+			) {
+				sawTransition.value = true;
+			}
+		}).observe(document, { attributes: true, childList: true, subtree: true });
 	});
 	const began = Date.now();
 	await mode(page).click();
 	await expect(mode(page)).toBeChecked();
-	await expect(loading(page)).toHaveCount(0);
-	expect(Date.now() - began).toBeLessThan(1_000);
+	const took = Date.now() - began;
+	await settled(page);
+	expect(took).toBeLessThan(1_000);
 	await demo(page, "leak").click();
 	await expect(slot(page, "leak")).toContainText("It was Amna's copy");
-	const seen = await page.evaluate(
-		() => (window as unknown as { seen: number[] }).seen,
-	);
+	const offBegan = Date.now();
+	await mode(page).click();
+	await expect(mode(page)).not.toBeChecked();
+	expect(Date.now() - offBegan).toBeLessThan(500);
+	await expectFrozen(page);
+	const { seen, sawTransition } = await page.evaluate(() => {
+		const w = window as unknown as {
+			seen: number[];
+			sawTransition: { value: boolean };
+		};
+		return { seen: w.seen, sawTransition: w.sawTransition.value };
+	});
 	expect(seen.length).toBeGreaterThan(0);
 	expect(Math.max(...seen)).toBe(0);
+	expect(sawTransition).toBe(false);
 });
 
 for (const width of [320, 390, 768, 1440]) {

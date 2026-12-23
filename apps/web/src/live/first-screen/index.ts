@@ -14,4 +14,6 @@ const extra = (start: () => Stop) => (): Stop => {
 	}
 };
 
-export const firstScreen = [startIce, startEmblem, startGlass].map(extra);
+export const startPreparedIce = extra(startIce);
+export const restFirstScreen = [startEmblem, startGlass].map(extra);
+export const firstScreen = [startPreparedIce, ...restFirstScreen];

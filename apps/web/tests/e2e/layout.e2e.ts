@@ -76,7 +76,8 @@ test.describe("theme (FR-10)", () => {
 		await page.goto("/");
 		await page.getByRole("switch", { name: /^Live/ }).click();
 		await expect(page.locator("html")).toHaveAttribute("data-theme", "live");
-		await expect(page.locator(".s-loading")).toHaveCount(0);
+		await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+		await expect(page.locator(".s-turning, [data-turning]")).toHaveCount(0);
 		await themeSwitch(page).click();
 		expect(await themeOf(page)).toBe("live-dark");
 		await themeSwitch(page).click();

@@ -90,12 +90,16 @@ function paint({ outline, cracks }: Floe, scale: number): Picture {
 export function startIce(): Stop {
 	const el = document.querySelector<HTMLElement>(".s-ice");
 	const canvas = document.createElement("canvas");
+	canvas.setAttribute("aria-hidden", "true");
 	const pen = canvas.getContext("2d");
 	if (!el || !pen) return () => {};
 
 	let width = 0;
 	let height = 0;
+	let lastWidth = 0;
+	let lastHeight = 0;
 	let scale = 1;
+	let paintedDark: boolean | undefined;
 	let floes: Floe[] = [];
 	let pictures: Picture[] = [];
 
@@ -139,24 +143,37 @@ export function startIce(): Stop {
 	});
 
 	// Draws at once: a canvas is empty after a new size, and would blink until the next frame.
-	const repaint = () => {
+	// Skips theme flips that keep light/dark unchanged (such as frozen -> live).
+	const repaint = (force = false) => {
+		const dark = Boolean(
+			document.documentElement.dataset.theme?.endsWith("dark"),
+		);
+		if (!force && dark === paintedDark) return;
+		paintedDark = dark;
 		pictures = floes.map((floe) => paint(floe, scale));
 		draw();
 	};
-	const size = new ResizeObserver(() => {
-		width = el.clientWidth;
-		height = el.clientHeight;
+	const resize = () => {
+		const nextWidth = el.clientWidth;
+		const nextHeight = el.clientHeight;
+		if (!nextWidth || !nextHeight) return;
+		if (nextWidth === lastWidth && nextHeight === lastHeight) return;
+		lastWidth = nextWidth;
+		lastHeight = nextHeight;
+		width = nextWidth;
+		height = nextHeight;
 		// Sharper than this costs memory and can't be seen on ice.
 		scale = Math.min(1.5, devicePixelRatio);
 		canvas.width = width * scale;
 		canvas.height = height * scale;
 		floes = breakIce(width, height);
-		repaint();
+		repaint(true);
 		wake();
-	});
+	};
+	const size = new ResizeObserver(resize);
 	return startAll([
 		() => stop,
-		() => onThemeChange(repaint),
+		() => onThemeChange(() => repaint()),
 		() => {
 			el.append(canvas);
 			return () => canvas.remove();
@@ -164,6 +181,10 @@ export function startIce(): Stop {
 		() => {
 			size.observe(el);
 			return () => size.disconnect();
+		},
+		() => {
+			resize();
+			return () => {};
 		},
 	]);
 }
