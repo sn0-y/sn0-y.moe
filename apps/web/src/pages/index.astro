@@ -1,4 +1,6 @@
 ---
+import Deep from "../components/Deep.astro";
+import { homeSheets } from "../components/deep-sheets";
 import Contact from "../components/home/Contact.astro";
 import Experience from "../components/home/Experience.astro";
 import Hero from "../components/home/Hero.astro";
@@ -12,6 +14,7 @@ import "../styles/home.css";
 	title="sn0-y"
 	description="sn0-y builds and runs the software that online communities depend on: leak tracing, playtest access, support desks and the servers under them."
 >
+	<Deep sheets={homeSheets} />
 	<Hero />
 	<div class="s-spread home">
 		<Work />

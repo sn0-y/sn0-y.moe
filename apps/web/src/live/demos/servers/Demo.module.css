@@ -113,9 +113,14 @@
 }
 .part strong,
 .part span {
+	--halo: color-mix(in srgb, var(--deep-1) 70%, var(--sheet));
 	padding: 0 6px;
-	border-radius: 6px;
-	background: var(--ground);
+	/* A soft halo where a line passes behind, not a box: the page has no single colour here. */
+	text-shadow:
+		0 0 3px var(--halo),
+		0 0 3px var(--halo),
+		0 0 6px var(--halo),
+		0 0 9px var(--halo);
 }
 .part strong {
 	margin-top: 6px;

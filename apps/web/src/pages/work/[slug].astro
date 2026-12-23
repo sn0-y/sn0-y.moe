@@ -1,5 +1,7 @@
 ---
 import { type CollectionEntry, getCollection } from "astro:content";
+import Deep from "../../components/Deep.astro";
+import { projectSheets } from "../../components/deep-sheets";
 import LiveDemo from "../../components/LiveDemo.astro";
 import Steps from "../../components/Steps.astro";
 import Still from "../../components/Still.astro";
@@ -40,6 +42,7 @@ const folio = (value: number) => String(value).padStart(2, "0");
 ---
 
 <Layout title={`${data.title} · sn0-y`} description={data.summary}>
+	<Deep sheets={projectSheets} />
 	<div class="sheet">
 		<section class="open" id="top">
 			<div class="s-ice" aria-hidden="true"></div>

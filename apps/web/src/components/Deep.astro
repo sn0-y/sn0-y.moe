@@ -1,0 +1,28 @@
+---
+// What lies under the page below the first screen. live/deep.ts moves the sheets in Live.
+import "../styles/deep.css";
+import { type Sheet, shapes } from "./deep-sheets";
+
+interface Props {
+	sheets: Sheet[];
+}
+
+const { sheets } = Astro.props;
+---
+
+<div class="deep" aria-hidden="true">
+	{
+		sheets.map(({ shape, x, y, width, depth, turn }) => (
+			<div
+				class="deep__sheet"
+				style={`--x:${x}%;--y:${y}%;--w:${width};--d:${depth};--t:${turn}deg`}
+			>
+				<svg viewBox="-60 -60 1120 940">
+					<polygon class="deep__under" points={shapes[shape].outline} />
+					<polygon class="deep__top" points={shapes[shape].outline} />
+					<path class="deep__cracks" d={shapes[shape].cracks} />
+				</svg>
+			</div>
+		))
+	}
+</div>

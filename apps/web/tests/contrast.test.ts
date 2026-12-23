@@ -1,8 +1,13 @@
 import { expect, test } from "bun:test";
+import { homeSheets, projectSheets } from "../src/components/deep-sheets";
 
 // The four themes as the page sees them. Reads the CSS, not tokens.json, because the CSS is what ships.
 const css = await Bun.file(
 	new URL("../../../docs/design-system/tokens.css", import.meta.url),
+).text();
+
+const deepCss = await Bun.file(
+	new URL("../src/styles/deep.css", import.meta.url),
 ).text();
 
 type Rgb = [number, number, number];
@@ -93,6 +98,46 @@ for (const theme of ["frozen", "frozen-dark", "live", "live-dark"]) {
 			const glass = read("glass-menu", read(under));
 			expect(contrast(read("ink"), glass)).toBeGreaterThanOrEqual(4.5);
 		}
+	});
+
+	test(`${theme}: text is at least 4.5:1 on a sheet under the page, and beside it`, () => {
+		const see = Number(
+			deepCss.match(
+				new RegExp(`\\[data-theme="${theme}"\\] \\{\\s*--sheet-see: ([\\d.]+)`),
+			)?.[1],
+		);
+		// As in deep.css. The sheet nearest to the page is the easiest to see.
+		const nearest = Math.min(
+			...[...homeSheets, ...projectSheets].map(({ depth }) => depth),
+		);
+		const alpha = see * (1.25 - nearest * 0.6);
+		expect(alpha).toBeGreaterThan(0.3);
+		expect(alpha).toBeLessThanOrEqual(0.5);
+
+		const over = (top: Rgb, under: Rgb) =>
+			top.map((c, i) => c * alpha + (under[i] as number) * (1 - alpha)) as Rgb;
+		const ice = ["sheet", "sheet-under", "sheet-crack"]
+			.filter((name) => token.get(name) !== "transparent")
+			.map((name) => read(name));
+		// Sheets can lie on each other where the page is short. The lower one counts with its surface: its cracks
+		// are hairlines, and two of them only cross in a point.
+		const water = ["ground", "deep-1", "deep-2"].map((name) => read(name));
+		const one = water.flatMap((under) => ice.map((top) => over(top, under)));
+		const lower = water.flatMap((under) =>
+			ice.slice(0, 2).map((top) => over(top, under)),
+		);
+		const two = lower.flatMap((under) => ice.map((top) => over(top, under)));
+		const lowest = (name: string, on: Rgb[]) =>
+			Math.min(...on.map((colour) => contrast(read(name), colour)));
+		for (const name of ["ink", "ink-muted", "link", "danger"]) {
+			expect(lowest(name, [...water, ...one]), name).toBeGreaterThanOrEqual(
+				4.5,
+			);
+		}
+		for (const name of ["ink", "ink-muted", "link"]) {
+			expect(lowest(name, two), name).toBeGreaterThanOrEqual(4.5);
+		}
+		expect(lowest("line-strong", [...water, ...one])).toBeGreaterThanOrEqual(3);
 	});
 
 	test(`${theme}: control edges are at least 3:1`, () => {
