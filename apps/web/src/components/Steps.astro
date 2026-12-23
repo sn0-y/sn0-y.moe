@@ -9,17 +9,23 @@ interface Props {
 }
 
 const { title, steps, ordered } = Astro.props;
+const folio = (index: number) => String(index + 1).padStart(2, "0");
 ---
 
-<section class="part steps" aria-labelledby="steps-title">
-	<h2 class="title" id="steps-title">{title}</h2>
+<div class="steps">
+	<h2 class="s-rule heading" id="steps-title">{title}</h2>
 	<fieldset
-		class:list={["s-picker__names", "names", { ordered }]}
+		class:list={["s-picker__names", ordered ? "s-sequence" : "steps__choices"]}
 		aria-labelledby="steps-title"
 	>
 		{
 			steps.map(({ name }, i) => (
 				<label>
+					{ordered && (
+						<i class="folio" aria-hidden="true">
+							{folio(i)}
+						</i>
+					)}
 					<input
 						type="radio"
 						name="step"
@@ -32,37 +38,62 @@ const { title, steps, ordered } = Astro.props;
 			))
 		}
 	</fieldset>
-	<div class="texts">
-		{
-			steps.map(({ name, text }, i) => (
-				<div class="text" id={`step-${i + 1}-text`}>
-					<h3 class="heading">{name}</h3>
-					<p class="intro">{text}</p>
-				</div>
-			))
-		}
+	<div class="steps__under">
+		<div class="steps__texts">
+			{
+				steps.map(({ name, text }, i) => (
+					<p class="intro steps__text" id={`step-${i + 1}-text`}>
+						<b>{name}.</b>{" "}
+						{text}
+					</p>
+				))
+			}
+		</div>
 	</div>
-</section>
+</div>
 
 <style>
-	.names {
-		position: relative;
-		min-width: 0;
+	.steps {
+		grid-column: 1 / -1;
 		margin-top: var(--space-5);
 	}
-	.texts {
+	.steps .s-rule {
+		margin-bottom: var(--space-4);
+	}
+	.steps__choices {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-1);
+	}
+	.steps__choices .choice {
+		overflow-wrap: anywhere;
+		font-size: clamp(16px, 1.75vw, 22px);
+		font-weight: 500;
+	}
+	.steps__choices :checked + .choice {
+		font-weight: 650;
+	}
+	.steps__under {
 		display: grid;
-		gap: var(--space-5);
-		max-width: var(--measure);
+		gap: var(--space-4);
+		align-items: start;
 		margin-top: var(--space-5);
+	}
+	.steps__texts {
+		display: grid;
+		gap: var(--space-4);
+		max-width: var(--measure);
+		text-wrap: pretty;
+	}
+	.steps__text b {
+		font-weight: 650;
 	}
 	/* The texts share one place, so choosing a step moves nothing else on the page. */
 	@supports selector(:has(*)) {
-		.text {
+		.steps__text {
 			grid-area: 1 / 1;
 			visibility: hidden;
 		}
-		.text h3 {
+		.steps__text b {
 			display: none;
 		}
 		.steps:has(#step-1:checked) #step-1-text,
@@ -74,43 +105,26 @@ const { title, steps, ordered } = Astro.props;
 			visibility: visible;
 		}
 	}
-	/* The line that joins steps in an order: down the side on a phone, between the names on wider screens. */
-	@media (max-width: 767px) {
-		.ordered {
-			padding-left: 20px;
-		}
-		.ordered::before {
-			content: "";
-			position: absolute;
-			inset: 22px auto 22px 0;
-			width: 1px;
-			background: var(--line-strong);
-		}
-	}
 	@media (min-width: 768px) {
-		.names {
+		.steps__choices {
 			display: flex;
-			gap: var(--space-7);
+			flex-wrap: wrap;
+			gap: var(--space-2) var(--space-7);
 		}
-		.ordered {
-			gap: 0;
-		}
-		.ordered label:not(:last-child) {
-			flex: 1 0 auto;
-		}
-		.ordered label:not(:last-child)::after {
-			content: "";
-			flex: 1;
-			min-width: 24px;
-			height: 1px;
-			margin-inline: 14px;
-			background: var(--line-strong);
+		.steps__under {
+			grid-template-columns: minmax(0, 1fr) auto;
+			min-height: 56px;
 		}
 	}
-	/* Without :has() every text shows under its name, and there is nothing to choose.
-	   Last, so it wins over the row above. */
+	@media (max-width: 899px) {
+		.steps {
+			margin-top: 0;
+		}
+	}
+	/* Without :has() every text shows with its step name, and there is nothing to choose.
+	   Last, so it wins over the row rules above and in editorial.css. */
 	@supports not selector(:has(*)) {
-		.names {
+		.steps fieldset {
 			display: none;
 		}
 	}

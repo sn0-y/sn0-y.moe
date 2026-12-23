@@ -5,121 +5,131 @@ import Steps from "../../components/Steps.astro";
 import Still from "../../components/Still.astro";
 import Layout from "../../layouts/Layout.astro";
 import { answers } from "../../lib/answers";
+import "../../styles/project.css";
 
 export async function getStaticPaths() {
-	const projects = await getCollection("work");
-	return projects.map((project) => ({
-		params: { slug: project.id },
-		props: { project },
-	}));
+	const projects = (await getCollection("work")).sort(
+		(a, b) => a.data.order - b.data.order,
+	);
+	return projects.map((project, index) => {
+		const nextProject = projects[(index + 1) % projects.length];
+		if (!nextProject) throw new Error(`${project.id}: missing next project`);
+		return {
+			params: { slug: project.id },
+			props: {
+				project,
+				position: index + 1,
+				total: projects.length,
+				nextProject,
+			},
+		};
+	});
 }
 
 interface Props {
 	project: CollectionEntry<"work">;
+	position: number;
+	total: number;
+	nextProject: CollectionEntry<"work">;
 }
 
-const { data, rendered } = Astro.props.project;
+const { project, position, total, nextProject } = Astro.props;
+const { data, rendered } = project;
 const questions = answers(rendered?.html ?? "");
+const folio = (value: number) => String(value).padStart(2, "0");
 ---
 
 <Layout title={`${data.title} · sn0-y`} description={data.summary}>
-	<div class="s-spread">
-		<div class="part part--first">
-			<h1 class="statement">{data.title}</h1>
-			<p class="summary intro">{data.summary}</p>
-			{
-				data.links.length > 0 && (
-					<ul class="links">
-						{data.links.map(({ label, url }) => (
-							<li>
-								<a class="s-link s-link--block" href={url}>
-									{label}
-								</a>
-							</li>
-						))}
-					</ul>
-				)
-			}
-			<dl class="facts">
+	<div class="sheet">
+		<section class="open" id="top">
+			<div class="s-ice" aria-hidden="true"></div>
+			<div class="s-spread open__in">
+				<div class="open__text">
+					<p class="open__index folio">
+						<a class="s-link s-link--block" href="/#work">Work</a>{" "}
+						<span>{folio(position)} / {folio(total)}</span>
+					</p>
+					<h1 class="display open__title">{data.title}</h1>
+					<p class="intro">{data.summary}</p>
+					{
+						data.links.length > 0 && (
+							<ul class="links">
+								{data.links.map(({ label, url }) => (
+									<li>
+										<a class="s-link s-link--block" href={url}>
+											{label}
+										</a>
+									</li>
+								))}
+							</ul>
+						)
+					}
+				</div>
+				<Steps
+					title={data.stepsTitle}
+					steps={data.steps}
+					ordered={data.stepsOrdered}
+				/>
+			</div>
+		</section>
+
+		<div class="s-spread">
+			<section class="part">
+				<h2 class="s-rule heading">Try it</h2>
+				<LiveDemo demo={data.demo}>
+					<Still
+						image={data.image}
+						imageDark={data.imageDark}
+						imageAlt={data.imageAlt}
+					/>
+				</LiveDemo>
+			</section>
+
+			<section class="part">
+				<h2 class="s-rule heading">Facts</h2>
+				<dl class="facts">
+					{
+						data.facts.map(({ label, value }) => (
+							<div>
+								<dt>{label}</dt>
+								<dd>{value}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</section>
+
+			<section class="part answers">
+				<h2 class="s-rule heading">Questions</h2>
 				{
-					data.facts.map(({ label, value }) => (
-						<div>
-							<dt>{label}</dt>
-							<dd>{value}</dd>
-						</div>
+					questions.map(({ question, html }, i) => (
+						<details class="s-fold" open={i === 0}>
+							<summary>
+								<h3 class="heading" set:html={question} />
+								<svg viewBox="0 0 16 16" aria-hidden="true">
+									<path d="M8 1V15M1 8H15" />
+								</svg>
+							</summary>
+							<div class="s-fold__in" set:html={html} />
+						</details>
 					))
 				}
-			</dl>
-		</div>
+			</section>
 
-		<Steps
-			title={data.stepsTitle}
-			steps={data.steps}
-			ordered={data.stepsOrdered}
-		/>
-
-		<div class="part">
-			<LiveDemo demo={data.demo}>
-				<Still
-					image={data.image}
-					imageDark={data.imageDark}
-					imageAlt={data.imageAlt}
-				/>
-			</LiveDemo>
-		</div>
-
-		<div class="part">
-			{
-				questions.map(({ question, html }, i) => (
-					<details class="s-fold" open={i === 0}>
-						<summary>
-							<h2 class="heading" set:html={question} />
-							<svg viewBox="0 0 16 16" aria-hidden="true">
-								<path d="M8 1V15M1 8H15" />
-							</svg>
-						</summary>
-						<div class="s-fold__in" set:html={html} />
-					</details>
-				))
-			}
+			<section class="part next">
+				<h2>
+					<a
+						class="display"
+						href={`/work/${nextProject.id}/`}
+						aria-label={`Next: ${nextProject.data.title}`}
+					>
+						<span class="s-rule heading">
+							<span>Next</span>
+						</span>{" "}
+						{nextProject.data.title}
+					</a>
+				</h2>
+			</section>
 		</div>
 	</div>
 </Layout>
-
-<style>
-	.summary {
-		max-width: 34em;
-		margin-top: var(--space-4);
-	}
-	.links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 28px;
-		margin-top: var(--space-3);
-	}
-	.facts {
-		margin: var(--space-6) 0 0;
-		border-top: 1px solid var(--line);
-	}
-	.facts div {
-		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-		gap: var(--space-4);
-		padding-block: var(--space-3);
-		border-bottom: 1px solid var(--line);
-	}
-	.facts dt {
-		color: var(--ink-muted);
-	}
-	.facts dd {
-		max-width: var(--measure);
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-	@media (min-width: 900px) {
-		.facts div {
-			grid-template-columns: 216px minmax(0, 1fr);
-			gap: var(--space-7);
-		}
-	}
-</style>

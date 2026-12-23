@@ -182,7 +182,7 @@ test("turning Live off removes everything it added (FR-06)", async ({
 		const frozen = await markup();
 		await goLive(page);
 		await expect(page.locator('svg [id^="glass-"]')).toHaveCount(2);
-		await expect(canvas(page)).toHaveCount(path === "/" ? 1 : 0);
+		await expect(canvas(page)).toHaveCount(1);
 		await mode(page).click();
 		await expect(mode(page)).not.toBeChecked();
 		await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
