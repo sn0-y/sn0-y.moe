@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { isFrozenScript } from "./frozen";
 
 const copy = readFileSync(
@@ -264,6 +264,341 @@ test("says what docs/content.md says, and no more roles or projects", async ({
 	await expect(page.locator(".s-picker__panel")).toHaveCount(projects.length);
 });
 
+/** Where something sits. Fails when it is hidden, so a missing box can't pass as zero. */
+const boxOf = async (locator: Locator) => {
+	await expect(locator).toBeVisible();
+	const box = await locator.boundingBox();
+	if (!box) throw new Error(`${locator} has no box`);
+	return box;
+};
+
+test("Work menu link lands on the rule and intro clear of the sticky menu, and intros pair from 768px", async ({
+	page,
+}) => {
+	for (const width of [390, 768, 1440]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		await page
+			.getByRole("navigation", { name: "Main" })
+			.getByRole("link", { name: "Work" })
+			.click();
+		const rule = page.locator("#work h2.s-rule");
+		const intro = page.locator("#work .part__intro");
+		await expect(rule).toBeInViewport({ ratio: 1 });
+		await expect(intro).toBeInViewport({ ratio: 1 });
+		const menuBox = await boxOf(page.locator(".s-menu__bar").first());
+		const ruleBox = await boxOf(rule);
+		expect(ruleBox.y, `${width}px`).toBeGreaterThan(menuBox.y + menuBox.height);
+	}
+
+	const pairs = [
+		"#work .part__intro",
+		"#servers .part__intro",
+		"#contact .closing",
+	];
+	for (const width of [390, 767]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		for (const selector of pairs) {
+			const children = page.locator(`${selector} > *`);
+			const first = await boxOf(children.nth(0));
+			const second = await boxOf(children.nth(1));
+			expect(
+				first.y + first.height,
+				`${selector} ${width}px`,
+			).toBeLessThanOrEqual(second.y + 1);
+		}
+	}
+	for (const width of [768, 1440]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		for (const selector of pairs) {
+			const children = page.locator(`${selector} > *`);
+			const first = await boxOf(children.nth(0));
+			const second = await boxOf(children.nth(1));
+			expect(second.x, `${selector} ${width}px`).toBeGreaterThanOrEqual(
+				first.x + first.width - 1,
+			);
+		}
+	}
+});
+
+test("numbered project index changes columns at 640px and 900px and shows focus", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const labels = picker(page).locator("label");
+	await expect(labels).toHaveCount(projects.length);
+	for (const [i, { title }] of projects.entries()) {
+		const folio = labels.nth(i).locator("i.folio");
+		await expect(folio).toHaveText(String(i + 1).padStart(2, "0"));
+		await expect(folio).toHaveAttribute("aria-hidden", "true");
+		await expect(
+			picker(page).getByRole("radio", { name: title, exact: true }),
+		).toHaveCount(1);
+	}
+
+	const checkColumns = async (
+		width: number,
+		expectedCols: number,
+		leftOfShow: boolean,
+	) => {
+		await page.setViewportSize({ width, height: 844 });
+		const boxes = await labels.evaluateAll((els) =>
+			els.map((el) => {
+				const r = el.getBoundingClientRect();
+				return {
+					x: Math.round(r.x),
+					y: Math.round(r.y),
+					w: r.width,
+					h: r.height,
+				};
+			}),
+		);
+		const showBox = await boxOf(page.locator(".s-picker__show"));
+		const colXs = new Set(boxes.map((b) => b.x));
+		expect(colXs.size, `${width}px columns`).toBe(expectedCols);
+		const namesBox = await boxOf(picker(page));
+		if (leftOfShow) {
+			expect(
+				namesBox.x + namesBox.width,
+				`${width}px left`,
+			).toBeLessThanOrEqual(showBox.x + 1);
+		} else {
+			expect(
+				namesBox.y + namesBox.height,
+				`${width}px above`,
+			).toBeLessThanOrEqual(showBox.y + 1);
+		}
+	};
+
+	for (const width of [320, 390, 639]) await checkColumns(width, 2, false);
+	for (const width of [640, 768, 899]) await checkColumns(width, 3, false);
+	for (const width of [900, 1440]) await checkColumns(width, 1, true);
+
+	await page.setViewportSize({ width: 1440, height: 844 });
+	const firstRadio = picker(page).getByRole("radio").first();
+	await firstRadio.focus();
+	const outline = await page
+		.locator(".s-picker__names :focus-visible + .choice")
+		.evaluate((el) => {
+			const style = getComputedStyle(el);
+			return {
+				style: style.outlineStyle,
+				width: Number.parseFloat(style.outlineWidth),
+			};
+		});
+	expect(outline.style).not.toBe("none");
+	expect(outline.width).toBeGreaterThanOrEqual(2);
+
+	await page.keyboard.press("ArrowRight");
+	await expect(
+		picker(page).getByRole("radio", { name: projects[1].title }),
+	).toBeChecked();
+	await page.keyboard.press("ArrowLeft");
+	await expect(
+		picker(page).getByRole("radio", { name: projects[0].title }),
+	).toBeChecked();
+	await page.keyboard.press("ArrowUp");
+	await expect(
+		picker(page).getByRole("radio", { name: projects[5].title }),
+	).toBeChecked();
+	await page.keyboard.press("ArrowDown");
+	await expect(
+		picker(page).getByRole("radio", { name: projects[0].title }),
+	).toBeChecked();
+});
+
+test("all six projects keep links, status, Live demos and state, and Servers works in both modes", async ({
+	page,
+}) => {
+	const slugs = [
+		"leak-tracing",
+		"playtest-access",
+		"honeypot",
+		"floe-modmail",
+		"prize-draw",
+		"map-assistant",
+	];
+	await page.goto("/");
+	for (const [i, { title, summary }] of projects.entries()) {
+		await choose(page, title);
+		const panel = shown(page);
+		await expect(panel).toContainText(summary);
+		await expect(panel.locator("[data-demo]")).toHaveCount(1);
+		await expect(panel.getByRole("button", { name: "Go live" })).toBeVisible();
+		await expect(
+			panel.getByRole("link", { name: `More about ${title}` }),
+		).toHaveAttribute("href", `/work/${slugs[i]}`);
+		if (title === "Floe Modmail") {
+			await expect(panel).toContainText("In development");
+		}
+		if (title === "Map Assistant") {
+			await expect(
+				panel.getByRole("link", { name: "Open the real tool" }),
+			).toHaveAttribute("href", "https://strinova.fsltech.cn/");
+		}
+	}
+
+	const servers = page.locator("#servers [data-demo='servers']");
+	await expect(servers.getByRole("listitem")).toHaveCount(7);
+	await expect(servers.locator("button, [role]")).toHaveCount(0);
+
+	await page.getByRole("switch", { name: /^Live/ }).click();
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "live");
+	await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+
+	await choose(page, "Leak tracing");
+	const leakBtn = shown(page).getByRole("button", { name: "Amna" });
+	await expect(leakBtn).toBeVisible();
+	await leakBtn.click();
+	await expect(leakBtn).toHaveAttribute("aria-pressed", "true");
+
+	for (const { title } of projects.slice(1)) {
+		await choose(page, title);
+		const panel = shown(page);
+		await expect(
+			panel.locator("button:visible, input:visible").first(),
+		).toBeVisible();
+		await expect(panel.getByRole("button", { name: "Go live" })).toBeHidden();
+	}
+
+	await choose(page, "Leak tracing");
+	await expect(
+		shown(page).getByRole("button", { name: "Amna" }),
+	).toHaveAttribute("aria-pressed", "true");
+
+	await servers.scrollIntoViewIfNeeded();
+	await expect(
+		servers.getByRole("switch", { name: "Control server" }),
+	).toBeVisible();
+	await expect(servers.getByRole("switch", { name: "Worker 1" })).toBeVisible();
+	await expect(servers.getByRole("switch", { name: "Worker 2" })).toBeVisible();
+});
+
+test("every role link selects its project and Contact matches the prototype (FR-04)", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 844 });
+	await page.goto("/");
+	const roles = page.locator("#experience details.s-fold");
+	await expect(roles).toHaveCount(5);
+	for (const role of await roles.all()) await role.locator("summary").click();
+	for (const role of await roles.all())
+		await expect(role).toHaveAttribute("open");
+	await roles.nth(1).locator("summary").click();
+	await expect(roles.nth(1)).not.toHaveAttribute("open");
+	for (const [i, role] of (await roles.all()).entries()) {
+		if (i !== 1) await expect(role).toHaveAttribute("open");
+	}
+	await roles.nth(1).locator("summary").click();
+
+	const chips = page.locator("#experience a[data-pick]");
+	await expect(chips).toHaveCount(7);
+	const expectedTitles = await chips.evaluateAll((els) =>
+		els.map((el) => el.textContent?.trim() ?? ""),
+	);
+	for (let i = 0; i < expectedTitles.length; i++) {
+		const chip = chips.nth(i);
+		await chip.scrollIntoViewIfNeeded();
+		await chip.click();
+		await expect(shown(page).getByRole("heading")).toHaveText(
+			expectedTitles[i],
+		);
+		const menuBox = await boxOf(page.locator(".s-menu__bar").first());
+		const ruleBox = await boxOf(page.locator("#work h2.s-rule"));
+		expect(ruleBox.y).toBeGreaterThan(menuBox.y + menuBox.height);
+	}
+
+	const contact = page.locator("#contact");
+	await expect(contact.locator("h2.s-rule")).toHaveText("Contact");
+	await expect(contact.locator(".display")).toHaveText("Say hello");
+	const email = contact.getByRole("link", { name: "Email me" });
+	await expect(email).toHaveClass(/s-button--primary/);
+	await expect(email).toHaveAttribute("href", "mailto:showhanur@hotmail.com");
+	await expect(contact.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+		"href",
+		"https://www.linkedin.com/in/showhanur",
+	);
+	await expect(contact.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+		"href",
+		"https://github.com/sn0-y",
+	);
+	await expect(contact.locator('a[href$=".pdf"]')).toHaveCount(0);
+});
+
+test("controls meet 44px targets and long unbreakable names wrap without overflow", async ({
+	page,
+}) => {
+	for (const width of [320, 390, 768, 1440]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		for (const role of await page.locator("#experience summary").all())
+			await role.click();
+		for (const selector of [
+			"#work label",
+			"#work .links a:visible",
+			"#work button:visible",
+			"#experience summary",
+			"#experience .s-chip",
+			"#contact a",
+		]) {
+			for (const control of await page.locator(selector).all()) {
+				const box = await control.boundingBox();
+				expect(
+					box?.height ?? 0,
+					`${selector} at ${width}px`,
+				).toBeGreaterThanOrEqual(44);
+			}
+		}
+	}
+
+	for (const width of [320, 768]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		await page.evaluate(() => {
+			const word = "SupercalifragilisticexpialidociousLongUnbreakableName";
+			const choice = document.querySelector(".s-index .choice");
+			if (choice) choice.textContent = word;
+			const what = document.querySelector(".s-picker__panel .what");
+			if (what) what.textContent = `${word}${word}`;
+			const roleTitle = document.querySelector("#experience summary h3");
+			if (roleTitle) roleTitle.textContent = word;
+			const rolePlace = document.querySelector("#experience summary span");
+			if (rolePlace) rolePlace.textContent = word;
+		});
+		const overflow = await page.evaluate(
+			() =>
+				document.documentElement.scrollWidth -
+				document.documentElement.clientWidth,
+		);
+		expect(overflow, `${width}px overflow`).toBeLessThanOrEqual(0);
+		const overlap = await page
+			.locator(".s-index label")
+			.first()
+			.evaluate((label) => {
+				const folio = label.querySelector("i.folio");
+				const choice = label.querySelector(".choice");
+				if (!folio || !choice) return null;
+				const f = folio.getBoundingClientRect();
+				const c = choice.getBoundingClientRect();
+				return {
+					folioHeight: f.height,
+					folioRight: f.right,
+					choiceLeft: c.left,
+				};
+			});
+		expect(
+			overlap?.folioHeight ?? 999,
+			`${width}px folio single line`,
+		).toBeLessThan(30);
+		expect(
+			overlap?.folioRight ?? 999,
+			`${width}px folio clear`,
+		).toBeLessThanOrEqual((overlap?.choiceLeft ?? 0) + 1);
+	}
+});
+
 test("shows one project at a time, and works with a keyboard (FR-03)", async ({
 	page,
 }) => {
@@ -386,6 +721,12 @@ test.describe("without JavaScript (FR-02)", () => {
 			await choose(page, title);
 			await expect(shown(page)).toHaveCount(1);
 			await expect(shown(page)).toContainText(summary);
+			await expect(
+				page.locator(".s-picker__names :checked + .choice"),
+			).toHaveCSS("text-decoration-line", "underline");
+			await expect(
+				page.locator(".s-picker__names label:has(:checked) i.folio"),
+			).toHaveCSS("text-decoration-line", "none");
 		}
 		const roles = await page.locator("details").all();
 		expect(roles).toHaveLength(5);
@@ -394,6 +735,14 @@ test.describe("without JavaScript (FR-02)", () => {
 			await expect(inside).toBeHidden();
 			await role.locator("summary").click();
 			await expect(inside).toBeVisible();
+		}
+		for (const role of roles) {
+			await expect(role.locator(".s-fold__in")).toBeVisible();
+		}
+		await roles[0].locator("summary").click();
+		await expect(roles[0].locator(".s-fold__in")).toBeHidden();
+		for (const role of roles.slice(1)) {
+			await expect(role.locator(".s-fold__in")).toBeVisible();
 		}
 		await expect(page.locator("[role=switch]:visible")).toHaveCount(0);
 		await expect(

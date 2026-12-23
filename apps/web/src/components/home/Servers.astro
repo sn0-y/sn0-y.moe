@@ -3,20 +3,13 @@ import ServersStill from "../stills/ServersStill.astro";
 ---
 
 <section class="part" id="servers">
-	<h2 class="statement">It all runs on servers I look after.</h2>
-	<p class="more intro muted">
-		I run three servers. One builds and deploys the software. The other two run
-		it.
-	</p>
-	<div class="still" data-demo="servers"><ServersStill /></div>
+	<h2 class="s-rule heading">Servers</h2>
+	<div class="part__intro">
+		<p class="deck">It all runs on servers I look after.</p>
+		<p class="intro muted">
+			I run three servers. One builds and deploys the software. The other two
+			run it.
+		</p>
+	</div>
+	<div data-demo="servers"><ServersStill /></div>
 </section>
-
-<style>
-	.more {
-		max-width: var(--measure);
-		margin-top: var(--space-4);
-	}
-	.still {
-		margin-top: 40px;
-	}
-</style>

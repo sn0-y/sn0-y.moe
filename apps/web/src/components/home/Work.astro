@@ -37,77 +37,86 @@ const statusLabels: Partial<Record<string, string>> = {
 };
 ---
 
-<section class="part">
-	<h2 class="statement">
-		I build the tools behind gaming communities.
-	</h2>
-	<p class="more intro muted">
-		I work with Strinova, Fate Trigger, Ordinary Oddness, Game Test Pilot and
-		one more under NDA.
-	</p>
-</section>
+<section class="part" id="work">
+	<h2 class="s-rule heading">Work</h2>
+	<div class="part__intro">
+		<p class="deck">I build the tools behind gaming communities.</p>
+		<p class="intro muted">
+			I work with Strinova, Fate Trigger, Ordinary Oddness, Game Test Pilot and
+			one more under NDA.
+		</p>
+	</div>
 
-<section class="part s-picker" id="work" aria-label="Work">
-	<fieldset class="s-picker__names">
-		<legend class="vh">Choose a project</legend>
-		{
-			projects.map(({ id, data }, i) => (
-				<label>
-					<input type="radio" name="project" id={`p-${id}`} checked={i === 0} />
-					<span class="choice">{data.title}</span>
-				</label>
-			))
-		}
-	</fieldset>
-	<div class="s-picker__show">
-		{
-			projects.map(({ id, data, Still }) => (
-				<div class="s-picker__panel" data-panel={id}>
-					<h3 class="vh">{data.title}</h3>
-					{statusLabels[data.status] && (
-						<p class="status small muted">{statusLabels[data.status]}</p>
-					)}
-					<p class="what intro">{data.summary}</p>
-					<LiveDemo demo={data.demo}>
-						<Still {...data} />
-					</LiveDemo>
-					<p class="links">
-						<a class="s-link s-link--block" href={`/work/${id}`}>
-							More about {data.title}
-						</a>
-						{data.links
-							// The page of each project has its repository.
-							.filter(({ label }) => label !== "Repository")
-							.map(({ label, url }) => (
-								<a class="s-link s-link--block" href={url}>
-									{label}
-								</a>
-							))}
-					</p>
-				</div>
-			))
-		}
+	<div class="s-picker s-index">
+		<fieldset class="s-picker__names">
+			<legend class="vh">Choose a project</legend>
+			{
+				projects.map(({ id, data }, i) => (
+					<label>
+						<i class="folio" aria-hidden="true">
+							{String(i + 1).padStart(2, "0")}
+						</i>
+						<input
+							type="radio"
+							name="project"
+							id={`p-${id}`}
+							checked={i === 0}
+						/>
+						<span class="choice">{data.title}</span>
+					</label>
+				))
+			}
+		</fieldset>
+		<div class="s-picker__show">
+			{
+				projects.map(({ id, data, Still }) => (
+					<div class="s-picker__panel" data-panel={id}>
+						<h3 class="vh">{data.title}</h3>
+						{statusLabels[data.status] && (
+							<p class="status small muted">{statusLabels[data.status]}</p>
+						)}
+						<p class="what intro">{data.summary}</p>
+						<LiveDemo demo={data.demo}>
+							<Still {...data} />
+						</LiveDemo>
+						<p class="links">
+							<a class="s-link s-link--block" href={`/work/${id}`}>
+								More about {data.title}
+							</a>
+							{data.links
+								// The page of each project has its repository.
+								.filter(({ label }) => label !== "Repository")
+								.map(({ label, url }) => (
+									<a class="s-link s-link--block" href={url}>
+										{label}
+									</a>
+								))}
+						</p>
+					</div>
+				))
+			}
+		</div>
 	</div>
 </section>
 
 <style is:inline set:html={`${show}{display:block}`}></style>
 
 <style>
-	.more {
-		max-width: var(--measure);
-		margin-top: var(--space-4);
-	}
 	.status {
 		margin-bottom: var(--space-2);
 	}
 	.what {
-		max-width: 34em;
-		margin-bottom: 28px;
+		overflow-wrap: anywhere;
+		max-width: 32em;
+		margin-bottom: var(--space-6);
+		font-size: clamp(18px, 1.6vw, 22px);
+		letter-spacing: -0.015em;
+		text-wrap: pretty;
 	}
 	.links {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 28px;
-		margin-top: 20px;
+		margin-top: var(--space-3);
 	}
 </style>
