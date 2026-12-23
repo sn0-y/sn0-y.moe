@@ -1,6 +1,6 @@
 ---
 title: Leak tracing
-summary: "Every picture is marked for the person who receives it. If it leaks, the mark says who had it."
+summary: "Each image carries a unique watermark tied to its recipient. If it leaks, the original recipient can be identified."
 status: live
 order: 1
 facts:
@@ -27,7 +27,7 @@ steps:
   - name: "Mark"
     text: "The job marks their copy with a viewer ID, made for that one person and that one picture."
   - name: "Trace"
-    text: "If the copy turns up outside, the ID leads back to the picture, the person and the time."
+    text: "If the copy turns up outside, the ID traces it to the picture, its recipient and the time."
 image: ../../assets/work/leak-tracing.webp
 imageAlt: "Night scene with an ice tower, marked for one tester"
 demo: leak
@@ -47,7 +47,7 @@ watermark on it, so it pointed at the wrong person. It forced us to turn attachm
 
 A bot that stands between the person who posts a picture and the people who look at it. Nobody sees a
 picture until they ask for it, and asking is what creates their marked copy. Two people who open the same
-screenshot get two different copies, so a leaked one belongs to exactly one of them.
+screenshot get two different copies, so a leaked copy can be traced back to its recipient.
 
 ## One hard decision
 
@@ -57,6 +57,6 @@ so the bot does one thing, and does it for pictures only.
 
 ## What happened next
 
-Testers can share screenshots again, through the bot, and a leaked one can be traced. Video is still unsolved.
+Testers can share screenshots again, through the bot, and a leaked copy can be traced back to its recipient. Video is still unsolved.
 The demo on this page uses a general technique I wrote for this site, not the one the bot uses. You can mark
-a picture, leak it, and then try to hide who did it.
+a picture for a recipient, edit it, and see whether the mark still identifies whose copy it was.

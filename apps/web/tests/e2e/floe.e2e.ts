@@ -236,7 +236,7 @@ test("Floe is labelled in development, Frozen and Live (FR-03)", async ({
 				mode === "live" ? 2 : 0,
 			);
 			await expect(
-				page.locator("p:visible", { hasText: "in development" }),
+				page.locator(":is(p, dd):visible", { hasText: "in development" }),
 			).toHaveCount(1);
 		}
 	}

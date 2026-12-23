@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41) and movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -17,6 +17,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHEN a visitor opens the home page on a 390 x 844 screen THE SYSTEM SHALL show the brand sn0-y, one line on what he does, the way to the work and the way to the switch without scrolling.
 - THE SYSTEM SHALL offer the Live and theme switches on every page. WHERE the screen is too narrow for them THE SYSTEM SHALL put them behind one icon.
 - THE SYSTEM SHALL show the owner's full name and "United Arab Emirates" smaller than the brand, with no city, job title or call for work.
+- WHEN JavaScript is available and the page is Frozen THE SYSTEM SHALL show a "Break the ice" action on the first screen that activates Live through the emblem without scrolling, hide it while Live is on, restore it on return to Frozen, and preserve keyboard focus.
 
 ### FR-02 Frozen by default
 - WHILE the switch is off THE SYSTEM SHALL request no demo or framework JavaScript.
@@ -47,7 +48,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHERE client work is shown THE SYSTEM SHALL use art and data made up for this site.
 
 ### FR-06 Live switch
-- WHEN a visitor turns the switch on THE SYSTEM SHALL turn the emblem and spread Live over the page behind a soft gradient edge, starting from the control the visitor used, and replace every still with its demo.
+- WHEN a visitor turns the switch on THE SYSTEM SHALL turn the emblem and spread Live over the page behind a soft gradient edge, starting from the control the visitor used (or the emblem for Break the ice), and replace every still with its demo.
 - WHEN a visitor turns the switch off THE SYSTEM SHALL do the same in the other direction, stop every demo and bring the stills back.
 - THE SYSTEM SHALL finish either change in one turn of the emblem, about 1.3 seconds, and take longer only while Live is still loading.
 - WHEN a visitor presses, types or scrolls during the change and nothing is still loading THE SYSTEM SHALL finish it at once.
@@ -159,5 +160,6 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: Does movement wait for a later version? → A: No, it is part of v1.0, before the release (22 Dec 2026).
 - Q: Is the new look approved? → A: The movement and the Prize draw page, yes: "exactly how I envisioned it" (23 Dec 2026).
 - Q: May the background below the first screen stay one colour? → A: No, that feels static. The page gets deeper, with sheets of ice under it, as in the approved prototype (23 Dec 2026).
+- Q: What should the first-screen button do? → A: "Break the ice" replaces "See the work". It activates Live through the emblem without scrolling; Work stays in the navigation (23 Dec 2026).
 
 Open questions are on the Intake issue.

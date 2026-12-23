@@ -208,7 +208,7 @@ test("both pages say the real one is in use", async ({ page }) => {
 	await page.getByRole("radio", { name: "Honeypot" }).check();
 	await expect(
 		page.getByText(
-			"it is in use, and it will soon run in Game Test Pilot and Ordinary Oddness too",
+			"It's already in use, with Game Test Pilot and Ordinary Oddness next.",
 		),
 	).toBeVisible();
 	await page.goto("/work/honeypot/");

@@ -63,9 +63,11 @@ let stopLive: (() => void) | undefined;
 let cancelLoad: (() => void) | undefined;
 let finishEarly: (() => void) | undefined;
 let cancelResume: (() => void) | undefined;
+type FocusAfter = "none" | "demo" | "mode";
+
 let pendingFrom: Element | null = controls;
 let pendingControl: Element | null = controls;
-let pendingFocusDemo = false;
+let pendingFocusAfter: FocusAfter = "none";
 
 const isDark = () => (chosen ? chosen === "dark" : device.matches);
 
@@ -105,6 +107,14 @@ function focusDemoOf(control: Element | null): void {
 	});
 }
 
+function focusModeControl(): void {
+	const target =
+		modeSwitch && modeSwitch.getClientRects().length > 0
+			? modeSwitch
+			: controlsButton;
+	target?.focus({ preventScroll: true });
+}
+
 function timeout(ms: number): { promise: Promise<never>; clear: () => void } {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const promise = new Promise<never>((_, reject) => {
@@ -116,7 +126,7 @@ function timeout(ms: number): { promise: Promise<never>; clear: () => void } {
 async function thaw(
 	from: Element | null,
 	control: Element | null,
-	focusDemo: boolean,
+	focusAfter: FocusAfter,
 ): Promise<void> {
 	for (const note of document.querySelectorAll(
 		"[data-live-control] > [role=status]",
@@ -156,7 +166,8 @@ async function thaw(
 				stopLive = m.start(animate ? 1600 : 0);
 				save("mode", "live");
 				setFailed(false);
-				if (focusDemo) focusDemoOf(control);
+				if (focusAfter === "demo") focusDemoOf(control);
+				else if (focusAfter === "mode") focusModeControl();
 			},
 		});
 	} catch (error) {
@@ -196,8 +207,8 @@ async function sync(): Promise<void> {
 		while (wanted !== live) {
 			const from = pendingFrom;
 			const control = pendingControl;
-			const focusDemo = pendingFocusDemo;
-			if (wanted) await thaw(from, control, focusDemo);
+			const focusAfter = pendingFocusAfter;
+			if (wanted) await thaw(from, control, focusAfter);
 			else await freeze(from);
 		}
 	} finally {
@@ -209,12 +220,12 @@ function requestMode(
 	next: boolean,
 	from: Element | null,
 	control: Element | null = controls,
-	focusDemo = false,
+	focusAfter: FocusAfter = "none",
 ): void {
 	wanted = next;
 	pendingFrom = from;
 	pendingControl = control;
-	pendingFocusDemo = focusDemo;
+	pendingFocusAfter = focusAfter;
 	if (!next) cancelResume?.();
 	if (running) {
 		finishEarly?.();
@@ -279,9 +290,23 @@ modeSwitch?.addEventListener("click", () => requestMode(!wanted, modeSwitch));
 document.querySelector(".s-shards")?.addEventListener("click", (event) => {
 	if (!wanted) requestMode(true, event.currentTarget as Element);
 });
+for (const button of document.querySelectorAll<HTMLButtonElement>(
+	"[data-break-ice]",
+)) {
+	button.addEventListener("click", () => {
+		if (wanted) return;
+		const emblem = document.querySelector(".hero .s-shards");
+		requestMode(
+			true,
+			emblem ?? button,
+			button.closest("[data-live-control]"),
+			"mode",
+		);
+	});
+}
 for (const link of document.querySelectorAll<HTMLElement>("[data-go-live]")) {
 	link.addEventListener("click", () =>
-		requestMode(true, link, link.closest("[data-live-control]"), true),
+		requestMode(true, link, link.closest("[data-live-control]"), "demo"),
 	);
 }
 

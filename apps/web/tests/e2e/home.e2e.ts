@@ -107,12 +107,16 @@ test("the first screen fits a phone (FR-01)", async ({ page }) => {
 	const hero = page.locator("#top");
 	const brand = hero.getByRole("heading", { level: 1, name: "sn0-y" });
 	const name = hero.getByText("Sheikh Showhanur Rahman, United Arab Emirates");
+	const workLink = page
+		.getByRole("navigation", { name: "Main" })
+		.getByRole("link", { name: "Work" });
 	for (const item of [
 		brand,
 		hero.getByText(
 			"I build and run the software that online communities depend on.",
 		),
-		hero.getByRole("link", { name: "See the work" }),
+		hero.getByRole("button", { name: "Break the ice" }),
+		workLink,
 		name,
 		page.getByRole("button", { name: "Live and theme" }),
 	]) {
@@ -122,7 +126,7 @@ test("the first screen fits a phone (FR-01)", async ({ page }) => {
 		Number.parseFloat(getComputedStyle(el).fontSize);
 	expect(await name.evaluate(size)).toBeLessThan(await brand.evaluate(size));
 
-	await hero.getByRole("link", { name: "See the work" }).click();
+	await workLink.click();
 	await expect(picker(page)).toBeInViewport();
 });
 
@@ -292,6 +296,12 @@ test.describe("without JavaScript (FR-02)", () => {
 			await expect(inside).toBeVisible();
 		}
 		await expect(page.locator("[role=switch]:visible")).toHaveCount(0);
+		await expect(
+			page.getByRole("button", { name: "Break the ice" }),
+		).toBeHidden();
+		await expect(
+			page.locator("button:visible", { hasText: "Break the ice" }),
+		).toHaveCount(0);
 	});
 
 	test("every link leads somewhere", async ({ page }) => {

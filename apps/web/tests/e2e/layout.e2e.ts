@@ -256,7 +256,7 @@ test.describe("the switches on a phone", () => {
 		await themeSwitch(page).focus();
 		await page.keyboard.press("Tab");
 		await expect(
-			page.getByRole("link", { name: "See the work" }),
+			page.getByRole("button", { name: "Break the ice" }),
 		).toBeFocused();
 		await expectOpen(page, false);
 	});

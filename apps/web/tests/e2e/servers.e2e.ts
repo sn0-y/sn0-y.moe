@@ -30,7 +30,9 @@ test("the still has the same parts, and nothing to press (FR-02)", async ({
 }) => {
 	await page.goto("/");
 	await expect(slot(page).getByRole("listitem")).toHaveCount(7);
-	await expect(slot(page)).toContainText("One server only deploys.");
+	await expect(slot(page)).toContainText(
+		"I used to connect the servers through a WireGuard mesh I configured by hand.",
+	);
 	await expect(slot(page).locator("button, [role]")).toHaveCount(0);
 });
 
@@ -116,7 +118,9 @@ test("turning Live off in the middle of a story brings the still back", async ({
 	await openLive(page);
 	await story(page, "A member writes to a bot").click();
 	await page.getByRole("switch", { name: /^Live/ }).click();
-	await expect(slot(page)).toContainText("One server only deploys.");
+	await expect(slot(page)).toContainText(
+		"I used to connect the servers through a WireGuard mesh I configured by hand.",
+	);
 	await expect(slot(page).locator("button")).toHaveCount(0);
 	await page.waitForTimeout(2_000);
 	expect(errors).toEqual([]);

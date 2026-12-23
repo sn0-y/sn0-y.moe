@@ -1,6 +1,6 @@
 ---
 title: Map Assistant
-summary: "A map planner for Strinova players. I am its second-highest contributor. This small version is drawn for this site."
+summary: "I built the drawing tools and image layers that Strinova teams use to plan routes together. Try a smaller version here."
 status: live
 order: 6
 facts:
@@ -42,7 +42,7 @@ Competitive Strinova players, who want to plan a game with their own team before
 ## What was going wrong
 
 We didn't really have a planner. So a few of us from the community got together to make one, as a web app
-that a team can plan on. It was the first time I had worked on a project with other people.
+that a team can plan on.
 
 ## What I built
 
@@ -59,5 +59,5 @@ my code with one called Pikaso, and built the drawing tools and the picture laye
 ## What happened next
 
 The planner is online, and anyone can use it. The code is public too, under my old name, Mieko Hikari. I
-started on it in September 2024, before AI took over coding, so everything was manual. Every line of it was
-written by hand. The small version on this page is drawn for this site.
+started contributing in September 2024. It was my first team project. The small version on this page is
+drawn for this site.

@@ -51,6 +51,14 @@ mode.addEventListener('click', () => (live ? freeze(mode) : thaw(mode)));
 theme.addEventListener('click', () => { dark = !dark; save('theme', dark ? 'dark' : 'light'); paint(); });
 device.addEventListener('change', (e) => { if (!read('theme')) { dark = e.matches; paint(); } });
 one('.s-shards')?.addEventListener('click', (e) => thaw(e.currentTarget));
+one('[data-break-ice]')?.addEventListener('click', async (e) => {
+  const button = e.currentTarget;
+  await thaw(one('.hero .s-shards') ?? button);
+  if (live && (document.activeElement === button || document.activeElement === document.body)) {
+    const target = mode.getClientRects().length ? mode : opener;
+    target?.focus({ preventScroll: true });
+  }
+});
 // The link disappears in Live. Keep keyboard focus at that demo unless the visitor moved on.
 all('[data-go-live]').forEach((button) => button.addEventListener('click', async () => {
   const demo = button.closest('.s-picker__panel, .part')?.querySelector('[data-demo]');

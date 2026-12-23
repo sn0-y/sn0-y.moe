@@ -13,6 +13,7 @@ main { padding-bottom: var(--section-gap) }
 }
 .contact { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center }
 /* Work */
+.work__status{margin-bottom:var(--space-2)}
 .work__what{overflow-wrap:anywhere;max-width:32em;margin-bottom:var(--space-6);font-size:clamp(18px,1.6vw,22px);letter-spacing:-.015em;text-wrap:pretty}
 .work__live{margin-top:20px;color:var(--ink-muted);font-size:15px}
 .work__live .s-link{min-height:var(--target)}
