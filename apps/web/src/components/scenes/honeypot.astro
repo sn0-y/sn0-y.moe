@@ -1,0 +1,120 @@
+---
+const posted = "1011010010110101";
+const known = "1011010010010101";
+const differences = [...posted].map((bit, i) => bit !== known[i]);
+---
+<svg class="scene" viewBox="0 0 560 400" aria-hidden="true">
+	<defs>
+		<g id="hp-account">
+			<circle r="53" class="paper" />
+			<circle cy="-14" r="17" />
+			<path d="M-32 25a34 32 0 0 1 64 0Q0 49-32 25" />
+		</g>
+		<g id="hp-picture">
+			<rect x="-78" y="-63" width="156" height="126" rx="14" class="paper" />
+			<path class="accent" d="M-40 0H40V39H-40ZM-46-21H46V-4H-46Z" />
+			<path class="outline" d="M0-22C-54-22-20-70 0-22C20-70 54-22 0-22" />
+			<path class="ribbon" d="M0-21V39" />
+			<path d="M-54-48l3 9 9 3-9 3-3 9-3-9-9-3 9-3ZM56 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" />
+		</g>
+		<path id="hp-arrow" class="outline" d="M-44 0H44M30-14L44 0 30 14" />
+	</defs>
+
+	<g data-step="Post">
+		<use href="#hp-account" x="110" y="184" />
+		<use href="#hp-arrow" x="244" y="184" />
+		<use href="#hp-picture" x="410" y="184" />
+		<text x="110" y="300">Hacked</text>
+		<text x="410" y="300">Scam picture</text>
+	</g>
+	<g data-step="Trap">
+		<rect class="paper" x="55" y="47" width="450" height="306" rx="22" />
+		<text x="280" y="96"># Trap</text>
+		<path class="rule" d="M55 119H505" />
+		<use href="#hp-account" x="177" y="220" />
+		<path class="outline" d="M110 187V153H144M210 153H244V187M244 253V287H210M144 287H110V253" />
+		<text x="177" y="329">Caught</text>
+		<use href="#hp-picture" transform="translate(381 220) scale(.9)" />
+	</g>
+	<g data-step="Compare">
+		{[posted, known].map((bits, row) => (
+			<g transform={`translate(0 ${116 + row * 175})`}>
+				<use href="#hp-picture" transform={`translate(100 0) scale(.72) rotate(${row ? -8 : 0})`} />
+				<use href="#hp-arrow" transform="translate(216 0) scale(.72)" />
+				<text x="100" y="83">{row ? "Known scam" : "Posted"}</text>
+				<text x="392" y="83">Hash</text>
+				{[...bits].map((bit, i) => (
+					<rect x={277 + i * 15} y="-40" width="10" height="80" rx="3"
+						class={differences[i] ? (bit === "1" ? "accent" : "missing") : bit === "1" ? "bit" : "blank"} />
+				))}
+			</g>
+		))}
+	</g>
+	<g data-step="Act">
+		<path class="paper" d="M68 131H216V237H68Z" />
+		<path class="outline" d="M142 130V102M105 204H179" />
+		<circle cx="142" cy="98" r="9" class="accent" />
+		<circle cx="113" cy="171" r="10" /><circle cx="171" cy="171" r="10" />
+		<use href="#hp-arrow" x="293" y="184" />
+		<use href="#hp-account" x="433" y="184" />
+		<circle cx="476" cy="223" r="26" class="accent" />
+		<path class="ribbon" d="M476 208V226M476 231V237" />
+		<text x="142" y="300">Bot</text>
+		<text x="433" y="300">Account</text>
+	</g>
+	<g data-step="Report">
+		<rect class="paper" x="55" y="38" width="450" height="324" rx="22" />
+		<text x="280" y="84"># Similarity report</text>
+		<path class="rule" d="M55 106H505" />
+		<use href="#hp-picture" transform="translate(177 183) scale(.8)" />
+		<use href="#hp-picture" transform="translate(383 183) scale(.8) rotate(-8)" />
+		<text x="177" y="274">Posted</text>
+		<text x="383" y="274">Known scam</text>
+		{differences.map((different, i) => (
+			<rect x={106 + i * 22} y={different ? 297 : 304} width="18" height={different ? 31 : 17} rx="3" class={different ? "accent" : "blank"} />
+		))}
+	</g>
+</svg>
+
+<style>
+	.scene {
+		fill: var(--ink);
+		text-anchor: middle;
+		font: 700 25px var(--font-sans);
+	}
+	.paper, .rule {
+		fill: var(--surface);
+		stroke: var(--line-strong);
+		stroke-width: 2;
+	}
+	.accent { fill: var(--mark); }
+	.blank { fill: var(--line); }
+	.missing { fill: none; stroke: var(--mark); stroke-width: 2; }
+	.outline, .ribbon {
+		fill: none;
+		stroke: var(--mark);
+		stroke-width: 6;
+		stroke-linejoin: round;
+	}
+	.ribbon { stroke: var(--ground); }
+	[data-step] {
+		opacity: 0;
+		transform: translateY(15px);
+	}
+	:global(.open:has(#step-1:checked)) [data-step="Post"],
+	:global(.open:has(#step-2:checked)) [data-step="Trap"],
+	:global(.open:has(#step-3:checked)) [data-step="Compare"],
+	:global(.open:has(#step-4:checked)) [data-step="Act"],
+	:global(.open:has(#step-5:checked)) [data-step="Report"] {
+		opacity: 1;
+		transform: none;
+	}
+	@supports not selector(:has(*)) {
+		[data-step="Post"] { opacity: 1; transform: none; }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global([data-theme^="live"]) [data-step] {
+			transition: opacity 0.3s ease, transform 0.45s ease-out;
+		}
+	}
+</style>
