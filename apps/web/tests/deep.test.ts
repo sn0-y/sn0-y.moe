@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { homeSheets, projectSheets } from "../src/components/deep-sheets";
-import { type Float, float, giveWay } from "../src/live/deep";
+import { type Float, float, giveWay, passed } from "../src/live/deep";
 
 const sheet = (depth = 0.5) =>
 	float({ middle: { x: 1000, y: 2000 }, reach: 700, depth });
@@ -34,6 +34,24 @@ test("a pointer out of reach leaves a sheet where it is", () => {
 	const f = sheet();
 	expect(giveWay(f, mouse(100, 100), 0, 1)).toBe(false);
 	expect([f.x.at, f.y.at, f.turn.at]).toEqual([0, 0, 0]);
+});
+
+test("every sheet leans a little with the pointer, also out of reach", () => {
+	const f = sheet();
+	rest(f, { at: { x: 100, y: 100 }, lean: -1 });
+	expect(f.x.at).toBeCloseTo(36 * 0.9);
+	expect([f.y.at, f.turn.at]).toEqual([0, 0]);
+});
+
+test("a sheet gives way where scrolling has put it", () => {
+	const f = sheet();
+	// The pointer is above its place in the page, but below where it is now.
+	for (let i = 0; i < 200; i++) giveWay(f, mouse(1000, 1950), 0, 1, -100);
+	expect(f.y.at).toBeLessThan(0);
+	const place = { y: 2000, height: 600, depth: 1 };
+	expect(passed(place, 1600, 800)).toBe(0);
+	expect(passed(place, 0, 800)).toBe(-170);
+	expect(passed(place, 9000, 800)).toBe(170);
 });
 
 test("a deeper sheet gives way less", () => {

@@ -93,7 +93,8 @@ body {
 			animation-name: pass;
 			animation-timing-function: linear;
 			animation-fill-mode: both;
-			animation-timeline: view();
+			/* The whole window, without the space scroll-padding keeps for the menu. live/deep.ts counts on it. */
+			animation-timeline: view(0px);
 		}
 	}
 }

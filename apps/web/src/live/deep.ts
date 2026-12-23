@@ -37,19 +37,35 @@ type Over = { at: Point; lean: number };
 /** Heavier than the ice of the first screen: slower, and it swings for longer. */
 const KEEP = 0.9;
 
+/**
+ * How far CSS has moved a sheet down the page: `pass` in styles/deep.css, worked out here because asking the browser
+ * in every frame is slow. `top` and `view` are where the window is on the page and its height.
+ */
+export function passed(
+	{ y, height, depth }: { y: number; height: number; depth: number },
+	top: number,
+	view: number,
+): number {
+	const way = (top + view / 2 - y) / (view + height);
+	return Math.max(-0.5, Math.min(0.5, way)) * 340 * depth;
+}
+
 /** Moves a sheet for `dt` frames of a 60 Hz screen. Says whether it still moves. */
 export function giveWay(
 	{ middle, reach, give, x, y, turn }: Float,
 	over: Over | undefined,
 	rock: number,
 	dt: number,
+	/** How far it has passed down the page, from `passed`. */
+	down = 0,
 ): boolean {
 	const to = { x: 0, y: 0, turn: rock * give };
 	if (over) {
 		const dx = middle.x - over.at.x;
-		const dy = middle.y - over.at.y;
+		const dy = middle.y + down - over.at.y;
 		const away = Math.hypot(dx, dy) || 1;
 		const near = Math.max(0, 1 - away / reach);
+		// All of them lean a little with the pointer. Only the ones near it move aside.
 		to.x = ((dx / away) * near * 95 - over.lean * 36) * give;
 		to.y = (dy / away) * near * 75 * give;
 		to.turn += near * 5 * Math.sign(dx) * give;
@@ -66,6 +82,7 @@ export function giveWay(
 export function startDeep(): Stop {
 	const el = document.querySelector<HTMLElement>(".deep");
 	if (!el) return () => {};
+	const passes = CSS.supports("animation-timeline: view()");
 	const sheets = [...el.querySelectorAll<HTMLElement>(".deep__sheet")].map(
 		(sheet, i) => ({
 			sheet,
@@ -73,6 +90,8 @@ export function startDeep(): Stop {
 			// Neighbours rock in opposite directions.
 			way: i % 2 ? 1 : -1,
 			seen: false,
+			height: 0,
+			depth: Number(sheet.style.getPropertyValue("--d")),
 			float: float({
 				middle: { x: 0, y: 0 },
 				reach: 1,
@@ -105,11 +124,14 @@ export function startDeep(): Stop {
 		rock *= 0.9 ** dt;
 		if (Math.abs(rock) < 0.01) rock = 0;
 		let moving = rock !== 0;
-		for (const { sheet, way, seen, float } of sheets) {
+		for (const { sheet, way, seen, height, depth, float } of sheets) {
 			if (!seen) continue;
 			const { x, y, turn } = float;
 			const before = [x.at, y.at, turn.at];
-			if (giveWay(float, over, rock * way, dt)) moving = true;
+			const down = passes
+				? passed({ y: float.middle.y, height, depth }, scrollY, innerHeight)
+				: 0;
+			if (giveWay(float, over, rock * way, dt, down)) moving = true;
 			if (before[0] === x.at && before[1] === y.at && before[2] === turn.at) {
 				continue;
 			}
@@ -128,10 +150,12 @@ export function startDeep(): Stop {
 	// Read here and not while drawing, so drawing never makes the browser lay out the page.
 	const size = new ResizeObserver(() => {
 		const start = el.getBoundingClientRect().top + scrollY;
-		for (const { sheet, float } of sheets) {
+		for (const item of sheets) {
+			const { sheet, float } = item;
+			item.height = sheet.offsetHeight;
 			float.middle = {
 				x: sheet.offsetLeft + sheet.offsetWidth / 2,
-				y: start + sheet.offsetTop + sheet.offsetHeight / 2,
+				y: start + sheet.offsetTop + item.height / 2,
 			};
 			float.reach = sheet.offsetWidth * 0.85;
 		}

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { passed as worked } from "../../src/live/deep";
 import { isFrozenScript } from "./frozen";
 
 const PROJECTS = [
@@ -133,7 +134,7 @@ test("in Live each sheet passes at its own speed, and CSS does it (FR-16)", asyn
 }) => {
 	await page.goto("/");
 	await goLive(page);
-	await expect(sheets(page).first()).toHaveCSS("animation-timeline", "view()");
+	await expect(sheets(page).first()).toHaveCSS("animation-timeline", /^view\(/);
 	const before = await passed(page);
 	await page.evaluate(() => scrollTo(0, 1500));
 	await frames(page);
@@ -143,6 +144,21 @@ test("in Live each sheet passes at its own speed, and CSS does it (FR-16)", asyn
 		.filter((y) => y !== 0);
 	expect(speeds.length).toBeGreaterThan(1);
 	expect(new Set(speeds).size).toBeGreaterThan(1);
+
+	// The script works out the same places as CSS, so the pointer meets each sheet where it is.
+	const places = await sheets(page).evaluateAll((all) => {
+		const start = document.querySelector(".deep") as HTMLElement;
+		return (all as HTMLElement[]).map((el) => ({
+			y: start.offsetTop + el.offsetTop + el.offsetHeight / 2,
+			height: el.offsetHeight,
+			depth: Number(el.style.getPropertyValue("--d")),
+		}));
+	});
+	const view = await page.evaluate(() => innerHeight);
+	places.forEach((place, i) => {
+		const off = Math.abs(worked(place, 1500, view) - Number(after[i]));
+		expect(off).toBeLessThan(1);
+	});
 });
 
 test("in Live the sheets near the pointer give way, then nothing moves (FR-16, NFR-06)", async ({
