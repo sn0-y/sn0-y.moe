@@ -1,0 +1,203 @@
+/* Revision 7. Load after bundle.css. No extra font, script or image of the emblem. */
+:root {
+  --rule: color-mix(in srgb, var(--ink) 26%, transparent);
+  --engraving: color-mix(in srgb, var(--link) 75%, var(--ink));
+  scroll-padding-top: calc(var(--menu-height) + var(--space-7));
+}
+.masthead, .display, .deck {
+  font-variation-settings: "SHRP" var(--shrp);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.folio { font-variant-numeric: tabular-nums; color: var(--ink-muted) }
+.s-spread, .s-menu {
+  width: min(var(--page-width), 100% - 2 * var(--gutter));
+  max-width: none;
+  padding-inline: 0;
+  margin-inline: auto;
+}
+.s-menu { top: var(--space-5) }
+.s-menu__bar {
+  box-shadow: inset 0 0 0 1px var(--rim), 0 3px 13px -5px var(--drop);
+}
+.s-menu a { min-width: var(--target); justify-content: center }
+.s-switch::before { box-shadow: none }
+[data-theme="frozen-dark"] .s-switch { --thumb: var(--ink); --on-thumb: var(--ground) }
+.s-button, .s-chip { min-height: var(--target) }
+.s-button--primary {
+  min-height: var(--menu-height);
+  padding-inline: var(--space-5);
+  gap: var(--space-3);
+  font-size: 16px;
+}
+.s-button--primary svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; fill: none }
+@media (min-width: 768px) {
+  .s-menu__bar:not(.s-controls) { padding-inline: 8px 12px; gap: 8px }
+  .s-menu a { padding-inline: 14px }
+  .s-menu a:first-child { padding-inline: 9px }
+}
+@media (max-width: 767px) {
+  .s-menu { top: var(--space-4); width: calc(100% - 24px) }
+  .s-controls { right: 0 }
+}
+@media (max-width: 359px) {
+  .s-menu { width: calc(100% - 16px) }
+  .s-menu__bar:not(.s-controls) { padding-inline: 0 4px }
+  .s-menu a { padding-inline: 3px }
+}
+
+/* The emblem is the moving part. Its construction lines stay fixed to the page. */
+.s-plate {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  aspect-ratio: 1;
+}
+.s-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--engraving);
+  mask: url(../assets/Emblem/construction.svg) center / contain no-repeat;
+  opacity: .8;
+  pointer-events: none;
+}
+.s-plate .s-shards { width: 66% }
+.s-plate .s-shards svg { filter: drop-shadow(0 10px 9px var(--drop)) }
+.s-plate .f-e { stroke-width: 3 }
+.s-plate .f-d { fill: color-mix(in srgb, var(--facet-deep) 70%, var(--ink)) }
+[data-theme$="-dark"] .s-plate .f-d { fill: var(--facet-deep) }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .s-plate .f-d { fill: var(--facet-deep) }
+}
+.s-plate .f-m { fill: color-mix(in srgb, var(--facet) 90%, var(--link)) }
+:root:not([data-theme]) .s-shards { cursor: default }
+.s-cover {
+  position: relative;
+  isolation: isolate;
+  padding-top: 104px;
+  display: grid;
+  align-items: center;
+}
+.s-cover .s-ice {
+  opacity: .5;
+  mask-image: radial-gradient(ellipse 45% 54% at 74% 48%, black 15%, transparent 100%);
+}
+.s-cover__in {
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: clamp(28px, 5vh, 64px);
+}
+.s-cover .masthead { margin-left: -.045em }
+.s-cover .standfirst { max-width: 17em; text-wrap: balance; margin-block: var(--space-6) }
+.s-cover__by {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.s-cover__by::before, .s-rule::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: var(--link);
+  mask: url(../assets/Emblem/asterisk.svg) center / contain no-repeat;
+}
+.s-cover__by i, .s-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+@media (min-width: 768px) {
+  .s-cover { min-height: min(92svh, 940px); padding-bottom: var(--space-6) }
+  .s-cover .s-plate { width: min(100%, max(440px, 68svh)); justify-self: center }
+}
+@media (max-width: 767px) {
+  .s-cover { padding-block: 88px var(--space-6) }
+  .s-cover__in { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-5) }
+  .s-cover .s-plate { grid-row: 1; width: min(88%, 36svh, 340px); justify-self: center }
+  .s-cover .s-ice { height: 65%; mask-image: radial-gradient(ellipse 80% 50% at 54% 45%, black 10%, transparent) }
+  .masthead { font-size: min(31vw, 144px) }
+  .s-cover .standfirst { margin-block: var(--space-5) }
+  .s-cover__by { font-size: 14px; gap: var(--space-2) }
+}
+@media (max-width: 439px) {
+  .s-cover__by { display: grid; grid-template-columns: 1fr auto; gap: 3px 16px; padding-top: 16px; border-top: 1px solid var(--rule) }
+  .s-cover__by::before { grid-column: 2; grid-row: 1/3; width: 28px; height: 28px }
+  .s-cover__by i { display: none }
+}
+
+/* A section name on the rule. Use real headings so the page has the same index without CSS. */
+.s-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+.s-rule::after { margin-left: var(--space-2) }
+.s-fold { border-color: var(--rule) }
+.s-fold summary { padding-block: clamp(18px, 2vw, 28px); overflow-wrap: anywhere }
+.s-fold summary .heading { font-weight: 550; font-size: clamp(19px, 2vw, 26px); letter-spacing: -.03em }
+.s-fold summary svg { width: 20px; height: 20px; stroke-width: 1.5; stroke: var(--link) }
+.s-fold__in { overflow-wrap: anywhere }
+.s-fold .s-chips { gap: var(--space-2) }
+
+/* Leave the name itself as the span after the radio. Both marker.js and the CSS underline use it. */
+.s-index { gap: var(--space-6) }
+.s-index .s-picker__names {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-4);
+}
+.s-index label {
+  min-width: 0;
+  width: 100%;
+  gap: var(--space-3);
+  padding-block: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.s-index .choice { font-size: clamp(16px, 2.1vw, 24px); font-weight: 450; letter-spacing: -.025em; overflow-wrap: anywhere }
+.s-index :checked + .choice { font-weight: 650 }
+.s-index .folio, .s-sequence .folio { font-style: normal }
+.s-index label:has(:checked) .folio, .s-sequence label:has(:checked) .folio { color: var(--link) }
+@media (max-width: 439px) {
+  .s-index label { gap: 6px }
+  .s-index .choice { font-size: 15px }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .s-index .s-picker__names { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+@media (min-width: 900px) {
+  .s-index { grid-template-columns: 25% minmax(0, 1fr); gap: 6% }
+  .s-index .s-picker__names { grid-template-columns: minmax(0, 1fr) }
+  .s-index .s-picker__show { min-height: 0; padding-top: var(--space-3) }
+  .s-index label { gap: var(--space-5); padding-block: 20px }
+}
+
+/* Ordered steps. The stroke links each pair, but stops when the steps wrap. */
+.s-sequence { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) }
+.s-sequence label { flex-direction: column; align-items: flex-start; gap: var(--space-1); padding-block: 8px }
+.s-sequence .choice { overflow-wrap: anywhere; font-size: clamp(16px, 1.75vw, 22px); font-weight: 500 }
+.s-sequence :checked + .choice { font-weight: 650 }
+.s-picker__names input { inset: 0 }
+@media (min-width: 768px) {
+  .s-sequence { display: flex; flex-wrap: wrap; gap: 0 }
+  .s-sequence label { flex-direction: row; align-items: baseline; gap: var(--space-2) }
+  .s-sequence label:not(:last-of-type) { flex: 1 0 auto; max-width: 100% }
+  .s-sequence label:not(:last-of-type)::after {
+    content: "";
+    flex: 1;
+    align-self: center;
+    height: 1px;
+    margin-inline: 4px 12px;
+    background: var(--rule);
+  }
+}
+@media (max-width: 359px) {
+  .s-sequence { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}

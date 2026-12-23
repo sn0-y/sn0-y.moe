@@ -4,4 +4,6 @@ The names are radio buttons in a `fieldset`, and CSS shows the matching panel, s
 
 The marker slides to the chosen name. In Live the old panel blends into the new one; in Frozen the panel changes at once.
 
-Each panel has one or two sentences, then the demo. Below 900px the names sit above the project.
+Each panel has one or two sentences, then the demo. The editorial index uses two columns below 640px, three from 640px and one list to the left from 900px. Each row is at least 44px high. Put the decorative two-digit position before the radio. Keep the name in the span immediately after it so the marker follows the name alone.
+
+For ordered diagram steps, `s-sequence` lays the choices in one row from 768px and wraps them on phones. Omit the numbering and connectors when showing alternatives, as in Playtest access.

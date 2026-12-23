@@ -1,5 +1,11 @@
 sn0-y is Snowy's brand: a developer who builds and runs the software that online communities depend on. The site is a gallery of that work. It opens as a quiet, light page called **Frozen**. One switch breaks the ice, and the page goes **Live**: everything on it moves and can be used.
 
+## Editorial layout
+
+The home page reads like an illustrated index. The opening pairs the name and a drawing of the emblem at equal scale. Its six axes set the shape of the small marks on the section rules. The reader can follow a numbered project from the index to its own sheet. The numbers are positions from [content.md](../content.md), never scores or rankings.
+
+This is the revision proposed in #70. Version 6 remains the approved baseline until owner review. Load `components/editorial.css` after the bundle for this layout. Astro imports the base files directly, so new layout rules stay opt-in until the implementation tasks adopt them.
+
 ## Three rules
 
 1. **One thing at a time.** Each screen has one idea and room around it. Show one project, not six. When a page feels crowded, cut something; don't shrink it.
@@ -47,16 +53,19 @@ Text is at least 4.5:1 on its background in all four themes, on a sheet and besi
 
 One family, Geologica, in one 29 KB file. Its sharpness axis, `SHRP`, cuts the ends of letters at an angle. Headings use 100 in Frozen and 0 in Live, through `--shrp`. Body text stays at 0, so nothing reflows when the mode changes.
 
-- `brand` is for sn0-y, once.
-- `statement` opens a section with a full sentence. `title` is a plain heading.
-- Nothing except `brand` goes above 44px. An earlier version did, and it felt like being shouted at.
-- Sentence case everywhere. No capitals for labels, no small labels above headings, no single coloured word in a headline.
+- `masthead` is sn0-y, once. Tight spacing keeps the name together. `standfirst` carries the quieter sentence beneath it.
+- `display` is for the project name, invitation to contact and next project. `deck` carries the first sentence in Work and Servers. Keep both balanced and let long titles wrap.
+- `folio` sets the small tabular numbers in the index. Keep the native label and selected underline. Numbers are decorative.
+- Keep `brand`, `statement`, `title` and `lead` for the existing site until it adopts the new scale.
+- Use sentence case throughout. Keep a heading in a single colour. Section names sit on a rule that separates two parts of the page.
 
 ## Layout
 
-- Everything aligns left, within `container`.
-- Sections have `space-8` above and below; on phones, `space-7`.
-- Where a section has two sides, names go on the left and substance on the right.
+- The menu, cover, section rules and final links share a `page-width` of up to 1200px. Use `gutter` on both sides. The collapsed menu can extend into the gutter to fit 320px.
+- Leave one `section-gap` between sections. Inside a section, pair a six-spoke mark with the name and a thin line. Use the same rule between the name and country in the byline.
+- From 768px, pair the masthead and emblem, then the section statement and supporting copy. Below that, give the emblem its own row and keep the whole cover within 390 × 844.
+- From 900px, put the index on the left and its one example on the right. On smaller screens, keep a compact, wrapping index above the example. Keep each choice at least `target` high.
+- Use a static, fine-line circular construction drawing behind the emblem. Align six divisions with the six points. Only the original ice and emblem move. Keep the drawing out of the tab order and away from text.
 - Lines of text stop at `measure`.
 - Pages fit from 320px up, with no sideways scrolling.
 
@@ -66,7 +75,8 @@ A project page is a spec sheet, not an article. It uses the parts that already e
 
 - It opens with the project's scene on the ice: title and summary on one side, the scene on the other, and the steps under it.
 - Facts are a two-column list with hairlines: label in `ink-muted`, value in `ink`. No box and no icons.
-- The diagram is a Picker laid out in a row. `mark` shows the chosen step, and only that. Choosing a step changes the scene.
+- The project number and name match the home index. Keep the scene alongside them from 900px.
+- The diagram is a Picker laid out in a row, with a wrapping grid on phones. Number ordered steps only. `mark` shows the chosen step, and only that. Choosing a step changes the scene.
 - A scene is one drawing with a state for each step, in the site's own colours. It shows what happens, not a logo or a screenshot.
 - Questions are Folds.
 - The demo is the one from the home page, not a second version.
@@ -112,12 +122,13 @@ A glow gradient is a coloured blur behind something to make it look exciting. Th
 | --- | --- |
 | `tokens.json` | Every colour, size and time, with what it is for |
 | `tokens.css` | The same as CSS variables and type classes. Written from `tokens.json`; change both together |
+| `components/editorial.css` | Cover, section rules, index and folds for revision 7 |
 | `components/bundle.css` | All component styles, `s-` classes, no JavaScript needed |
 | `components/<Name>/` | What the component is for, and a live preview |
 | `assets/`, `fonts/`, `licenses/` | The emblem, favicon, ice pictures, and Geologica under the OFL |
 | `index.html` | Everything on one page, in all four themes |
 
-Load `tokens.css`, then `components/bundle.css`. The previews need a web server, not a double-click:
+Load `tokens.css`, `components/bundle.css` and finally `components/editorial.css`. The previews need a web server, not a double-click:
 
     python3 -m http.server 8000 --directory docs
 

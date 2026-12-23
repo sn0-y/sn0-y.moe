@@ -6,7 +6,7 @@ switches to Live.
 | Look at | For |
 | --- | --- |
 | [design-system/README.md](design-system/README.md) | The look: rules, tokens, components, wording |
-| [site/README.md](site/README.md) | The approved home page as a working prototype: copy its look and behaviour, not its code |
+| [site/README.md](site/README.md) | Working home and Prize draw prototypes, with approval history and build instructions |
 
 Both need a web server: `python3 -m http.server 8000 --directory docs`, then open
 <http://localhost:8000/site/> or <http://localhost:8000/design-system/>.
@@ -210,6 +210,8 @@ Live module. The rules for what may move are in the [design system](design-syste
   only scaled. The numbers are on #53.
 
 ## Visual direction
+
+The [editorial revision](design-system/README.md#editorial-layout) in #70 is proposed for owner review. It pairs the masthead with a six-axis drawing, brings the Work introduction inside its anchor and carries a numbered index through to the project sheet. It uses the same content and interactions. The prototype opts into the extra stylesheet. The application can adopt the components in stages after review.
 
 The full rules are in the [design system](design-system/README.md). In short:
 

@@ -1,8 +1,8 @@
-# The approved page
+# Portfolio prototype
 
-Version 6 of the home page, approved by the owner on 22 December 2026, with the header split in two the same day (#41), as plain HTML, CSS and
-JavaScript. The movement, the Prize draw page and the background below the first screen (#53) were approved on 23 December 2026. It is a working prototype: the Astro site copies its look and behaviour, and its code is
-written again in TypeScript ([ADR-004](../decisions/ADR-004-typescript-preact-demos.md)).
+**Revision 7, proposed in #70.** The [design system](../design-system/README.md) pairs the masthead with a six-axis drawing around the original emblem. The Work link starts at the introduction. The numbered index and section rules carry through to the Prize draw sheet. The layout loads `components/editorial.css` after the base bundle.
+
+The owner approved version 6 and the two menu bars on 22 December 2026, then the movement, Prize draw and the depth under the page on 23 December (#53). That [baseline](https://github.com/sn0-y/snowy-project-portfolio/tree/bd5ebca/docs/site) remains available for comparison. The Astro site implements the reviewed design in TypeScript under [ADR-004](../decisions/ADR-004-typescript-preact-demos.md). See #71, #72 and #73.
 
 It needs a web server, because browsers don't load JavaScript modules from a double-clicked file:
 
@@ -33,7 +33,7 @@ Measured on 23 December 2026 with the CPU slowed 4 times and no graphics card, s
 
 ## Not here yet
 
-- The project pages other than Prize draw (FR-03)
+- The other five project pages (FR-03). Next on Prize draw returns to Map Assistant in the index. Astro links to the actual project page.
 - The CV link: there is a comment in `index.html` where it goes (issue 8)
 - The link preview image (NFR-05)
 - Entering names in the prize draw (FR-07). Here the six names are fixed

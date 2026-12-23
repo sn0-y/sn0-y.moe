@@ -51,8 +51,25 @@ mode.addEventListener('click', () => (live ? freeze(mode) : thaw(mode)));
 theme.addEventListener('click', () => { dark = !dark; save('theme', dark ? 'dark' : 'light'); paint(); });
 device.addEventListener('change', (e) => { if (!read('theme')) { dark = e.matches; paint(); } });
 one('.s-shards')?.addEventListener('click', (e) => thaw(e.currentTarget));
-all('[data-go-live]').forEach((b) => b.addEventListener('click', () => thaw(b)));
-all('[data-pick]').forEach((a) => a.addEventListener('click', () => { const radio = one('#p-' + a.dataset.pick); radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }));
+// The link disappears in Live. Keep keyboard focus at that demo unless the visitor moved on.
+all('[data-go-live]').forEach((button) => button.addEventListener('click', async () => {
+  const demo = button.closest('.s-picker__panel, .part')?.querySelector('[data-demo]');
+  await thaw(button);
+  if (live && demo && (document.activeElement === button || document.activeElement === document.body)) {
+    demo.tabIndex = -1;
+    demo.focus({ preventScroll: true });
+  }
+}));
+// The prototype has one sheet. Its Next link targets the corresponding radio in this index.
+const pick = (radio) => {
+  if (!radio?.matches('input[name="project"]')) return;
+  radio.checked = true;
+  radio.dispatchEvent(new Event('change', { bubbles: true }));
+};
+all('[data-pick]').forEach((a) => a.addEventListener('click', () => pick(one('#p-' + a.dataset.pick))));
+const pickHash = () => pick(document.getElementById(location.hash.slice(1)));
+window.addEventListener('hashchange', pickHash);
+pickHash();
 // On phones the switches are behind one icon. Escape and a press outside close them.
 const opener = one('.s-controls__open'), open = (yes) => { opener.setAttribute('aria-expanded', yes); note.textContent = ''; };
 opener.addEventListener('click', () => open(opener.getAttribute('aria-expanded') !== 'true'));

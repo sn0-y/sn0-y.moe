@@ -60,32 +60,33 @@
 html:not(.is-changing) #p-race:checked+span,html:not(.is-changing) .open__title{view-transition-name:project-title}
 
 /* The opening of a project page */
-.open{position:relative;isolation:isolate;padding-block:104px var(--space-6)}
-.open .s-ice{bottom:auto;height:min(100%,680px);opacity:.75}
-[data-theme^="live"] .open .s-ice{opacity:.5}
-/* On phones it sits behind the scene and fades before the text above it. */
-@media (max-width:899px){.open .s-ice.s-ice{top:230px;height:420px;-webkit-mask-image:radial-gradient(ellipse 62% 46% at 74% 50%,#000 10%,transparent);mask-image:radial-gradient(ellipse 62% 46% at 74% 50%,#000 10%,transparent)}}
-.open__in{display:grid;gap:var(--space-5)}
-.open__title{font-size:44px;width:fit-content}
-.open__text .intro{max-width:26em;margin-top:var(--space-4)}
-.open__text .links{margin-top:var(--space-3)}
-.scene{display:block;width:100%;height:auto;overflow:visible}
-.steps .s-picker__names{display:flex;flex-wrap:wrap;gap:0 22px}
-.steps__under{display:grid;gap:var(--space-4);align-items:start;margin-top:var(--space-4)}
-.steps__texts{display:grid;max-width:var(--measure)}
-.steps__title{margin-bottom:var(--space-2)}
-@supports selector(:has(*)){.steps__texts p{grid-area:1/1;visibility:hidden;opacity:0}.steps__texts b{display:none}}
-.steps__play{justify-self:start;min-width:158px}
-@media (min-width:768px){
- .steps .s-picker__names{flex-wrap:nowrap;gap:0}
- .steps label:not(:last-of-type){flex:1 0 auto}
- .steps label:not(:last-of-type)::after{content:"";flex:1;min-width:16px;height:1px;margin-inline:14px;background:var(--line-strong)}
- .steps__under{grid-template-columns:minmax(0,1fr) auto;min-height:56px}
+.open { position: relative; isolation: isolate; padding-top: clamp(90px, 10vw, 144px) }
+.open .s-ice { bottom: auto; height: min(100%, 650px); opacity: .56 }
+.open__in { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-5) }
+.open__index { display: flex; gap: var(--space-4); align-items: center; margin-bottom: var(--space-2) }
+.open__title { width: fit-content; margin-left: -.035em }
+.open__text .intro { max-width: 26em; margin-top: var(--space-5); text-wrap: pretty }
+.open__text .links { margin-top: var(--space-3) }
+.scene { display: block; width: min(100%, 560px); margin-inline: auto; height: auto; overflow: visible }
+.steps { grid-column: 1/-1; margin-top: var(--space-5) }
+.steps .s-rule { margin-bottom: var(--space-4) }
+.steps__under { display: grid; gap: var(--space-4); align-items: start; margin-top: var(--space-5) }
+.steps__texts { display: grid; max-width: var(--measure); text-wrap: pretty }
+@supports selector(:has(*)) {
+  .steps__texts p { grid-area: 1/1; visibility: hidden; opacity: 0 }
+  .steps__texts b { display: none }
 }
-@media (min-width:900px){
- .open__in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:var(--space-5) var(--space-7)}
- .open__title{font-size:64px;line-height:1}
- .steps{grid-column:1/-1}
+.steps__play { justify-self: start; min-width: 158px }
+@media (min-width: 768px) {
+  .steps__under { grid-template-columns: minmax(0, 1fr) auto; min-height: 56px }
+}
+@media (min-width: 900px) {
+  .open__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5) var(--space-7) }
+}
+@media (max-width: 899px) {
+  .open .s-ice { top: 270px; height: 440px; mask-image: radial-gradient(ellipse 64% 46% at 64% 50%, black 10%, transparent) }
+  .open__text .intro { margin-top: var(--space-4) }
+  .steps { margin-top: 0 }
 }
 
 /* The scene. Each ticket knows its place in every step, and the chosen step picks one. */
@@ -105,16 +106,18 @@ html:not(.is-changing) #p-race:checked+span,html:not(.is-changing) .open__title{
 [data-theme^="live"] .cart{transition:opacity .4s ease .25s}
 
 /* Facts in two columns, questions, and the next project */
-.facts{margin:0;border-top:1px solid var(--line)}
-.facts div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--space-4);padding-block:var(--space-3);border-bottom:1px solid var(--line)}
+.facts{margin:0;--line:var(--rule)}
+.facts div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--space-4);padding-block:var(--space-4);border-bottom:1px solid var(--line)}
 .facts dt{color:var(--ink-muted)}.facts dd{margin:0;overflow-wrap:anywhere}
-@media (min-width:900px){.facts{columns:2;column-gap:var(--space-7);border-top:0}.facts div{break-inside:avoid;border-top:1px solid var(--line);border-bottom:0}}
-.answers{padding-top:0}
+@media (min-width:900px){.facts{columns:2;column-gap:var(--space-7)}.facts div{break-inside:avoid}}
+.answers summary{grid-template-columns:minmax(0,1fr) 20px}
+.answers .s-fold summary svg{grid-column:2}
 [data-theme^="live"]{interpolate-size:allow-keywords}
 [data-theme^="live"] .s-fold::details-content{height:0;overflow:clip;transition:height var(--duration-open) ease-out,content-visibility var(--duration-open) allow-discrete}
 [data-theme^="live"] .s-fold[open]::details-content{height:auto}
-.next a{display:inline-block;color:var(--ink);text-decoration-line:underline;text-decoration-thickness:3px;text-underline-offset:.18em;text-decoration-color:var(--line-strong)}
-.next a:hover{text-decoration-color:var(--mark)}
+.next a { display: block; text-decoration: none; color: var(--ink) }
+.next a:hover { color: var(--link) }
+.next .s-rule { margin-bottom: var(--space-5) }
 
 /* Under the ice: the page gets deeper towards its end, with a few very large sheets below the words. Still and cut sharp in
    Frozen. In Live they are rounded floes that pass at their own speed while the page scrolls, and lean with the pointer. */

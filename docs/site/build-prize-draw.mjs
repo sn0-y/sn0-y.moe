@@ -56,7 +56,9 @@ const css = steps.map((_, i) => { const n = i + 1; return `${on(n)} .t{transform
 const facts = [...cut(about, '| --- | --- |\n', '\n\n').matchAll(/\| (.+?) \| (.+?) \|/g)];
 const titles = ['Who needed it', 'What was going wrong', 'What I built', 'One hard decision', 'What happened next'];
 const answers = titles.map((q, i) => [q, cut(about + '\n**', `**${q}**`, i < 4 ? `**${titles[i + 1]}**` : 'Links:')]);
-const summary = content.match(/\| 5 \| Prize draw \| (.+?) \|/)[1];
+const projects = [...cut(content, '## Work\n', '## Servers').matchAll(/^\| (\d+) \| (.+?) \| (.+?) \|/gm)];
+const [, number, , summary] = projects.find(([, , name]) => name === 'Prize draw');
+const folio = (value) => String(value).padStart(2, '0');
 // The page is shorter than the home page, so fewer sheets lie under it.
 let sheet = -1; const depths = [3, 14, 40, 52, 78];
 const menu = cut(home, '<body>', '<main>').replaceAll('href="#', 'href="index.html#').replace(/ *<i class="sheet".*\n/g, (line) => (++sheet < depths.length ? line.replace(/--y:[^;]+/, `--y:${depths[sheet]}%`) : '')), emblem = '<svg viewBox="166 166 920 920" aria-hidden="true">' + cut(home, '<svg viewBox="166 166 920 920" aria-hidden="true"><defs>', '</svg><span class="glint">').replace(/^/, '<defs>') + '</svg>';
@@ -65,17 +67,18 @@ const still = cut(home, '<div class="demo" data-demo="race">', '\n');
 const page = home.slice(0, home.indexOf('<body>')).replace('<title>sn0-y</title>', '<title>Prize draw · sn0-y</title>').replace(/content="sn0-y builds[^"]+"/, `content="${summary}"`).replace('</head>', `<style>\n${css}\n</style>\n</head>`) + `<body>${menu}<main>
   <section class="open" id="top" data-steps>
     <div class="s-ice" aria-hidden="true"></div>
-    <div class="wrap open__in">
+    <div class="s-spread open__in">
       <div class="open__text">
-        <h1 class="statement open__title">Prize draw</h1>
+        <p class="open__index folio"><a class="s-link s-link--block" href="index.html#work">Work</a> ${folio(number)} / ${folio(projects.length)}</p>
+        <h1 class="display open__title">Prize draw</h1>
         <p class="intro">${summary}</p>
         <p class="links"><a class="s-link s-link--block" href="https://github.com/sn0-y/aimdle-gtp-giveaway-app">Repository</a></p>
       </div>
       ${scene}
       <div class="steps">
-        <h2 class="heading steps__title" id="steps-title">Follow a ticket</h2>
-        <fieldset class="s-picker__names" aria-labelledby="steps-title">
-          ${steps.map(({ name }, i) => `<label><input type="radio" name="step" id="step-${i + 1}" aria-describedby="step-${i + 1}-text"${i ? '' : ' checked'}><span class="choice">${name}</span></label>`).join('\n          ')}
+        <h2 class="s-rule heading" id="steps-title">Follow a ticket</h2>
+        <fieldset class="s-picker__names s-sequence" aria-labelledby="steps-title">
+          ${steps.map(({ name }, i) => `<label><i class="folio" aria-hidden="true">${folio(i + 1)}</i><input type="radio" name="step" id="step-${i + 1}" aria-describedby="step-${i + 1}-text"${i ? '' : ' checked'}><span class="choice">${name}</span></label>`).join('\n          ')}
         </fieldset>
         <div class="steps__under">
           <div class="steps__texts">${steps.map(({ name, text }, i) => `<p class="intro" id="step-${i + 1}-text"><b>${name}. </b>${text}</p>`).join('')}</div>
@@ -84,18 +87,21 @@ const page = home.slice(0, home.indexOf('<body>')).replace('<title>sn0-y</title>
       </div>
     </div>
   </section>
-  <div class="wrap">
-    <section class="part" aria-label="Try it">
+  <div class="s-spread">
+    <section class="part">
+      <h2 class="s-rule heading">Try it</h2>
       <div class="demo" data-demo="race">${still}
       <p class="work__live only-frozen needs-js" hidden><button class="s-link" type="button" data-go-live>Go live</button> to use this one.</p>
     </section>
-    <section class="part answers" aria-label="Facts">
+    <section class="part answers">
+      <h2 class="s-rule heading">Facts</h2>
       <dl class="facts">${facts.map(([, k, v]) => `<div><dt>${k}</dt><dd>${html(v)}</dd></div>`).join('')}</dl>
     </section>
-    <section class="part answers" aria-label="Questions">
-      ${answers.map(([q, a], i) => `<details class="s-fold"${i ? '' : ' open'}><summary><h2 class="heading">${q}</h2><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1V15M1 8H15"></path></svg></summary><div class="s-fold__in"><p>${html(a)}</p></div></details>`).join('\n      ')}
+    <section class="part answers">
+      <h2 class="s-rule heading">Questions</h2>
+      ${answers.map(([q, a], i) => `<details class="s-fold"${i ? '' : ' open'}><summary><h3 class="heading">${q}</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1V15M1 8H15"></path></svg></summary><div class="s-fold__in"><p>${html(a)}</p></div></details>`).join('\n      ')}
     </section>
-    <p class="part next"><a class="statement" href="index.html#work">Next: Map Assistant</a></p>
+    <p class="part next"><a class="display" href="index.html#p-map"><span class="s-rule heading">Next</span>Map Assistant</a></p>
   </div>
 </main>
 <template id="emblem">${emblem}</template>
