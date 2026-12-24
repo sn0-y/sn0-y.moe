@@ -16,6 +16,11 @@ docker run --rm -p 127.0.0.1:8080:80 sn0-y-moe
 
 Open <http://127.0.0.1:8080/>.
 
+`deploy/smoke-test` does this on its own: it builds the image, starts it on a free port, and checks
+that the home page loads and that a project page without its last `/` redirects to the relative
+address. It runs in the full gate, so `verify (full)` fails on a PR that breaks the image. Running
+the full gate on your own machine needs Docker.
+
 ## First setup
 
 1. **DNS.** At the registrar, add an `A` record for `sn0-y.moe` pointing to the Dokploy server's
