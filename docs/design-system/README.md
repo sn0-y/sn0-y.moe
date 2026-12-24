@@ -44,7 +44,7 @@ Keep both Frozen themes quiet, so that Live looks like something switched on.
 
 - The first screen is `ground`. Below it the page gets deeper, through `deep-1` to `deep-2`, like going down under the ice. See [Deep](components/Deep/README.md).
 - Text is `ink` on any of these. Dates, captions and hints are `ink-muted`.
-- `mark` points at the answer: the chosen project, the winning bar, the connection being followed. One per view.
+- `mark` points at the answer: the chosen project, the winning bar, the connection being followed. One per view, besides the line in the menu.
 - `accent` fills the button that runs something in a demo. It never colours text.
 - `danger` appears only inside a demo, next to words that say the same thing.
 - The `facet` colours cut ice into lit and shaded faces. Use all of them together or none.
@@ -85,7 +85,11 @@ A project page is a spec sheet, not an article. It uses the parts that already e
 
 ## Motion
 
-- **Frozen is light.** Only three things move: the emblem, the change to another mode, theme or page, and small answers such as a marker sliding. All of it is CSS or a few lines of script.
+- **Frozen is light.** Only three things move: the emblem, the change to another mode, theme or page, and small answers: a control showing it is pressed, a marker sliding to the choice, the menu's line sliding to the current link. All of it is CSS or a few lines of script.
+- **Every press shows at once.** Menu links, both switches, project names, steps, folds, buttons and links get a 2px line inside their edge the moment they are pressed, by mouse, finger or key. The larger ones also shrink a little, except with reduced motion. In Live they spring back.
+- **A choice moves one thing.** The marker slides to a project or step in 0.24 seconds, and the menu's line to a link in 0.32. In Live a project also settles into place, folds take 0.22 seconds, and the rule above the section a visitor goes to draws in. One page blends into the next in 0.18 seconds, while the project's title takes 0.32.
+- **The last choice wins.** A new choice starts from where the movement is now. Nothing queues, and a fold can be reversed halfway.
+- **Hover is extra.** It shows only on devices that have it. Keyboard focus keeps its outline.
 - **Live is alive.** Every section answers: panels blend, roles unfold, headings soften, scenes act out their steps.
 - **Movement ends.** What starts by itself rests within 5 seconds: the emblem's glints, one request between the servers. Nothing loops, except the emblem while Live loads and typing dots while someone is "typing". Anything longer has a button that starts and stops it.
 - **The visitor comes first.** Movement never delays, blocks or takes over scrolling, with one exception: a change of mode (about 1.3 seconds) or theme (about 0.6) plays to the end, and holds the page still until then. Escape or Cancel stops it while Live is still loading.
