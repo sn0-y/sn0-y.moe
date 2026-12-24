@@ -64,7 +64,6 @@ let running = false;
 let loading = false;
 let stopLive: (() => void) | undefined;
 let cancelLoad: (() => void) | undefined;
-let finishEarly: (() => void) | undefined;
 let cancelResume: (() => void) | undefined;
 type FocusAfter = "none" | "demo" | "mode";
 
@@ -158,9 +157,8 @@ async function thaw(
 			onLoaded: () => {
 				loading = false;
 			},
-			onControl: (c) => {
-				cancelLoad = c.cancelLoad;
-				finishEarly = c.finishEarly;
+			onLoading: (cancel) => {
+				cancelLoad = cancel;
 			},
 			apply(m) {
 				live = true;
@@ -184,25 +182,17 @@ async function thaw(
 		limit.clear();
 		loading = false;
 		cancelLoad = undefined;
-		finishEarly = undefined;
 	}
 }
 
 async function freeze(from: Element | null): Promise<void> {
-	try {
-		await change({
-			from,
-			onControl: (c) => {
-				finishEarly = c.finishEarly;
-			},
-			apply() {
-				turnOff();
-				save("mode", "frozen");
-			},
-		});
-	} finally {
-		finishEarly = undefined;
-	}
+	await change({
+		from,
+		apply() {
+			turnOff();
+			save("mode", "frozen");
+		},
+	});
 }
 
 async function sync(): Promise<void> {
@@ -226,16 +216,13 @@ function requestMode(
 	control: Element | null = controls,
 	focusAfter: FocusAfter = "none",
 ): void {
+	// A change plays to the end, so what is asked for during one is dropped.
+	if (running) return;
 	wanted = next;
 	pendingFrom = from;
 	pendingControl = control;
 	pendingFocusAfter = focusAfter;
 	if (!next) cancelResume?.();
-	if (running) {
-		finishEarly?.();
-		if (!next && loading) cancelLoad?.();
-		return;
-	}
 	void sync();
 	// The emblem has begun to turn, so it stands up straight.
 	wakeEmblem();
@@ -339,13 +326,18 @@ window.addEventListener("pageshow", (event) => {
 		wanted = false;
 		cancelResume?.();
 		cancelLoad?.();
-		finishEarly?.();
 		turnOff();
 	} else {
 		void resumeLive();
 	}
 });
 
+// Keeps the room of a scrollbar that takes space, so the page doesn't move sideways when a change locks it. Set
+// as soon as there is one, not in the stylesheet or during the change: those would narrow every page, or move it by
+// a pixel.
+new ResizeObserver(() => {
+	if (innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
+}).observe(root);
 paint();
 if (controls) controls.hidden = false;
 (window as { __sn0yReady?: boolean }).__sn0yReady = true;

@@ -2,7 +2,7 @@
 // spreads behind a soft gradient edge, from the control that was used.
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-const EARLY = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+const INPUT = ['pointerdown', 'mousedown', 'click', 'auxclick', 'keydown', 'wheel', 'touchmove'];
 
 /** Ends the turning after a whole turn, with enough of one left to go with the change. */
 function lastTurn(svg) {
@@ -29,11 +29,47 @@ function turnEmblem() {
   return { over: true, settle: () => wait(820).then(() => { screen.dataset.done = ''; }), stop: () => screen.remove() };
 }
 
+const LISTENING = { capture: true, passive: false }, LIFT = ['pointerup', 'pointercancel', 'keyup'], HELD = ['click', 'keydown', 'keyup', 'pointerdown'];
+const block = (e) => { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); };
+
+/** Drops what is left of a press or a key that began during the change, until the next one. */
+function dropHeld() {
+  const drop = (e) => { if (e.type === 'click' || e.repeat) block(e); else HELD.forEach((name) => removeEventListener(name, drop, LISTENING)); };
+  HELD.forEach((name) => addEventListener(name, drop, LISTENING));
+}
+
+/** Holds the page still and drops what the visitor does. Browser shortcuts and zooming get through. */
+function hold(isLoading) {
+  let held = false;
+  const lift = () => { held = false; };
+  const drop = (e) => {
+    if (e.type === 'pointerdown' || e.type === 'keydown') held = true;
+    if (e.target.closest?.('.s-cancel')) return;
+    if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || /^(F\d|Audio|Browser|Launch|Media)/.test(e.key) || (isLoading() && ['Escape', 'Tab'].includes(e.key)))) return;
+    if ((e.type === 'wheel' && e.ctrlKey) || e.touches?.length > 1) return;
+    block(e);
+  };
+  INPUT.forEach((name) => addEventListener(name, drop, LISTENING));
+  LIFT.forEach((name) => addEventListener(name, lift, LISTENING));
+  root.style.overflow = 'hidden';
+  scrollTo({ top: scrollY, behavior: 'instant' }); // Stops a smooth scroll on its way.
+  return () => { INPUT.forEach((name) => removeEventListener(name, drop, LISTENING)); LIFT.forEach((name) => removeEventListener(name, lift, LISTENING)); root.style.overflow = ''; if (held) dropHeld(); };
+}
+
 /**
  * `load` is what has to arrive first, and `apply` changes the page. `from` is the control that was used.
  * Rejects if `load` does, or with "cancelled" when the visitor presses Escape while it loads.
+ * Once loaded it plays to the end. With reduced motion it is immediate and holds nothing.
  */
 export async function change({ from, load, apply }) {
+  let loading = Boolean(load);
+  const release = calm.matches ? () => {} : hold(() => loading);
+  try { await play({ from, load: load?.then((loaded) => { loading = false; return loaded; }), apply }); } finally { release(); }
+}
+
+async function play({ from, load, apply }) {
+  // Shown only when Live takes more than a second.
+  const button = document.createElement('button'); let slow;
   const status = document.createElement('p'), behind = [...document.querySelectorAll('body > *')], focus = document.activeElement;
   const emblem = turnEmblem();
   let escape, loaded;
@@ -41,13 +77,15 @@ export async function change({ from, load, apply }) {
     if (load) {
       status.className = 'vh'; status.setAttribute('role', 'status'); status.textContent = 'Loading the live version'; document.body.append(status);
       behind.forEach((el) => { el.inert = true; });
-      const cancelled = new Promise((_, no) => { escape = (e) => { if (e.key === 'Escape') no(new Error('cancelled')); }; document.addEventListener('keydown', escape); });
+      const cancelled = new Promise((_, no) => { escape = (e) => { if (e.key === 'Escape') no(new Error('cancelled')); }; document.addEventListener('keydown', escape); button.addEventListener('click', () => no(new Error('cancelled'))); });
+      button.type = 'button'; button.className = 's-button s-button--quiet s-cancel'; button.textContent = 'Cancel';
+      slow = setTimeout(() => document.body.append(button), 1000);
       loaded = await Promise.race([load, cancelled]);
     }
     // The emblem is seen to start turning before the page changes.
     if (!calm.matches) await wait(120);
   } catch (error) { emblem.stop(true); throw error; } finally {
-    document.removeEventListener('keydown', escape); status.remove();
+    document.removeEventListener('keydown', escape); status.remove(); clearTimeout(slow); button.remove();
     behind.forEach((el) => { el.inert = false; }); if (load) focus?.focus({ preventScroll: true });
   }
   if (calm.matches || !document.startViewTransition) { emblem.stop(true); apply(loaded); return; }
@@ -62,14 +100,9 @@ export async function change({ from, load, apply }) {
   root.classList.add('is-changing');
   let error;
   const moving = document.startViewTransition(() => { try { apply(loaded); } catch (e) { error = e; } document.body.append(seam); });
-  // Nobody waits for it: a press, a key or a scroll finishes it.
-  let early = false;
-  const finish = (e) => { if (e.repeat) return; early = true; moving.skipTransition(); };
-  EARLY.forEach((name) => document.addEventListener(name, finish, { capture: true, passive: true }));
   emblem.settle();
   await moving.finished;
-  EARLY.forEach((name) => document.removeEventListener(name, finish, { capture: true }));
   seam.remove(); root.classList.remove('is-changing'); ['--from-x', '--from-y', '--reach', '--grow'].forEach((name) => root.style.removeProperty(name));
-  emblem.stop(early);
+  emblem.stop(Boolean(error));
   if (error) throw error;
 }

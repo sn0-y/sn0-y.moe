@@ -2,7 +2,20 @@
 // behind a soft gradient edge, from the control that was used.
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const EARLY = ["pointerdown", "keydown", "wheel", "touchmove"] as const;
+const INPUT = [
+	"pointerdown",
+	"mousedown",
+	"click",
+	"auxclick",
+	"keydown",
+	"wheel",
+	"touchmove",
+] as const;
+const LIFT = ["pointerup", "pointercancel", "keyup"] as const;
+/** Keys that belong to the browser or the system, not to the page. */
+const DEVICE_KEYS = /^(F\d|Audio|Browser|Launch|Media)/;
+/** How long Live may load before Cancel shows, in ms. */
+const PATIENCE = 1000;
 const VARS = ["--from-x", "--from-y", "--reach", "--grow"] as const;
 
 export class Cancelled extends Error {
@@ -11,17 +24,13 @@ export class Cancelled extends Error {
 	}
 }
 
-export interface ChangeControls {
-	cancelLoad: () => void;
-	finishEarly: () => void;
-}
-
 export interface ChangeOptions<T> {
 	from: Element | null;
 	load?: Promise<T>;
 	apply: (loaded: T) => void;
 	onLoaded?: () => void;
-	onControl?: (controls: ChangeControls) => void;
+	/** Gets what gives up on `load`. */
+	onLoading?: (cancel: () => void) => void;
 }
 
 type EmblemTurn = {
@@ -30,6 +39,61 @@ type EmblemTurn = {
 };
 
 let turnId = 0;
+
+const LISTENING = { capture: true, passive: false } as const;
+const HELD = ["click", "keydown", "keyup", "pointerdown"] as const;
+
+function block(event: Event): void {
+	if (event.cancelable) event.preventDefault();
+	event.stopImmediatePropagation();
+}
+
+/** Drops what is left of a press or a key that began during the change, until the next one. */
+function dropHeld(): void {
+	const drop = (event: Event) => {
+		const repeats = event instanceof KeyboardEvent && event.repeat;
+		if (event.type === "click" || repeats) block(event);
+		else for (const name of HELD) removeEventListener(name, drop, LISTENING);
+	};
+	for (const name of HELD) addEventListener(name, drop, LISTENING);
+}
+
+/** Holds the page still and drops what the visitor does, until the returned function is called. */
+function hold(isLoading: () => boolean): () => void {
+	let held = false;
+	const lift = () => {
+		held = false;
+	};
+	const drop = (event: Event) => {
+		if (event.type === "pointerdown" || event.type === "keydown") held = true;
+		const { target } = event;
+		if (target instanceof Element && target.closest(".s-cancel")) return;
+		if (event instanceof KeyboardEvent) {
+			const { key } = event;
+			if (event.ctrlKey || event.metaKey || event.altKey) return;
+			if (DEVICE_KEYS.test(key)) return;
+			// Escape cancels the load. Tab reaches only Cancel, because the rest of the page is inert.
+			if (isLoading() && (key === "Escape" || key === "Tab")) return;
+		}
+		// Zooming.
+		if (event instanceof WheelEvent && event.ctrlKey) return;
+		if (event.type === "touchmove" && (event as TouchEvent).touches.length > 1)
+			return;
+		block(event);
+	};
+	for (const name of INPUT) addEventListener(name, drop, LISTENING);
+	for (const name of LIFT) addEventListener(name, lift, LISTENING);
+	// site.ts keeps the room of the scrollbar, so nothing moves sideways.
+	root.style.overflow = "hidden";
+	// Stops a smooth scroll that is already on its way.
+	scrollTo({ top: scrollY, behavior: "instant" });
+	return () => {
+		for (const name of INPUT) removeEventListener(name, drop, LISTENING);
+		for (const name of LIFT) removeEventListener(name, lift, LISTENING);
+		if (held) dropHeld();
+		root.style.removeProperty("overflow");
+	};
+}
 
 /** Ends the turning after a whole turn, with enough of one left to go with the change. */
 function lastTurn(svg: SVGSVGElement | null): Promise<void> | undefined {
@@ -105,12 +169,29 @@ function turnEmblem(): EmblemTurn | undefined {
 	};
 }
 
-export async function change<T>({
+/** Plays to the end once `load` has arrived. With reduced motion it is immediate and holds nothing. */
+export async function change<T>(options: ChangeOptions<T>): Promise<void> {
+	let loading = Boolean(options.load);
+	const release = calm.matches ? () => {} : hold(() => loading);
+	try {
+		await play({
+			...options,
+			onLoaded() {
+				loading = false;
+				options.onLoaded?.();
+			},
+		});
+	} finally {
+		release();
+	}
+}
+
+async function play<T>({
 	from,
 	load,
 	apply,
 	onLoaded,
-	onControl,
+	onLoading,
 }: ChangeOptions<T>): Promise<void> {
 	const behind = load
 		? [...document.querySelectorAll<HTMLElement>("body > *")].filter(
@@ -120,21 +201,6 @@ export async function change<T>({
 	const focused = document.activeElement as HTMLElement | null;
 	const emblem = turnEmblem();
 	let onEscape: ((event: KeyboardEvent) => void) | undefined;
-	let cancelLoad = () => {};
-	let beat: ReturnType<typeof setTimeout> | undefined;
-	let early = false;
-	let finishBeat = () => {};
-	let moving: ViewTransition | undefined;
-	const finishEarly = () => {
-		early = true;
-		clearTimeout(beat);
-		finishBeat();
-		moving?.skipTransition();
-	};
-	onControl?.({
-		cancelLoad: () => cancelLoad(),
-		finishEarly,
-	});
 
 	let loaded: T | undefined;
 	try {
@@ -147,10 +213,17 @@ export async function change<T>({
 			document.body.append(status);
 			for (const el of behind) el.inert = true;
 			status.focus({ preventScroll: true });
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "s-button s-button--quiet s-cancel";
+			button.textContent = "Cancel";
+			const slow = setTimeout(() => document.body.append(button), PATIENCE);
 			const cancelled = new Promise<never>((_, reject) => {
-				cancelLoad = () => reject(new Cancelled());
+				const cancel = () => reject(new Cancelled());
+				onLoading?.(cancel);
+				button.addEventListener("click", cancel);
 				onEscape = (event) => {
-					if (event.key === "Escape") cancelLoad();
+					if (event.key === "Escape") cancel();
 				};
 				document.addEventListener("keydown", onEscape);
 			});
@@ -158,6 +231,8 @@ export async function change<T>({
 				loaded = await Promise.race([load, cancelled]);
 			} finally {
 				if (onEscape) document.removeEventListener("keydown", onEscape);
+				clearTimeout(slow);
+				button.remove();
 				status.remove();
 				for (const el of behind) el.inert = false;
 				focused?.focus({ preventScroll: true });
@@ -177,30 +252,8 @@ export async function change<T>({
 		return;
 	}
 
-	const finish = (event: Event) => {
-		if ("repeat" in event && event.repeat) return;
-		finishEarly();
-	};
-	for (const name of EARLY) {
-		document.addEventListener(name, finish, { capture: true, passive: true });
-	}
-	const unlisten = () => {
-		for (const name of EARLY) {
-			document.removeEventListener(name, finish, { capture: true });
-		}
-	};
-
 	// Let the emblem visibly begin turning before the gradient edge spreads.
-	await new Promise<void>((done) => {
-		finishBeat = done;
-		beat = setTimeout(done, 120);
-	});
-	if (early) {
-		unlisten();
-		emblem?.stop(true);
-		apply(loaded as T);
-		return;
-	}
+	await new Promise<void>((done) => setTimeout(done, 120));
 
 	const box = from?.getBoundingClientRect();
 	const x = box?.width ? box.left + box.width / 2 : innerWidth / 2;
@@ -220,28 +273,26 @@ export async function change<T>({
 
 	let applied = false;
 	let error: unknown;
-	moving = document.startViewTransition(() => {
+	const moving = document.startViewTransition(() => {
 		try {
 			applied = true;
 			apply(loaded as T);
 		} catch (e) {
 			error = e;
-			moving?.skipTransition();
+			moving.skipTransition();
 		}
 		document.body.append(seam);
 	});
-	if (early) moving.skipTransition();
 	emblem?.settle();
 	try {
 		await moving.finished;
 	} catch {
-		// Transition was skipped or aborted.
+		// The browser dropped the transition, for example in a hidden tab.
 	} finally {
-		unlisten();
 		seam.remove();
 		root.classList.remove("s-changing");
 		for (const name of VARS) root.style.removeProperty(name);
-		emblem?.stop(early || Boolean(error));
+		emblem?.stop(Boolean(error));
 	}
 	if (!applied && !error) apply(loaded as T);
 	if (error) throw error;

@@ -164,6 +164,8 @@ ul{list-style:none}
 .s-changing::view-transition-old(turning){display:none}
 .s-changing .f-l,.s-changing .f-m,.s-changing .f-d{fill:currentColor}
 .s-changing .f-l{color:var(--facet-light)}.s-changing .f-m{color:var(--facet)}.s-changing .f-d{color:var(--facet-deep)}
+/* Gives up on a slow load. It sits over the page, so it brings its own ground. */
+.s-cancel,.s-cancel:hover{position:fixed;inset:auto 0 max(var(--space-6),env(safe-area-inset-bottom));z-index:61;width:fit-content;margin-inline:auto;background:var(--ground);font:500 16px/1.55 var(--font-sans)}
 @media (prefers-reduced-motion:no-preference){
  .s-changing::view-transition-new(root){clip-path:circle(calc(var(--spread)*var(--reach)*.72) at var(--from-x) var(--from-y));animation:s-spread var(--duration-change) var(--ease-change) both}
  .s-changing::view-transition-group(seam){width:512px;height:512px;transform:translate(calc(var(--from-x) - 256px),calc(var(--from-y) - 256px)) scale(calc(var(--spread)*var(--grow)));animation:s-spread var(--duration-change) var(--ease-change) both;background:radial-gradient(closest-side,transparent 46%,color-mix(in srgb,var(--edge) 35%,transparent) 55%,var(--edge) 66%,var(--edge-light) 72%,var(--edge) 78%,color-mix(in srgb,var(--edge) 35%,transparent) 89%,transparent)}
