@@ -99,7 +99,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - THE SYSTEM SHALL show no address, host name, port number or which client runs where.
 
 ### FR-16 Movement below the first screen
-- WHEN a visitor presses a menu link, a switch, a project name, a step, a fold, a button or a link THE SYSTEM SHALL show a line inside its edge at once, by mouse, touch and keyboard, for as long as it is held.
+- WHEN a visitor presses a menu link, a switch, a project name, a step, a fold, a button, a chip, a toggle or a link THE SYSTEM SHALL show a line inside its edge at once, by mouse, touch and keyboard, for as long as it is held.
 - WHEN a visitor chooses a project or a step THE SYSTEM SHALL slide the marker to it in about 0.24 seconds. WHILE Live is on THE SYSTEM SHALL also blend the old content into the new, and let a new project settle into place.
 - WHEN a visitor follows a menu link THE SYSTEM SHALL slide the line in the menu to it in about 0.32 seconds. THE SYSTEM SHALL mark Work on a project page, and show no line where no section matches.
 - WHILE Live is on, WHEN a visitor goes to a section THE SYSTEM SHALL draw the rule above it in.

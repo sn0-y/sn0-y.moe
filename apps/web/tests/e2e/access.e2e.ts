@@ -211,3 +211,23 @@ for (const width of [320, 390, 768, 1440]) {
 		).toBeLessThanOrEqual(0);
 	});
 }
+
+test("names, toggles and chips show a press for as long as it is held (FR-16)", async ({
+	page,
+}) => {
+	await open(page);
+	const line = (part: Element, before: string | null) =>
+		getComputedStyle(part, before).boxShadow;
+	for (const [control, before] of [
+		[slot(page).getByRole("button", { name: "Bilal", exact: true }), null],
+		[selected(page, "Bilal"), "::before"],
+		[slot(page).locator(".s-chip:enabled").first(), null],
+	] as const) {
+		await control.hover();
+		expect(await control.evaluate(line, before)).toBe("none");
+		await page.mouse.down();
+		expect(await control.evaluate(line, before)).toContain("2px inset");
+		await page.mouse.up();
+		expect(await control.evaluate(line, before)).toBe("none");
+	}
+});
