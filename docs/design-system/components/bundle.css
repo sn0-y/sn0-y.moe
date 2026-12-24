@@ -148,7 +148,8 @@ ul{list-style:none}
  @media (hover:hover){[data-theme^="frozen"] [data-glint]:not([data-turning]):hover .s-glint i{animation:s-glint 1.5s .5s ease-in-out,s-glint 1.5s 2.9s ease-in-out,s-glint-again 1.1s ease-in-out}}
 }
 
-/* Change of mode: the emblem turns while the other mode spreads behind a soft gradient edge. */
+/* Change of mode: the emblem turns while the other mode spreads behind a soft gradient edge.
+   Change of theme (.s-changing--theme): the same, shorter, with a narrower edge in one tone and no emblem. */
 @property --spread{syntax:"<number>";inherits:false;initial-value:0}
 @keyframes s-spread{from{--spread:0}to{--spread:1}}
 @keyframes s-turn{to{rotate:360deg}}
@@ -169,6 +170,8 @@ ul{list-style:none}
 @media (prefers-reduced-motion:no-preference){
  .s-changing::view-transition-new(root){clip-path:circle(calc(var(--spread)*var(--reach)*.72) at var(--from-x) var(--from-y));animation:s-spread var(--duration-change) var(--ease-change) both}
  .s-changing::view-transition-group(seam){width:512px;height:512px;transform:translate(calc(var(--from-x) - 256px),calc(var(--from-y) - 256px)) scale(calc(var(--spread)*var(--grow)));animation:s-spread var(--duration-change) var(--ease-change) both;background:radial-gradient(closest-side,transparent 46%,color-mix(in srgb,var(--edge) 35%,transparent) 55%,var(--edge) 66%,var(--edge-light) 72%,var(--edge) 78%,color-mix(in srgb,var(--edge) 35%,transparent) 89%,transparent)}
+ .s-changing--theme::view-transition-new(root),.s-changing--theme::view-transition-group(seam){animation-duration:var(--duration-theme)}
+ .s-changing--theme::view-transition-group(seam){background:radial-gradient(closest-side,transparent 60%,color-mix(in srgb,var(--edge) 35%,transparent) 65%,var(--edge) 70%,var(--edge) 74%,color-mix(in srgb,var(--edge) 35%,transparent) 79%,transparent 84%)}
  .s-turning svg,.s-shards[data-turning] svg{animation:s-turn var(--duration-turn) cubic-bezier(.45,.05,.4,1) infinite}
  .s-turning{animation:s-in .2s ease-out;transition:opacity var(--duration-thaw) ease-in}
  .s-turning[data-done]{opacity:0}
@@ -184,7 +187,7 @@ ul{list-style:none}
 [data-theme^="frozen"] .s-ice canvas{opacity:0}
 @media (min-width:768px){.s-ice{-webkit-mask-image:radial-gradient(ellipse 40% 54% at 76% 44%,#000 20%,transparent);mask-image:radial-gradient(ellipse 40% 54% at 76% 44%,#000 20%,transparent)}}
 
-/* Frozen moves only the emblem, the change to another mode or page, and small answers to the visitor (FR-02).
+/* Frozen moves only the emblem, the change to another mode, theme or page, and small answers to the visitor (FR-02).
    With reduced motion, nothing moves. */
 html:not([data-theme^="live"]) :not(.s-shards,.s-shards *,.s-turning,.s-turning *,.s-button,.s-fold summary svg,.s-marker){animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

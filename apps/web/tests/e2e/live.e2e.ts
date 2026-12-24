@@ -121,7 +121,7 @@ test("both directions spread a soft gradient from the control and turn the emble
 		await expect(page.locator("html.s-changing .s-seam")).toHaveCount(1);
 		const snap = await page.evaluate(() => {
 			const root = document.documentElement;
-			const style = getComputedStyle(root);
+			const style = getComputedStyle(root, "::view-transition");
 			const seam = document.querySelector(".s-seam");
 			const turning = document.querySelector(".s-turning, [data-turning]");
 			const svg = turning?.querySelector("svg");
@@ -246,7 +246,9 @@ async function expectGivenBack(page: Page) {
 	const dark = await theme.getAttribute("aria-checked");
 	await theme.click();
 	await expect(theme).not.toHaveAttribute("aria-checked", dark ?? "");
+	await settled(page);
 	await theme.click();
+	await settled(page);
 }
 
 test("nothing the visitor does interrupts the change or scrolls the page (FR-06)", async ({
@@ -1229,7 +1231,8 @@ test("a demo keeps its state while another project or theme is chosen", async ({
 	await page.getByRole("radio", { name: "Honeypot" }).check();
 	await expect(slot(page, "honeypot")).toContainText("Caught by its picture");
 	await page.getByRole("switch", { name: "Dark theme" }).click();
-	expect(await themeOf(page)).toBe("live-dark");
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "live-dark");
+	await settled(page);
 	await page.getByRole("radio", { name: "Leak tracing" }).check();
 	await expect(demo(page, "leak")).toHaveAttribute("aria-pressed", "true");
 });
@@ -1246,6 +1249,7 @@ test("a demo draws itself again when the theme changes", async ({ page }) => {
 	const theme = page.getByRole("switch", { name: "Dark theme" });
 	await theme.click();
 	await expect.poll(drawing).not.toBe(light);
+	await settled(page);
 	await theme.click();
 	await expect.poll(drawing).toBe(light);
 });
@@ -1303,7 +1307,10 @@ test("Break the ice activates Live through the emblem without scrolling and rest
 		await page.keyboard.press("Enter");
 		await expect(page.locator("html.s-changing .s-seam")).toHaveCount(1);
 		const snap = await page.evaluate(() => {
-			const style = getComputedStyle(document.documentElement);
+			const style = getComputedStyle(
+				document.documentElement,
+				"::view-transition",
+			);
 			const turning = document.querySelector(".s-turning, [data-turning]");
 			return {
 				fromX: Number.parseFloat(style.getPropertyValue("--from-x")),

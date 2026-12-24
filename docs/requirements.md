@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026, and the change plays to the end (#95: FR-06, NFR-06) changed on 24 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026, and the change plays to the end (#95: FR-06, NFR-06) and the theme changes the same way (#96: FR-02, FR-10, NFR-03, NFR-06) changed on 24 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -21,7 +21,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 
 ### FR-02 Frozen by default
 - WHILE the switch is off THE SYSTEM SHALL request no demo or framework JavaScript.
-- WHILE the switch is off THE SYSTEM SHALL move only the emblem, the change to another mode or page, and small answers to what the visitor does, such as the marker sliding to the chosen project.
+- WHILE the switch is off THE SYSTEM SHALL move only the emblem, the change to another mode, theme or page, and small answers to what the visitor does, such as the marker sliding to the chosen project.
 - WHEN the first screen opens THE SYSTEM SHALL move the emblem for at most 5 seconds, then let it rest.
 - WHEN the pointer or a finger moves over the first screen, or the page scrolls while the emblem is in view, THE SYSTEM SHALL let the emblem answer, then rest again.
 - IF JavaScript is unavailable THEN THE SYSTEM SHALL still show all text, images and links, let visitors choose projects and open roles, and hide both switches.
@@ -62,7 +62,11 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 
 ### FR-10 Light and dark
 - THE SYSTEM SHALL follow the device's theme until the visitor uses the theme switch, then remember that choice.
-- WHEN a visitor changes the theme THE SYSTEM SHALL keep the current mode.
+- WHEN a visitor changes the theme THE SYSTEM SHALL keep the current mode, the scroll position, the focus and the state of every demo.
+- WHEN a visitor uses the theme switch THE SYSTEM SHALL spread the new theme over the page behind a soft edge, starting from that switch, in Frozen and in Live. It SHALL be shorter than the change of mode, about 0.6 seconds, with a narrower edge and without the emblem turning, so the two can be told apart.
+- WHILE the theme is changing THE SYSTEM SHALL treat input and scrolling as FR-06 does while the mode changes.
+- WHEN the device changes its own theme THE SYSTEM SHALL follow it at once, without the spreading edge.
+- IF the browser can't show the spreading edge THEN THE SYSTEM SHALL change the theme at once.
 
 ## Should
 
@@ -122,10 +126,10 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 ## Non-functional
 - NFR-01 Performance: WHEN the home page first loads with the switch off THE SYSTEM SHALL transfer under 200 KB and score at least 95 for performance in mobile Lighthouse. WHILE the switch is off THE SYSTEM SHALL load at most 10 KB of compressed script on any page.
 - NFR-02 Accessibility: THE SYSTEM SHALL meet WCAG 2.2 AA, work with a keyboard alone and expose the switch as a labelled control with its state. Movement that starts by itself SHALL end within 5 seconds.
-- NFR-03 Motion: WHILE the device asks for reduced motion THE SYSTEM SHALL keep the switch and demos usable without moving transitions, change modes and pages at once, and keep the emblem and the scenes still.
+- NFR-03 Motion: WHILE the device asks for reduced motion THE SYSTEM SHALL keep the switch and demos usable without moving transitions, change modes, themes and pages at once, and keep the emblem and the scenes still.
 - NFR-04 Privacy: THE SYSTEM SHALL set no tracking cookies and load no third-party scripts.
 - NFR-05 Sharing: THE SYSTEM SHALL give every page a title, a description and a link preview image.
-- NFR-06 Smoothness: THE SYSTEM SHALL never delay, block or take over scrolling, except while the mode changes (FR-06). Movement SHALL cause no main-thread task over 50 ms while the visitor scrolls, measured in Chromium with the CPU slowed 4 times. THE SYSTEM SHALL draw nothing for movement that is off screen, at rest or in a hidden tab.
+- NFR-06 Smoothness: THE SYSTEM SHALL never delay, block or take over scrolling, except while the mode or the theme changes (FR-06, FR-10). Movement SHALL cause no main-thread task over 50 ms while the visitor scrolls, measured in Chromium with the CPU slowed 4 times. THE SYSTEM SHALL draw nothing for movement that is off screen, at rest or in a hidden tab.
 
 ## Out of scope (v1)
 - Blog, CMS, contact form, accounts, analytics dashboard, Arabic version, a photo of the owner

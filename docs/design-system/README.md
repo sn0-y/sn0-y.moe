@@ -25,6 +25,8 @@ This is the revision proposed in #70. Version 6 remains the approved baseline un
 
 The change looks the same in both directions: the emblem turns once, and a soft gradient edge spreads the new mode from the control that was pressed. Going Live takes longer only while its code loads.
 
+Light and dark change in a related but quieter way. An edge spreads from the theme switch, but it is narrower, has one tone instead of a bright rim, and takes about 0.6 seconds. The emblem doesn't turn: that belongs to breaking the ice. When the device changes its own theme, the page follows at once.
+
 Frozen is a finished page, not a preview, and it is the light one: it loads fast and leaves the work to Live. Every word, picture and link is there without JavaScript.
 
 ## Themes
@@ -83,10 +85,10 @@ A project page is a spec sheet, not an article. It uses the parts that already e
 
 ## Motion
 
-- **Frozen is light.** Only three things move: the emblem, the change to another mode or page, and small answers such as a marker sliding. All of it is CSS or a few lines of script.
+- **Frozen is light.** Only three things move: the emblem, the change to another mode, theme or page, and small answers such as a marker sliding. All of it is CSS or a few lines of script.
 - **Live is alive.** Every section answers: panels blend, roles unfold, headings soften, scenes act out their steps.
 - **Movement ends.** What starts by itself rests within 5 seconds: the emblem's glints, one request between the servers. Nothing loops, except the emblem while Live loads and typing dots while someone is "typing". Anything longer has a button that starts and stops it.
-- **The visitor comes first.** Movement never delays, blocks or takes over scrolling, with one exception: the change between modes plays to the end, about 1.3 seconds, and holds the page still until then. Escape or Cancel stops it while Live is still loading.
+- **The visitor comes first.** Movement never delays, blocks or takes over scrolling, with one exception: a change of mode (about 1.3 seconds) or theme (about 0.6) plays to the end, and holds the page still until then. Escape or Cancel stops it while Live is still loading.
 - **Text is always there.** Only decoration may wait for scrolling. Words and controls never fade in.
 - Move with `transform` and `opacity`. Anything else, such as the gradient edge, has to be measured on a slowed CPU first.
 - Canvases stop drawing when nothing changes, off screen and in a hidden tab.

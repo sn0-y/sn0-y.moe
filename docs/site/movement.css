@@ -14,6 +14,9 @@
 .is-changing::view-transition-image-pair(seam){display:none}
 .is-changing::view-transition-group(seam){width:512px;height:512px;transform:translate(calc(var(--from-x) - 256px),calc(var(--from-y) - 256px)) scale(calc(var(--spread)*var(--grow)));animation:spread var(--duration-change) var(--ease-change) both;
  background:radial-gradient(closest-side,transparent 46%,color-mix(in srgb,var(--edge) 35%,transparent) 55%,var(--edge) 66%,var(--edge-light) 72%,var(--edge) 78%,color-mix(in srgb,var(--edge) 35%,transparent) 89%,transparent)}
+/* Between light and dark: shorter, with a narrower edge in one tone, and no emblem. */
+.is-theme::view-transition-new(root),.is-theme::view-transition-group(seam){animation-duration:var(--duration-theme)}
+.is-theme::view-transition-group(seam){background:radial-gradient(closest-side,transparent 60%,color-mix(in srgb,var(--edge) 35%,transparent) 65%,var(--edge) 70%,var(--edge) 74%,color-mix(in srgb,var(--edge) 35%,transparent) 79%,transparent 84%)}
 
 /* Until its demo starts, a picture has the whole row, not the column of a control. */
 [data-demo]>*>:only-child{grid-column:1/-1}

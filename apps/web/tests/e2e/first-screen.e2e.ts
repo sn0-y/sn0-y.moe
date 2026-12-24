@@ -211,6 +211,7 @@ test("the ice changes colour with the theme and fits a new width", async ({
 	await rest(page, draws);
 	const light = await ice(page);
 	await page.getByRole("switch", { name: "Dark theme" }).click();
+	await expect(page.locator("html")).toHaveAttribute("data-theme", "live-dark");
 	await rest(page, draws);
 	expect(await ice(page)).not.toBe(light);
 	for (const width of [390, 1440]) {

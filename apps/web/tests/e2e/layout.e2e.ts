@@ -11,6 +11,9 @@ const themeSwitch = (page: Page) =>
 
 const LIGHT = "rgb(242, 249, 250)";
 const DARK = "rgb(6, 14, 37)";
+/** Waits for a change of theme to end. It begins in the same task as the press. */
+const changed = (page: Page) =>
+	expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
 
 test.describe("theme (FR-10)", () => {
 	test("follows the device until the switch is used", async ({ page }) => {
@@ -31,6 +34,7 @@ test.describe("theme (FR-10)", () => {
 		await page.emulateMedia({ colorScheme: "light" });
 		await page.goto("/");
 		await themeSwitch(page).click();
+		await changed(page);
 		expect(await themeOf(page)).toBe("frozen-dark");
 		expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
 			"dark",
@@ -41,6 +45,7 @@ test.describe("theme (FR-10)", () => {
 		await expect(themeSwitch(page)).toHaveAttribute("aria-checked", "true");
 
 		await themeSwitch(page).click();
+		await changed(page);
 		await page.emulateMedia({ colorScheme: "dark" });
 		await page.reload();
 		expect(await themeOf(page)).toBe("frozen");
@@ -79,8 +84,10 @@ test.describe("theme (FR-10)", () => {
 		await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
 		await expect(page.locator(".s-turning, [data-turning]")).toHaveCount(0);
 		await themeSwitch(page).click();
+		await changed(page);
 		expect(await themeOf(page)).toBe("live-dark");
 		await themeSwitch(page).click();
+		await changed(page);
 		expect(await themeOf(page)).toBe("live");
 	});
 
@@ -89,8 +96,10 @@ test.describe("theme (FR-10)", () => {
 		await page.goto("/");
 		await themeSwitch(page).focus();
 		await page.keyboard.press("Space");
+		await changed(page);
 		expect(await themeOf(page)).toBe("frozen-dark");
 		await page.keyboard.press("Enter");
+		await changed(page);
 		expect(await themeOf(page)).toBe("frozen");
 	});
 
@@ -110,6 +119,7 @@ test.describe("theme (FR-10)", () => {
 		await page.goto("/");
 		expect(await themeOf(page)).toBe("frozen");
 		await themeSwitch(page).click();
+		await changed(page);
 		expect(await themeOf(page)).toBe("frozen-dark");
 		// The device changing afterwards doesn't undo what the visitor chose.
 		await page.emulateMedia({ colorScheme: "dark" });
@@ -240,6 +250,7 @@ test.describe("the switches on a phone", () => {
 		await expect(themeSwitch(page)).toBeFocused();
 		const before = await themeOf(page);
 		await page.keyboard.press("Space");
+		await changed(page);
 		expect(await themeOf(page)).not.toBe(before);
 		// Both can be changed without opening them twice.
 		await expectOpen(page, true);
