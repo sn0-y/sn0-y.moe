@@ -82,7 +82,10 @@ test("every edit changes the picture and its hash is worked out again, without c
 			caught ? "Caught by its picture" : "Slipped past the picture check",
 		]);
 		await chip(page, edit).click();
-		await expect.poll(() => drawing(page)).toBe(untouched);
+		// Compared here, because `toBe` spends the whole wait on showing how two long texts differ.
+		await expect
+			.poll(async () => (await drawing(page)) === untouched)
+			.toBe(true);
 	}
 	// Each edit does something of its own.
 	expect(seen.size).toBe(EDITS.length + 1);

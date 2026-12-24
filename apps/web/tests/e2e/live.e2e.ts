@@ -1251,7 +1251,8 @@ test("a demo draws itself again when the theme changes", async ({ page }) => {
 	await expect.poll(drawing).not.toBe(light);
 	await settled(page);
 	await theme.click();
-	await expect.poll(drawing).toBe(light);
+	// Compared here, because `toBe` spends the whole wait on showing how two long texts differ.
+	await expect.poll(async () => (await drawing()) === light).toBe(true);
 });
 
 test("Go live under a still starts it, and focus moves to the demo", async ({
