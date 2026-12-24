@@ -84,7 +84,10 @@ test("every edit changes the picture and its hash is worked out again, without c
 		await chip(page, edit).click();
 		// Compared here, because `toBe` spends the whole wait on showing how two long texts differ.
 		await expect
-			.poll(async () => (await drawing(page)) === untouched)
+			.poll(
+				async () => (await drawing(page)) === untouched,
+				`${edit} is undone in the picture`,
+			)
 			.toBe(true);
 	}
 	// Each edit does something of its own.
