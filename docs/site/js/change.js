@@ -43,9 +43,10 @@ function hold(isLoading) {
   let held = false;
   const lift = () => { held = false; };
   const drop = (e) => {
+    if (e.type === 'pointerdown' || e.type === 'keydown') held = true;
+    if (e.target.closest?.('.s-cancel')) return;
     if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || /^(F\d|Audio|Browser|Launch|Media)/.test(e.key) || (isLoading() && ['Escape', 'Tab'].includes(e.key)))) return;
     if ((e.type === 'wheel' && e.ctrlKey) || e.touches?.length > 1) return;
-    if (e.type === 'pointerdown' || e.type === 'keydown') held = true;
     block(e);
   };
   INPUT.forEach((name) => addEventListener(name, drop, LISTENING));
@@ -67,6 +68,8 @@ export async function change({ from, load, apply }) {
 }
 
 async function play({ from, load, apply }) {
+  // Shown only when Live takes more than a second.
+  const button = document.createElement('button'); let slow;
   const status = document.createElement('p'), behind = [...document.querySelectorAll('body > *')], focus = document.activeElement;
   const emblem = turnEmblem();
   let escape, loaded;
@@ -74,13 +77,15 @@ async function play({ from, load, apply }) {
     if (load) {
       status.className = 'vh'; status.setAttribute('role', 'status'); status.textContent = 'Loading the live version'; document.body.append(status);
       behind.forEach((el) => { el.inert = true; });
-      const cancelled = new Promise((_, no) => { escape = (e) => { if (e.key === 'Escape') no(new Error('cancelled')); }; document.addEventListener('keydown', escape); });
+      const cancelled = new Promise((_, no) => { escape = (e) => { if (e.key === 'Escape') no(new Error('cancelled')); }; document.addEventListener('keydown', escape); button.addEventListener('click', () => no(new Error('cancelled'))); });
+      button.type = 'button'; button.className = 's-button s-button--quiet s-cancel'; button.textContent = 'Cancel';
+      slow = setTimeout(() => document.body.append(button), 1000);
       loaded = await Promise.race([load, cancelled]);
     }
     // The emblem is seen to start turning before the page changes.
     if (!calm.matches) await wait(120);
   } catch (error) { emblem.stop(true); throw error; } finally {
-    document.removeEventListener('keydown', escape); status.remove();
+    document.removeEventListener('keydown', escape); status.remove(); clearTimeout(slow); button.remove();
     behind.forEach((el) => { el.inert = false; }); if (load) focus?.focus({ preventScroll: true });
   }
   if (calm.matches || !document.startViewTransition) { emblem.stop(true); apply(loaded); return; }

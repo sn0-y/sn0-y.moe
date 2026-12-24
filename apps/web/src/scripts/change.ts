@@ -14,6 +14,8 @@ const INPUT = [
 const LIFT = ["pointerup", "pointercancel", "keyup"] as const;
 /** Keys that belong to the browser or the system, not to the page. */
 const DEVICE_KEYS = /^(F\d|Audio|Browser|Launch|Media)/;
+/** How long Live may load before Cancel shows, in ms. */
+const PATIENCE = 1000;
 const VARS = ["--from-x", "--from-y", "--reach", "--grow"] as const;
 
 export class Cancelled extends Error {
@@ -63,18 +65,20 @@ function hold(isLoading: () => boolean): () => void {
 		held = false;
 	};
 	const drop = (event: Event) => {
+		if (event.type === "pointerdown" || event.type === "keydown") held = true;
+		const { target } = event;
+		if (target instanceof Element && target.closest(".s-cancel")) return;
 		if (event instanceof KeyboardEvent) {
 			const { key } = event;
 			if (event.ctrlKey || event.metaKey || event.altKey) return;
 			if (DEVICE_KEYS.test(key)) return;
-			// Escape cancels the load. Tab can only leave the page, because the rest of it is inert.
+			// Escape cancels the load. Tab reaches only Cancel, because the rest of the page is inert.
 			if (isLoading() && (key === "Escape" || key === "Tab")) return;
 		}
 		// Zooming.
 		if (event instanceof WheelEvent && event.ctrlKey) return;
 		if (event.type === "touchmove" && (event as TouchEvent).touches.length > 1)
 			return;
-		if (event.type === "pointerdown" || event.type === "keydown") held = true;
 		block(event);
 	};
 	for (const name of INPUT) addEventListener(name, drop, LISTENING);
@@ -209,9 +213,15 @@ async function play<T>({
 			document.body.append(status);
 			for (const el of behind) el.inert = true;
 			status.focus({ preventScroll: true });
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "s-button s-button--quiet s-cancel";
+			button.textContent = "Cancel";
+			const slow = setTimeout(() => document.body.append(button), PATIENCE);
 			const cancelled = new Promise<never>((_, reject) => {
 				const cancel = () => reject(new Cancelled());
 				onLoading?.(cancel);
+				button.addEventListener("click", cancel);
 				onEscape = (event) => {
 					if (event.key === "Escape") cancel();
 				};
@@ -221,6 +231,8 @@ async function play<T>({
 				loaded = await Promise.race([load, cancelled]);
 			} finally {
 				if (onEscape) document.removeEventListener("keydown", onEscape);
+				clearTimeout(slow);
+				button.remove();
 				status.remove();
 				for (const el of behind) el.inert = false;
 				focused?.focus({ preventScroll: true });

@@ -468,6 +468,86 @@ test("the page is held while Live loads, but browser shortcuts still work (FR-06
 	await expectGivenBack(page);
 });
 
+for (const how of ["touch", "mouse", "keyboard"] as const) {
+	test(`Cancel gives up on a slow load by ${how} (FR-06, NFR-02)`, async ({
+		browser,
+		baseURL,
+	}) => {
+		const context = await browser.newContext({
+			baseURL,
+			hasTouch: how === "touch",
+			viewport: { width: how === "touch" ? 390 : 1280, height: 844 },
+		});
+		const page = await context.newPage();
+		await page.goto("/");
+		const release = await holdLive(page);
+		const cancel = page.getByRole("button", { name: "Cancel" });
+		const start = page.getByRole("button", { name: "Break the ice" });
+		// Not by the switch: on a phone it is behind the menu icon.
+		const stillFrozen = async () => {
+			await settled(page);
+			expect(await themeOf(page)).toMatch(/^frozen/);
+			await expect(page.locator(".s-ice canvas")).toHaveCount(0);
+		};
+		await start.focus();
+		await page.keyboard.press("Enter");
+		await expect(status(page)).toHaveCount(1);
+		await expect(cancel).toBeVisible();
+		await expect(cancel).toBeInViewport({ ratio: 1 });
+		const box = await cancel.boundingBox();
+		if (!box) throw new Error("Cancel has no bounding box");
+		expect(box.height).toBeGreaterThanOrEqual(44);
+		expect(box.width).toBeGreaterThanOrEqual(44);
+		const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+		if (how === "touch") await page.touchscreen.tap(...at);
+		else if (how === "mouse") await page.mouse.click(...at);
+		else {
+			await page.keyboard.press("Tab");
+			await expect(cancel).toBeFocused();
+			await page.keyboard.press("Enter");
+		}
+		await expect(cancel).toHaveCount(0);
+		await stillFrozen();
+		await expect(page.getByText(FAILED)).toHaveCount(0);
+		await expect(start).toBeFocused();
+		expect(await savedMode(page)).toBeNull();
+		// The late answer changes nothing.
+		release();
+		await page.waitForTimeout(500);
+		await stillFrozen();
+		await context.close();
+	});
+}
+
+test("Cancel doesn't show when Live loads quickly, and goes when a slow load ends (FR-06)", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		const seen = { cancel: false };
+		Object.assign(window, { seen });
+		new MutationObserver(() => {
+			if (document.querySelector(".s-cancel")) seen.cancel = true;
+		}).observe(document, { childList: true, subtree: true });
+	});
+	await page.clock.install();
+	await page.goto("/");
+	const release = await holdLive(page);
+	const cancel = page.getByRole("button", { name: "Cancel" });
+	await mode(page).click();
+	await expect(status(page)).toHaveCount(1);
+	await page.clock.runFor(500);
+	expect(
+		await page.evaluate(
+			() => (window as unknown as { seen: { cancel: boolean } }).seen.cancel,
+		),
+	).toBe(false);
+	await page.clock.runFor(1000);
+	await expect(cancel).toBeVisible();
+	release();
+	await expect(cancel).toHaveCount(0);
+	await expect(mode(page)).toBeChecked();
+});
+
 test("a cancelled or failed change gives back scrolling, input and focus (FR-06)", async ({
 	page,
 }) => {
