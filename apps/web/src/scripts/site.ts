@@ -1,7 +1,8 @@
-// The only script a Frozen page loads, with the other files in this folder. It runs the two switches and loads Live when asked.
+// The only script a Frozen page loads, with the others in this folder. It runs the two switches and loads Live when asked.
 import { Cancelled, change } from "./change";
 import { mend, startLean } from "./emblem";
 import { startMarker } from "./marker";
+import { startMenu } from "./menu";
 import { startPresses } from "./press";
 
 type LiveModule = typeof import("../live");
@@ -349,6 +350,7 @@ paint();
 if (controls) controls.hidden = false;
 (window as { __sn0yReady?: boolean }).__sn0yReady = true;
 void resumeLive();
+startMenu();
 startPresses();
 
 for (const names of document.querySelectorAll<HTMLElement>(
