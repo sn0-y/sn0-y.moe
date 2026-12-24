@@ -1,5 +1,23 @@
 # Portfolio prototype
 
+## Current preview
+
+Run this from the repository root in a prepared worktree.
+
+    .agents/bin/workspace exec bun docs/site/preview.mjs
+
+Open [the homepage](http://127.0.0.1:8197/) or [Prize draw](http://127.0.0.1:8197/work/prize-draw/).
+Pass a different port as the final argument if needed. The previous /site/ links
+redirect to these routes.
+
+The preview builds the local Astro site into the ignored `docs/site/dist/` directory.
+It adds the [feedback trial](feedback.md) to each HTML response on localhost.
+The homepage, project sheets, demos, navigation and assets all come from the same
+source as the deployed site. Restart after changing the site. Reload for changes
+to `feedback.css` or `js/feedback.js`. The trial stays out of production builds.
+
+## Original hand-written reference
+
 **Revision 7, proposed in #70.** The [design system](../design-system/README.md) pairs the masthead with a six-axis drawing around the original emblem. The Work link starts at the introduction. The numbered index and section rules carry through to the Prize draw sheet. The layout loads `components/editorial.css` after the base bundle.
 
 The owner approved version 6 and the two menu bars on 22 December 2026, then the movement, Prize draw and the depth under the page on 23 December (#53). That [baseline](https://github.com/sn0-y/snowy-project-portfolio/tree/bd5ebca/docs/site) remains available for comparison. The Astro site implements the reviewed design in TypeScript under [ADR-004](../decisions/ADR-004-typescript-preact-demos.md). See #71, #72 and #73.
@@ -12,12 +30,11 @@ Open <http://localhost:8000/site/>. The Prize draw page is at <http://localhost:
 
 | File | What it is |
 | --- | --- |
-| [Feedback trial](feedback.md) | #97 on the existing homepage and Prize draw sheet. Try the glass menu, index, steps and folds in both modes |
 | `index.html` | The whole Frozen page. Works without JavaScript |
 | `site.css` | Layout and demo styles. Colours, type and components come from `../design-system` |
 | `prize-draw.html` | One project page, with its scene. Written by `bun docs/site/build-prize-draw.mjs` from `index.html` and `docs/content.md`; change those, not this file |
 | `movement.css` | How the site moves (#53): the change between modes, the emblem in Frozen, the markers, the project page and what lies under the page |
-| `js/site.js` | The two switches. Frozen also loads the three files below and `js/feedback.js` |
+| `js/site.js` | The two switches. The only script Frozen loads, with the three files below |
 | `js/change.js`, `js/lean.js`, `js/marker.js` | The change between modes, the emblem that leans in Frozen, and the line that slides under the chosen name |
 | `js/live.js` | Loaded by the switch. Starts each demo when it comes near the screen |
 | `js/emblem.js`, `js/glass.js`, `js/deep.js`, `js/steps.js`, `js/kit.js` | The breaking emblem, the clear glass, the sheets under the page, "Play the steps", and shared helpers |

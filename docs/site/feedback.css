@@ -30,14 +30,20 @@
     animation: rule-in 320ms cubic-bezier(.17,.85,.24,1);
   }
   @keyframes rule-in { from { transform: scaleX(.1) } }
-  [data-theme^="live"] .steps__texts p { transition: opacity 140ms ease-out, visibility 140ms }
+  .s-picker__names .s-marker[data-move] { transition: transform 240ms cubic-bezier(.18,.85,.25,1) }
+  /* The site already blends panels and makes the outgoing one inert. */
+  [data-theme^="live"] .s-index .s-picker__panel:not([data-leaving]) {
+    transition: translate 240ms cubic-bezier(.16,.86,.28,1);
+    @starting-style { translate: 0 10px }
+  }
+  [data-theme^="live"] .steps .steps__texts .steps__text { transition-duration: 140ms, 0s }
   [data-theme^="live"] .s-fold::details-content { transition-duration: 220ms }
-  html:not(.is-changing)::view-transition-group(project-title) {
+  html:not(.s-changing)::view-transition-group(*) {
     animation-duration: 320ms;
     animation-timing-function: cubic-bezier(.2,.8,.22,1);
   }
-  html:not(.is-changing)::view-transition-old(root),
-  html:not(.is-changing)::view-transition-new(root) { animation-duration: 180ms }
+  html:not(.s-changing)::view-transition-old(root),
+  html:not(.s-changing)::view-transition-new(root) { animation-duration: 180ms }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-theme^="live"] .s-fold::details-content { transition: none }

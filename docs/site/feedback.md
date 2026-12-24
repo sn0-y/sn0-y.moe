@@ -1,9 +1,9 @@
 # Feedback trial · #97
 
-Open [Work](index.html#work) on the [local docs server](README.md).
+Start the [current preview](README.md#current-preview) and open [Work](http://127.0.0.1:8197/#work).
 Choose Prize draw with the arrow keys. Use the glass bar to visit Experience,
 open a role, go to Contact and return to Work. The selected project and open
-role stay in place. Follow “More about Prize draw” to the [project sheet](prize-draw.html).
+role stay in place. Follow “More about Prize draw” to the [project sheet](http://127.0.0.1:8197/work/prize-draw/).
 Choose a ticket step, scroll to Questions and open an answer. Both are on that
 sheet. Repeat in Live and with reduced motion.
 
@@ -28,20 +28,14 @@ movement so the last input wins.
 
 ## Cost and limits
 
-Measured with `gzip -9nc FILE | wc -c` on each external module separately.
-
-| Mode | Added script for feedback | What it does |
-| --- | --- | --- |
-| Frozen | 894 bytes | Keyboard press handling and the menu underline in `js/feedback.js` |
-| Live | 751 more bytes | `js/blend.js` (733 bytes) and its registration in `js/live.js` (18 bytes) |
-
-The five Frozen modules together cost 6,522 bytes gzip, including the existing
-site, mode change, emblem and picker scripts. These figures describe the docs
-prototype. The production page still has its own NFR-01 budget.
+The preview adds one module, `js/feedback.js`, for the menu underline and
+keyboard press feedback. It costs **892 bytes gzip** in Frozen, measured with
+`gzip -9nc docs/site/js/feedback.js | wc -c`. Live adds **zero extra script
+bytes for feedback**. It uses the site's own project crossfade, demo lifecycle
+and step playback. These numbers exclude the site's existing modules.
 
 The menu underline takes 320 ms. Project and step markers retarget over
-240 ms. In Live the previous project becomes inert immediately and fades
-over 140 ms. The new one settles 10 px over 240 ms. Another selection cancels
-the previous pair. Step text blends over 140 ms and folds take 220 ms where
-intrinsic size transitions work. Browsers with native page transitions blend
-the homepage and project sheet over 180 ms and carry the title for 320 ms.
+240 ms. In Live the new panel settles 10 px over 240 ms as the site blends
+the projects. Folds take 220 ms where intrinsic size transitions work.
+Browsers with native page transitions blend the pages over 180 ms and
+carry the matching project title for 320 ms.

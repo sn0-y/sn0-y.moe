@@ -36,7 +36,7 @@ bar.append(line);
 function locate() {
   const hash = location.hash.startsWith('#p-') ? '#work' : location.hash;
   const current = links.find(link => link.hash === hash) ??
-    (document.querySelector('[data-steps]') ? links[0] : null);
+    (document.querySelector('.open__title') ? links[0] : null);
   for (const link of links) {
     if (link === current) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
