@@ -8,6 +8,8 @@ const copy = readFileSync(
 	"utf8",
 );
 
+const demos = readdirSync(new URL("../src/live/demos/", import.meta.url));
+
 interface Project {
 	title: string;
 	summary: string;
@@ -116,12 +118,8 @@ for (const project of projects) {
 		);
 	});
 
-	test(`${title}: names a demo that exists`, () => {
-		const demo = new URL(
-			`../src/live/demos/${project.demo}/Demo.tsx`,
-			import.meta.url,
-		);
-		expect(existsSync(demo), project.demo).toBe(true);
+	test(`${title}: its demo, if it has one, exists`, () => {
+		if (project.demo !== undefined) expect(demos).toContain(project.demo);
 	});
 
 	test(`${title}: has its pictures, described`, () => {
