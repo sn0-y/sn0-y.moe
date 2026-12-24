@@ -86,7 +86,7 @@ A project page is a spec sheet, not an article. It uses the parts that already e
 - **Frozen is light.** Only three things move: the emblem, the change to another mode or page, and small answers such as a marker sliding. All of it is CSS or a few lines of script.
 - **Live is alive.** Every section answers: panels blend, roles unfold, headings soften, scenes act out their steps.
 - **Movement ends.** What starts by itself rests within 5 seconds: the emblem's glints, one request between the servers. Nothing loops, except the emblem while Live loads and typing dots while someone is "typing". Anything longer has a button that starts and stops it.
-- **The visitor comes first.** Movement never delays, blocks or takes over scrolling, with one exception: the change between modes plays to the end, about 1.3 seconds, and holds the page still until then. Escape cancels it while Live is still loading.
+- **The visitor comes first.** Movement never delays, blocks or takes over scrolling, with one exception: the change between modes plays to the end, about 1.3 seconds, and holds the page still until then. Escape or Cancel stops it while Live is still loading.
 - **Text is always there.** Only decoration may wait for scrolling. Words and controls never fade in.
 - Move with `transform` and `opacity`. Anything else, such as the gradient edge, has to be measured on a slowed CPU first.
 - Canvases stop drawing when nothing changes, off screen and in a hidden tab.

@@ -53,7 +53,8 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - THE SYSTEM SHALL finish either change in one turn of the emblem, about 1.3 seconds, and take longer only while Live is still loading.
 - WHILE the change is playing THE SYSTEM SHALL play it to the end, ignore presses, taps, keys, the wheel and swipes, and keep the page at its scroll position without a jump sideways. It SHALL never block the shortcuts of the browser or the system.
 - WHEN the change ends, fails or is cancelled THE SYSTEM SHALL give back scrolling, input and focus.
-- WHEN a visitor presses Escape while Live is loading THE SYSTEM SHALL stay Frozen. Once Live has loaded, nothing interrupts the change.
+- WHILE Live has been loading for more than a second THE SYSTEM SHALL show a Cancel button that works by touch, mouse and keyboard.
+- WHEN a visitor presses Cancel or Escape while Live is loading THE SYSTEM SHALL stay Frozen. Once Live has loaded, nothing interrupts the change.
 - THE SYSTEM SHALL remember the choice for later visits.
 - WHEN a page opens with Live as the remembered choice THE SYSTEM SHALL show it in Live's colours from the start, without a loading screen, and replace each still when its demo is ready.
 - IF Live fails to load THEN THE SYSTEM SHALL stay Frozen or return to it, keep the stills and say what to do.
@@ -163,5 +164,6 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: May the background below the first screen stay one colour? → A: No, that feels static. The page gets deeper, with sheets of ice under it, as in the approved prototype (23 Dec 2026).
 - Q: What should the first-screen button do? → A: "Break the ice" replaces "See the work". It activates Live through the emblem without scrolling; Work stays in the navigation (23 Dec 2026).
 - Q: May a visitor cut the change between Frozen and Live short? → A: No. It plays to the end and the page doesn't scroll until then. Escape cancels only while Live is still loading (24 Dec 2026).
+- Q: How does a visitor without a keyboard get out of a slow load? → A: With a Cancel button (24 Dec 2026).
 
 Open questions are on the Intake issue.

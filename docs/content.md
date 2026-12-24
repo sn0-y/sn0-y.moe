@@ -20,6 +20,8 @@ First screen, Work, Servers, Experience, Contact.
 
 Button: **Break the ice** (shown in Frozen when JavaScript is available; activates Live through the emblem without scrolling).
 
+While Live takes more than a second to load, on any page: **Cancel**.
+
 The switches, **Frozen / Live** and light or dark, are at the top right of every page.
 
 ## Work
