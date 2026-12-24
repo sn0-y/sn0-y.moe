@@ -1,0 +1,90 @@
+/* The query changes documents for native page transitions. Fragments alone
+   choose the visible section, including when scripts are unavailable. */
+main { padding-block: clamp(104px, 13vh, 160px) 80px; overflow-wrap: anywhere }
+section:not(#work):not(:target), main:has(section:target) #work:not(:target) { display: none }
+.display { margin-block: 16px 32px; line-height: 1.06 }
+.intro { max-width: 36em }
+article > :last-child, section > .s-button { margin-top: 32px }
+figure { margin: 40px auto 0; max-width: 800px }
+img { width: 100%; height: auto; border-radius: var(--radius-picture) }
+[data-theme$="-dark"] img:first-child, html:not([data-theme$="-dark"]) img:last-child { display: none }
+.s-menu__bar { padding-inline: 4px }
+.s-menu .s-controls__in { animation: none }
+.s-menu a { position: relative }
+.s-menu a::after {
+  content: ""; position: absolute; inset: auto 12px 5px;
+  height: 3px; border-radius: 2px; background: var(--ink); transform: scaleX(0);
+}
+body:not(:has(#steps:target, #questions:target)) [href$="#work"]::after,
+body:has(#steps:target) [href$="#steps"]::after,
+body:has(#questions:target) [href$="#questions"]::after { transform: scaleX(1) }
+.s-switch, .s-theme { background: transparent }
+.s-theme svg { color: var(--ink) }
+.s-menu .s-theme[aria-checked=true] svg:first-child { color: var(--ink) }
+.s-picker__names label, summary, a, button { touch-action: manipulation }
+.s-picker__names label { min-width: 44px }
+.s-picker__names input:focus-visible { outline: none }
+.s-fold[open] summary h3 { color: var(--link) }
+@media (hover: hover) {
+  :is(label, summary, button, .s-menu nav a):hover { background-color: color-mix(in srgb, var(--ink) 6%, transparent) }
+  label:hover .choice, summary:hover h3 { color: var(--link) }
+}
+:is(label, summary, a, button):active, .pressed {
+  box-shadow: inset 0 0 0 2px currentColor;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(label, summary, a, button):active, .pressed { transform: scale(.975) }
+  [data-theme^="live"] :is(label, summary, a, button) { transition: transform 180ms cubic-bezier(.2,1.35,.4,1) }
+  [data-theme^="live"] .s-fold::details-content { transition-duration: 220ms }
+  .s-marker[data-move] { transition: transform 240ms cubic-bezier(.18,.85,.25,1) }
+}
+
+.panels, .steps__texts { display: grid; align-items: start }
+.steps__texts { margin-top: 36px }
+.panels > *, .steps__texts > * { grid-area: 1 / 1; min-width: 0 }
+@supports selector(:has(*)) {
+  .panels > *, .steps__texts > * { visibility: hidden; interactivity: inert; opacity: 0; pointer-events: none }
+  #work:has(#p-leak:checked) #leak,
+  #work:has(#p-access:checked) #access,
+  #work:has(#p-honeypot:checked) #honeypot,
+  #work:has(#p-floe:checked) #floe,
+  #work:has(#p-race:checked) #race,
+  #work:has(#p-map:checked) #map,
+  #steps:has(#step-1:checked) #step-1-text,
+  #steps:has(#step-2:checked) #step-2-text,
+  #steps:has(#step-3:checked) #step-3-text,
+  #steps:has(#step-4:checked) #step-4-text,
+  #steps:has(#step-5:checked) #step-5-text,
+  #steps:has(#step-6:checked) #step-6-text {
+    visibility: visible; interactivity: auto; opacity: 1; pointer-events: auto; transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme^="live"] :is(.panels, .steps__texts) > * {
+      transform: translateY(10px);
+      transition: opacity 140ms ease-out, visibility 140ms, transform 240ms cubic-bezier(.16,.86,.28,1);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #work:has(#p-race:checked) #race h2, section > .display { view-transition-name: prize }
+  ::view-transition-group(prize) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.2,.8,.22,1) }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms }
+  ::view-transition { pointer-events: none }
+}
+@media (max-width: 420px) {
+  .s-menu a.label { font-size: 14px; padding-inline: 6px }
+  .s-index label { padding-block: 12px }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .s-menu a[data-arriving]::after { animation: arrive 320ms cubic-bezier(.17,.85,.24,1) }
+  @keyframes arrive {
+    from { transform: translateX(var(--from)) scaleX(var(--ratio)) }
+    65% { transform: translateX(0) scaleX(1.08) }
+  }
+}
+@supports not selector(:has(*)) {
+  main section { display: block !important }
+  .panels, .steps__texts { display: block }
+}
