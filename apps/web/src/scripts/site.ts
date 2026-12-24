@@ -333,8 +333,11 @@ window.addEventListener("pageshow", (event) => {
 });
 
 // Keeps the room of a scrollbar that takes space, so the page doesn't move sideways when a change locks it. Set
-// now and not in the stylesheet or during the change: those would narrow every page, or move it by a pixel.
-if (innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
+// as soon as there is one, not in the stylesheet or during the change: those would narrow every page, or move it by
+// a pixel.
+new ResizeObserver(() => {
+	if (innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
+}).observe(root);
 paint();
 if (controls) controls.hidden = false;
 (window as { __sn0yReady?: boolean }).__sn0yReady = true;

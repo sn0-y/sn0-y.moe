@@ -11,6 +11,7 @@ const INPUT = [
 	"wheel",
 	"touchmove",
 ] as const;
+const LIFT = ["pointerup", "pointercancel", "keyup"] as const;
 /** Keys that belong to the browser or the system, not to the page. */
 const DEVICE_KEYS = /^(F\d|Audio|Browser|Launch|Media)/;
 const VARS = ["--from-x", "--from-y", "--reach", "--grow"] as const;
@@ -37,8 +38,30 @@ type EmblemTurn = {
 
 let turnId = 0;
 
+const LISTENING = { capture: true, passive: false } as const;
+const HELD = ["click", "keydown", "keyup", "pointerdown"] as const;
+
+function block(event: Event): void {
+	if (event.cancelable) event.preventDefault();
+	event.stopImmediatePropagation();
+}
+
+/** Drops what is left of a press or a key that began during the change, until the next one. */
+function dropHeld(): void {
+	const drop = (event: Event) => {
+		const repeats = event instanceof KeyboardEvent && event.repeat;
+		if (event.type === "click" || repeats) block(event);
+		else for (const name of HELD) removeEventListener(name, drop, LISTENING);
+	};
+	for (const name of HELD) addEventListener(name, drop, LISTENING);
+}
+
 /** Holds the page still and drops what the visitor does, until the returned function is called. */
 function hold(isLoading: () => boolean): () => void {
+	let held = false;
+	const lift = () => {
+		held = false;
+	};
 	const drop = (event: Event) => {
 		if (event instanceof KeyboardEvent) {
 			const { key } = event;
@@ -51,17 +74,19 @@ function hold(isLoading: () => boolean): () => void {
 		if (event instanceof WheelEvent && event.ctrlKey) return;
 		if (event.type === "touchmove" && (event as TouchEvent).touches.length > 1)
 			return;
-		if (event.cancelable) event.preventDefault();
-		event.stopImmediatePropagation();
+		if (event.type === "pointerdown" || event.type === "keydown") held = true;
+		block(event);
 	};
-	const listening = { capture: true, passive: false };
-	for (const name of INPUT) addEventListener(name, drop, listening);
+	for (const name of INPUT) addEventListener(name, drop, LISTENING);
+	for (const name of LIFT) addEventListener(name, lift, LISTENING);
 	// site.ts keeps the room of the scrollbar, so nothing moves sideways.
 	root.style.overflow = "hidden";
 	// Stops a smooth scroll that is already on its way.
 	scrollTo({ top: scrollY, behavior: "instant" });
 	return () => {
-		for (const name of INPUT) removeEventListener(name, drop, listening);
+		for (const name of INPUT) removeEventListener(name, drop, LISTENING);
+		for (const name of LIFT) removeEventListener(name, lift, LISTENING);
+		if (held) dropHeld();
 		root.style.removeProperty("overflow");
 	};
 }

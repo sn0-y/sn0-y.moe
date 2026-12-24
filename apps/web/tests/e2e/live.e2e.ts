@@ -307,7 +307,7 @@ test("a scroll already on its way stops when the change starts (FR-06)", async (
 	const [top, later] = await page.evaluate(async () => {
 		const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 		scrollTo({ top: 3000, behavior: "smooth" });
-		await wait(150);
+		while (window.scrollY === 0) await wait(20);
 		document.querySelector<HTMLElement>(".s-switch")?.click();
 		// The browser still reports the last step of the scroll it dropped.
 		await wait(50);
@@ -332,23 +332,19 @@ test("a swipe doesn't scroll the page during the change, and does after it (FR-0
 	});
 	const page = await context.newPage();
 	const cdp = await context.newCDPSession(page);
-	const swipe = async () => {
-		const at = (y: number) => [{ x: 400, y }];
-		await cdp.send("Input.dispatchTouchEvent", {
-			type: "touchStart",
-			touchPoints: at(600),
+	const touch = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
+		cdp.send("Input.dispatchTouchEvent", {
+			type,
+			touchPoints: y === undefined ? [] : [{ x: 400, y }],
 		});
-		for (let y = 560; y >= 300; y -= 40) {
-			await cdp.send("Input.dispatchTouchEvent", {
-				type: "touchMove",
-				touchPoints: at(y),
-			});
-		}
-		await cdp.send("Input.dispatchTouchEvent", {
-			type: "touchEnd",
-			touchPoints: [],
-		});
-	};
+	// Sent together, so that it is over before the change is.
+	const swipe = () =>
+		Promise.all([
+			touch("touchStart", 600),
+			touch("touchMove", 450),
+			touch("touchMove", 300),
+			touch("touchEnd"),
+		]);
 	await page.goto("/");
 	for (const on of [true, false]) {
 		await scrollInstantly(page, 600);
@@ -387,7 +383,15 @@ test("nothing moves sideways when the scrollbar is locked (FR-06)", async ({
 	});
 	try {
 		const page = await browser.newPage({ baseURL });
+		// It opens on a screen so tall that nothing scrolls, and gets its scrollbar later.
+		await page.setViewportSize({ width: 1280, height: 9000 });
 		await page.goto("/");
+		expect(
+			await page.evaluate(
+				() => innerWidth - document.documentElement.clientWidth,
+			),
+		).toBe(0);
+		await page.setViewportSize({ width: 1280, height: 720 });
 		const measure = () =>
 			page.evaluate(() => ({
 				bar: innerWidth - document.documentElement.clientWidth,
@@ -575,6 +579,35 @@ test("pressing the switch several times quickly changes the mode once (FR-06)", 
 	await expectFrozen(page);
 	await expect(page.locator('[id^="glass-"]')).toHaveCount(0);
 	await expect(slot(page, "leak").getByRole("button")).toHaveCount(0);
+});
+
+test("a press or a key still held when the change ends doesn't change the mode back (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await pressSwitch(page);
+	await page.mouse.down();
+	await expect(page.locator("html.s-changing")).toHaveCount(1);
+	await settled(page);
+	await page.mouse.up();
+	await page.waitForTimeout(200);
+	await expect(mode(page)).toBeChecked();
+	await expect(page.locator("html.s-changing")).toHaveCount(0);
+	// The next press counts.
+	await pressSwitch(page);
+	await expectFrozen(page);
+
+	await mode(page).focus();
+	for (let i = 0; i < 50; i++) {
+		await page.keyboard.down("Enter");
+		await page.waitForTimeout(50);
+	}
+	await page.keyboard.up("Enter");
+	await expect(mode(page)).toBeChecked();
+	await expect(page.locator("html.s-changing")).toHaveCount(0);
+	await settled(page);
+	await page.keyboard.press("Enter");
+	await expectFrozen(page);
 });
 
 test("saved Live opens in Live colours from first paint with no loading screen (FR-06)", async ({

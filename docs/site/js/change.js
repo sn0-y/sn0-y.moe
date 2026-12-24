@@ -29,19 +29,30 @@ function turnEmblem() {
   return { over: true, settle: () => wait(820).then(() => { screen.dataset.done = ''; }), stop: () => screen.remove() };
 }
 
+const LISTENING = { capture: true, passive: false }, LIFT = ['pointerup', 'pointercancel', 'keyup'], HELD = ['click', 'keydown', 'keyup', 'pointerdown'];
+const block = (e) => { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); };
+
+/** Drops what is left of a press or a key that began during the change, until the next one. */
+function dropHeld() {
+  const drop = (e) => { if (e.type === 'click' || e.repeat) block(e); else HELD.forEach((name) => removeEventListener(name, drop, LISTENING)); };
+  HELD.forEach((name) => addEventListener(name, drop, LISTENING));
+}
+
 /** Holds the page still and drops what the visitor does. Browser shortcuts and zooming get through. */
 function hold(isLoading) {
+  let held = false;
+  const lift = () => { held = false; };
   const drop = (e) => {
     if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || /^(F\d|Audio|Browser|Launch|Media)/.test(e.key) || (isLoading() && ['Escape', 'Tab'].includes(e.key)))) return;
     if ((e.type === 'wheel' && e.ctrlKey) || e.touches?.length > 1) return;
-    if (e.cancelable) e.preventDefault();
-    e.stopImmediatePropagation();
+    if (e.type === 'pointerdown' || e.type === 'keydown') held = true;
+    block(e);
   };
-  const listening = { capture: true, passive: false };
-  INPUT.forEach((name) => addEventListener(name, drop, listening));
+  INPUT.forEach((name) => addEventListener(name, drop, LISTENING));
+  LIFT.forEach((name) => addEventListener(name, lift, LISTENING));
   root.style.overflow = 'hidden';
   scrollTo({ top: scrollY, behavior: 'instant' }); // Stops a smooth scroll on its way.
-  return () => { INPUT.forEach((name) => removeEventListener(name, drop, listening)); root.style.overflow = ''; };
+  return () => { INPUT.forEach((name) => removeEventListener(name, drop, LISTENING)); LIFT.forEach((name) => removeEventListener(name, lift, LISTENING)); root.style.overflow = ''; if (held) dropHeld(); };
 }
 
 /**
