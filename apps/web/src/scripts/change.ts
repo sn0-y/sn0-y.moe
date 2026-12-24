@@ -173,9 +173,17 @@ function turnEmblem(): EmblemTurn | undefined {
 	};
 }
 
+/** Lets the browser move the page with its content again. */
+const follow = () => root.style.removeProperty("overflow-anchor");
+
 /** Plays to the end once `load` has arrived. With reduced motion it is immediate and holds nothing. */
 export async function change<T>(options: ChangeOptions<T>): Promise<void> {
 	let loading = Boolean(options.load);
+	// A demo can be taller or shorter than its still, and Firefox would scroll to make up for it.
+	if (!options.theme) {
+		removeEventListener("scroll", follow);
+		root.style.setProperty("overflow-anchor", "none");
+	}
 	const release = calm.matches ? () => {} : hold(() => loading);
 	try {
 		await play({
@@ -187,6 +195,10 @@ export async function change<T>(options: ChangeOptions<T>): Promise<void> {
 		});
 	} finally {
 		release();
+		// Live didn't load, so nothing on the page was replaced.
+		if (loading) follow();
+		// Not yet: some demos are drawn just after the change.
+		else if (!options.theme) addEventListener("scroll", follow, { once: true });
 	}
 }
 
