@@ -19,8 +19,9 @@
   transition: none !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Scaling a label changes the text bounds while the marker measures them. */
-  :is(.s-fold summary, .s-menu a, .s-menu button, .s-button):is(:active, .pressed) { transform: scale(.975) }
+  /* Scaling a label changes the text bounds while the marker measures them. A fold is so wide that its ends
+     would leave the pointer before the release, and the click would be lost. */
+  :is(.s-menu a, .s-menu button, .s-button):is(:active, .pressed) { transform: scale(.975) }
   [data-theme^="live"] :is(.s-fold summary, .s-menu a, .s-menu button, .s-button) {
     transition: transform 180ms cubic-bezier(.2,1.35,.4,1);
   }

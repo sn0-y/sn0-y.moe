@@ -138,10 +138,12 @@ ul{list-style:none}
 :is(.s-picker__names label,.s-fold summary,.s-menu a,.s-menu button,.s-button,.s-link,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true])){box-shadow:inset 0 0 0 2px currentColor;transition:none!important}
 .s-toggle:is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::before{box-shadow:inset 0 0 0 2px var(--ink)}
 @media (prefers-reduced-motion:no-preference){
- /* Not the names in a Picker: the marker measures them, and a scaled name has another width. */
- :is(.s-fold summary,.s-menu a,.s-menu button,.s-button,.s-chip,.s-toggle,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true])){transform:scale(.975)}
- [data-theme^="live"] :is(.s-fold summary,.s-menu a,.s-menu button,.s-button){transition:background-color var(--duration-press),transform var(--duration-release) var(--ease-release)}
- [data-theme^="live"] :is(.s-chip,.s-toggle,.s-press){transition:transform var(--duration-release) var(--ease-release)}
+ /* Not the names in a Picker: the marker measures them. Not a fold: it is so wide that its ends would leave the pointer
+    before the release, and the click would be lost. For the same reason ::after keeps the full size of the others. */
+ :is(.s-menu a,.s-menu button,.s-button,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true])){transform:scale(.975)}
+ :is(.s-menu a,.s-menu button,.s-button,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::after{content:"";position:absolute;inset:-6px}
+ [data-theme^="live"] :is(.s-menu a,.s-menu button,.s-button){transition:background-color var(--duration-press),transform var(--duration-release) var(--ease-release)}
+ [data-theme^="live"] :is(.s-chip,.s-press){transition:transform var(--duration-release) var(--ease-release)}
 }
 
 /* The emblem in glass ice, and the cubes cut from the same material */

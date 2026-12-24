@@ -193,6 +193,15 @@ for (const width of [320, 390, 768, 1440]) {
 		const before = await slot(page).boundingBox();
 		await useUpKeys(page);
 		await expect(answer(page)).toContainText("No keys left");
+		// At rest: a control that was just pressed is still springing back (FR-16).
+		await slot(page).evaluate((demo) =>
+			Promise.allSettled(
+				demo
+					.getAnimations({ subtree: true })
+					.filter((move) => move instanceof CSSTransition)
+					.map((move) => move.finished),
+			),
+		);
 		for (const control of await slot(page).getByRole("button").all()) {
 			expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 		}

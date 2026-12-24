@@ -86,7 +86,7 @@ A project page is a spec sheet, not an article. It uses the parts that already e
 ## Motion
 
 - **Frozen is light.** Only three things move: the emblem, the change to another mode, theme or page, and small answers: a control showing it is pressed, a marker sliding to the choice, the menu's line sliding to the current link. All of it is CSS or a few lines of script.
-- **Every press shows at once.** Menu links, both switches, project names, steps, folds, buttons, chips, toggles and links get a 2px line inside their edge the moment they are pressed, by mouse, finger or key. The larger ones also shrink a little, except with reduced motion. In Live they spring back.
+- **Every press shows at once.** Menu links, both switches, project names, steps, folds, buttons, chips, toggles and links get a 2px line inside their edge the moment they are pressed, by mouse, finger or key. Menu links, switches, buttons and chips also shrink a little, except with reduced motion, and spring back in Live. A press near an edge still counts, so nothing as wide as a fold shrinks.
 - **A choice moves one thing.** The marker slides to a project or step in 0.24 seconds, and the menu's line to a link in 0.32. In Live a project also settles into place, folds take 0.22 seconds, and the rule above the section a visitor goes to draws in. One page blends into the next in 0.18 seconds, while the project's title takes 0.32.
 - **The last choice wins.** A new choice starts from where the movement is now. Nothing queues, and a fold can be reversed halfway.
 - **Hover is extra.** It shows only on devices that have it. Keyboard focus keeps its outline.
