@@ -46,7 +46,10 @@ export function startPresses(): void {
 	// The browser cancels a finger that starts to scroll.
 	for (const name of ["pointerup", "pointercancel"] as const)
 		window.addEventListener(name, (event) => lift(event.pointerId), true);
-	document.addEventListener("focusout", release);
+	// A finger holds its control wherever the focus goes.
+	document.addEventListener("focusout", () => {
+		for (const by of down) if (typeof by === "string") lift(by);
+	});
 	window.addEventListener("blur", release);
 	window.addEventListener("pagehide", release);
 }

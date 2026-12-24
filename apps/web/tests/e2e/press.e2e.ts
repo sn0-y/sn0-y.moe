@@ -183,7 +183,7 @@ const choose = (choice: Locator, moving: string[]) =>
 		);
 	}, moving);
 
-test("a finger that starts to scroll leaves no press behind (FR-16)", async ({
+test("a finger keeps its press when the focus moves, and loses it when it scrolls (FR-16)", async ({
 	browser,
 	baseURL,
 }) => {
@@ -194,6 +194,9 @@ test("a finger that starts to scroll leaves no press behind (FR-16)", async ({
 		viewport: { width: 390, height: 844 },
 	});
 	await open(page, "/");
+	// Before the fold is measured, because it can scroll the page.
+	const menu = page.locator(".s-menu nav a").first();
+	await menu.focus();
 	const fold = page.locator("#experience summary").first();
 	await fold.scrollIntoViewIfNeeded();
 	const box = await fold.boundingBox();
@@ -209,6 +212,9 @@ test("a finger that starts to scroll leaves no press behind (FR-16)", async ({
 					: [{ x: box.x + 40, y: box.y + box.height / 2 - up }],
 		});
 	await touch("touchStart");
+	await expect(held(page)).toHaveCount(1);
+	// The focus can leave the last control while the finger is down.
+	await menu.blur();
 	await expect(held(page)).toHaveCount(1);
 	for (const up of [20, 60, 100, 140]) await touch("touchMove", up);
 	await expect(held(page)).toHaveCount(0);
