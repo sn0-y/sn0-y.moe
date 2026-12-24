@@ -48,6 +48,8 @@ async function resume() {
   try { const module = await import('./live.js'); if (live) stop = module.start(); } catch (error) { turnOff(); failed(error); }
 }
 
+// Keeps the room of a scrollbar that takes space, so the page doesn't move sideways when a change locks it.
+if (innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
 mode.addEventListener('click', () => (live ? freeze(mode) : thaw(mode)));
 theme.addEventListener('click', () => { dark = !dark; save('theme', dark ? 'dark' : 'light'); paint(); });
 device.addEventListener('change', (e) => { if (!read('theme')) { dark = e.matches; paint(); } });

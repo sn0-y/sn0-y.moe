@@ -56,7 +56,7 @@ function hold(isLoading: () => boolean): () => void {
 	};
 	const listening = { capture: true, passive: false };
 	for (const name of INPUT) addEventListener(name, drop, listening);
-	// The stylesheet keeps the room of the scrollbar, so nothing moves sideways.
+	// site.ts keeps the room of the scrollbar, so nothing moves sideways.
 	root.style.overflow = "hidden";
 	// Stops a smooth scroll that is already on its way.
 	scrollTo({ top: scrollY, behavior: "instant" });
