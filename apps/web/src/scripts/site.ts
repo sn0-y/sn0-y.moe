@@ -3,6 +3,7 @@ import { Cancelled, change } from "./change";
 import { mend, startLean } from "./emblem";
 import { startMarker } from "./marker";
 import { startMenu } from "./menu";
+import { startPresses } from "./press";
 
 type LiveModule = typeof import("../live");
 
@@ -350,6 +351,7 @@ if (controls) controls.hidden = false;
 (window as { __sn0yReady?: boolean }).__sn0yReady = true;
 void resumeLive();
 startMenu();
+startPresses();
 
 for (const names of document.querySelectorAll<HTMLElement>(
 	".s-index .s-picker__names, .steps .s-picker__names",

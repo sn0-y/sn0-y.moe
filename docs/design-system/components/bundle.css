@@ -131,7 +131,7 @@ ul{list-style:none}
 @media (prefers-reduced-motion:no-preference){[data-theme^="live"]{interpolate-size:allow-keywords}[data-theme^="live"] .s-fold::details-content{height:0;overflow:clip;transition:height var(--duration-open) ease-out,content-visibility var(--duration-open) allow-discrete}[data-theme^="live"] .s-fold[open]::details-content{height:auto}}
 
 /* Answers to the visitor. A press shows at once, as a line inside the control, and springs back in Live. The browser
-   shows :active for a mouse, a finger and Space on a button; a script sets data-pressed while any other key is held.
+   shows :active for a mouse; a script sets data-pressed while a finger or a key is held.
    .s-press gives the same answer to a button that is none of the parts here. */
 :is(.s-picker__names label,.s-fold summary,.s-menu a,.s-menu button,.s-button,.s-link,.s-chip,.s-toggle,.s-press){touch-action:manipulation}
 @media (hover:hover){:is(.s-picker__names label,.s-fold summary,.s-menu a,.s-menu button):hover{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
