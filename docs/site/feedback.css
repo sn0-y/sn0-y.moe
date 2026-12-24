@@ -34,7 +34,8 @@ body:has(#questions:target) [href$="#questions"]::after { transform: scaleX(1) }
   transition: none !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(label, summary, a, button):active, .pressed { transform: scale(.975) }
+  /* Keep label geometry stable while the marker measures its text. */
+  :is(summary, a, button):active, .pressed:not(label) { transform: scale(.975) }
   [data-theme^="live"] :is(label, summary, a, button) { transition: transform 180ms cubic-bezier(.2,1.35,.4,1) }
   [data-theme^="live"] .s-fold::details-content { transition-duration: 220ms }
   .s-marker[data-move] { transition: transform 240ms cubic-bezier(.18,.85,.25,1) }
@@ -45,6 +46,9 @@ body:has(#questions:target) [href$="#questions"]::after { transform: scaleX(1) }
 .panels > *, .steps__texts > * { grid-area: 1 / 1; min-width: 0 }
 @supports selector(:has(*)) {
   .panels > *, .steps__texts > * { visibility: hidden; interactivity: inert; opacity: 0; pointer-events: none }
+  /* The text blends, but the outgoing action must leave the tab order now,
+     including in browsers without interactivity: inert. */
+  #work:not(:has(#p-race:checked)) #race a { visibility: hidden }
   #work:has(#p-leak:checked) #leak,
   #work:has(#p-access:checked) #access,
   #work:has(#p-honeypot:checked) #honeypot,
