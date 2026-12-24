@@ -102,8 +102,9 @@ async function play({ from, load, apply, theme }) {
   let error;
   const moving = document.startViewTransition(() => { try { apply(loaded); } catch (e) { error = e; } document.body.append(seam); });
   emblem?.settle();
-  await moving.finished;
-  seam.remove(); root.classList.remove('is-changing', 'is-theme'); ['--from-x', '--from-y', '--reach', '--grow'].forEach((name) => root.style.removeProperty(name));
-  emblem?.stop(Boolean(error));
+  try { await moving.finished; } catch { /* The browser dropped the transition, for example in a hidden tab. */ } finally {
+    seam.remove(); root.classList.remove('is-changing', 'is-theme'); ['--from-x', '--from-y', '--reach', '--grow'].forEach((name) => root.style.removeProperty(name));
+    emblem?.stop(Boolean(error));
+  }
   if (error) throw error;
 }
