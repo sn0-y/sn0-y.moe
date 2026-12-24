@@ -1126,6 +1126,8 @@ test("Go live under a still starts it, and focus moves to the demo", async ({
 			0,
 		);
 		await expect(slot(page, "leak")).toBeFocused();
+		// Keys are dropped until the change ends (FR-06).
+		await settled(page);
 		await page.keyboard.press("Tab");
 		await expect(demo(page, "leak")).toBeFocused();
 	}
