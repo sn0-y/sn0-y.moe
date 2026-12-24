@@ -12,11 +12,12 @@ Open <http://localhost:8000/site/>. The Prize draw page is at <http://localhost:
 
 | File | What it is |
 | --- | --- |
+| [Feedback trial](feedback.md) | #97 on the existing homepage and Prize draw sheet. Try the glass menu, index, steps and folds in both modes |
 | `index.html` | The whole Frozen page. Works without JavaScript |
 | `site.css` | Layout and demo styles. Colours, type and components come from `../design-system` |
 | `prize-draw.html` | One project page, with its scene. Written by `bun docs/site/build-prize-draw.mjs` from `index.html` and `docs/content.md`; change those, not this file |
 | `movement.css` | How the site moves (#53): the change between modes, the emblem in Frozen, the markers, the project page and what lies under the page |
-| `js/site.js` | The two switches. The only script Frozen loads, with the three files below |
+| `js/site.js` | The two switches. Frozen also loads the three files below and `js/feedback.js` |
 | `js/change.js`, `js/lean.js`, `js/marker.js` | The change between modes, the emblem that leans in Frozen, and the line that slides under the chosen name |
 | `js/live.js` | Loaded by the switch. Starts each demo when it comes near the screen |
 | `js/emblem.js`, `js/glass.js`, `js/deep.js`, `js/steps.js`, `js/kit.js` | The breaking emblem, the clear glass, the sheets under the page, "Play the steps", and shared helpers |

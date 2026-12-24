@@ -1,15 +1,16 @@
 # Feedback trial · #97
 
-Open [Work](feedback.html) from the local docs server. Choose projects with the
-arrow keys, open Prize draw, follow a ticket and try Questions. Reverse direction
-mid-press. Repeat in Live and with reduced motion. This isolates navigation and
-feedback, so the mode and colour switches change the sample immediately.
+Open [Work](index.html#work) on the [local docs server](README.md).
+Choose Prize draw with the arrow keys. Use the glass bar to visit Experience,
+open a role, go to Contact and return to Work. The selected project and open
+role stay in place. Follow “More about Prize draw” to the [project sheet](prize-draw.html).
+Choose a ticket step, scroll to Questions and open an answer. Both are on that
+sheet. Repeat in Live and with reduced motion.
 
-Frozen keeps the two glass bars, a pressed inset, visible focus, a travelling
-underline and the title between documents. Live adds a short directional settle
-on arrival, a blend between choices and the native fold transition. The latest
-choice always owns the controls. No scroll handler, input lock or playback queue.
-Reduced motion keeps the pressed inset, weight, selection and focus, with no travel.
+The homepage keeps its native section links, scrolling and browser history.
+The original mode switch, glass bars, demos and project scene still run.
+With reduced motion, the indicators, press inset and focus outline update
+immediately. The old trial link redirects to Work.
 
 Proposal only. Shared rules wait for owner approval and the merge of #95 and #96.
 
@@ -27,17 +28,20 @@ movement so the last input wins.
 
 ## Cost and limits
 
-The sample loads the same two modules in either mode. Run
-`gzip -9nc FILE | wc -c` for each file separately. The switch, keyboard and
-navigation code in `js/feedback.js` costs 1,492 bytes and the existing
-`js/marker.js` costs 451 bytes. Frozen totals **1,943 bytes gzip**.
-Live adds **0 bytes of script** for feedback. CSS handles the blend and folds.
-These are sample sizes. The production page must still meet NFR-01 as a whole.
+Measured with `gzip -9nc FILE | wc -c` on each external module separately.
 
-The three menu links open separate documents using one HTML file. Browsers
-with native view transitions blend for 180 ms and carry the title for 320 ms.
-Where the previous URL is available the underline travels from the old link.
-Otherwise the destination is underlined immediately. The underlines on the
-index and steps retarget over 240 ms. In Live the text blends over 140 ms and
-settles 10 px, and folds take 220 ms where intrinsic size transitions work.
-The race is a still. Only Prize draw has a project sheet in this trial.
+| Mode | Added script for feedback | What it does |
+| --- | --- | --- |
+| Frozen | 894 bytes | Keyboard press handling and the menu underline in `js/feedback.js` |
+| Live | 751 more bytes | `js/blend.js` (733 bytes) and its registration in `js/live.js` (18 bytes) |
+
+The five Frozen modules together cost 6,522 bytes gzip, including the existing
+site, mode change, emblem and picker scripts. These figures describe the docs
+prototype. The production page still has its own NFR-01 budget.
+
+The menu underline takes 320 ms. Project and step markers retarget over
+240 ms. In Live the previous project becomes inert immediately and fades
+over 140 ms. The new one settles 10 px over 240 ms. Another selection cancels
+the previous pair. Step text blends over 140 ms and folds take 220 ms where
+intrinsic size transitions work. Browsers with native page transitions blend
+the homepage and project sheet over 180 ms and carry the title for 320 ms.
