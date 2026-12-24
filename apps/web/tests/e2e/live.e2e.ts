@@ -1346,7 +1346,7 @@ test("with reduced motion nothing turns, waits or moves (NFR-03)", async ({
 });
 
 for (const width of [320, 390, 768, 1440]) {
-	test(`Live fits a ${width}px screen, with targets of 44px, or 40px for chips`, async ({
+	test(`Live fits a ${width}px screen, with targets of 44px`, async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width, height: 844 });
@@ -1358,12 +1358,9 @@ for (const width of [320, 390, 768, 1440]) {
 		// On narrow screens the editorial cover places Leak tracing past the initial observer margin.
 		await slot(page, "leak").scrollIntoViewIfNeeded();
 		await expect(demo(page, "leak")).toBeVisible();
-		for (const [control, height] of [
-			[mode(page), 44],
-			[demo(page, "leak"), 40],
-		] as const) {
+		for (const control of [mode(page), demo(page, "leak")]) {
 			const box = await control.boundingBox();
-			expect(box?.height).toBeGreaterThanOrEqual(height);
+			expect(box?.height).toBeGreaterThanOrEqual(44);
 			expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
 		}
 		expect(
