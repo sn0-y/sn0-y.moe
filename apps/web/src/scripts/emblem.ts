@@ -58,10 +58,10 @@ export function startLean(): () => void {
 			if (Math.abs(speed[key]) > 0.01 || Math.abs(gap) > 0.05) moves = true;
 		}
 		const straight = !moves && KEYS.every((key) => Math.abs(at[key]) < 0.1);
-		if (el) {
-			el.style.transform = straight
-				? ""
-				: `perspective(900px) translateY(${at.d.toFixed(2)}px) rotateX(${at.y.toFixed(2)}deg) rotateY(${at.x.toFixed(2)}deg) rotate(${at.r.toFixed(2)}deg)`;
+		// Also drops what is left in the spring, so the next change of mode doesn't draw it.
+		if (straight) rest();
+		else if (el) {
+			el.style.transform = `perspective(900px) translateY(${at.d.toFixed(2)}px) rotateX(${at.y.toFixed(2)}deg) rotateY(${at.x.toFixed(2)}deg) rotate(${at.r.toFixed(2)}deg)`;
 		}
 		if (moves) frame = requestAnimationFrame(step);
 	}
