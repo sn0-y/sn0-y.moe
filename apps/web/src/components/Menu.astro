@@ -4,6 +4,7 @@ import Emblem from "./Emblem.astro";
 // On the home page the links stay on the page. Anywhere else they lead back to it.
 const home = Astro.url.pathname === "/";
 const base = home ? "" : "/";
+const inWork = Astro.url.pathname.startsWith("/work/");
 ---
 
 <header class="s-menu">
@@ -13,7 +14,12 @@ const base = home ? "" : "/";
 			<span class="vh">{home ? "sn0-y, top of the page" : "sn0-y, home"}</span>
 		</a>
 		<nav aria-label="Main">
-			<a class="label" href={`${base}#work`}>Work</a>
+			{/* A project page is part of Work. On the home page scripts/menu.ts marks the current link. */}
+			<a
+				class="label"
+				href={`${base}#work`}
+				aria-current={inWork ? "location" : undefined}>Work</a
+			>
 			<a class="label" href={`${base}#experience`}>Experience</a>
 			<a class="label" href={`${base}#contact`}>Contact</a>
 		</nav>
