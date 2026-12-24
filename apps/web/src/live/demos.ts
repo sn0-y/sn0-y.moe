@@ -5,14 +5,14 @@ import { type Stop, startAll } from "./parts";
 const modules = import.meta.glob<{ default: Mount }>("./demos/*/Demo.tsx", {
 	eager: true,
 });
-const find = (name = "") =>
-	(
-		modules[`./demos/${name}/Demo.tsx`] ??
-		modules["./demos/placeholder/Demo.tsx"]
-	)?.default;
+function find(name = ""): Mount {
+	const found = modules[`./demos/${name}/Demo.tsx`];
+	if (!found) throw new Error(`There is no demo named "${name}".`);
+	return found.default;
+}
 
-/** Puts the demo in place of the still. The still comes back when the demo is stopped, or if it breaks. */
-function startDemo(el: HTMLElement, mount: Mount): Stop {
+/** Puts the demo in place of the still. The still comes back when the demo is stopped, or if it breaks or doesn't exist. */
+function startDemo(el: HTMLElement): Stop {
 	const still = [...el.childNodes];
 	let stopDemo: Stop | undefined;
 
@@ -33,7 +33,7 @@ function startDemo(el: HTMLElement, mount: Mount): Stop {
 	el.addEventListener(DEMO_FAILED, failed);
 	el.replaceChildren();
 	try {
-		stopDemo = mount(el);
+		stopDemo = find(el.dataset.demo)(el);
 	} catch (error) {
 		fail(error);
 	}
@@ -52,8 +52,7 @@ export function startDemos(later = 0): Stop {
 					if (!isIntersecting || !waiting.delete(target)) continue;
 					observer.unobserve(target);
 					const el = target as HTMLElement;
-					const mount = find(el.dataset.demo);
-					if (mount) running.set(el, startDemo(el, mount));
+					running.set(el, startDemo(el));
 				}
 			},
 			{ rootMargin },
