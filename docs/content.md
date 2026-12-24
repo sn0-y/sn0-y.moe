@@ -418,7 +418,6 @@ Links: [Open the real tool](https://strinova.fsltech.cn/),
 | Snowflake emblem and favicons | Done: `docs/design-system/assets/Emblem` | |
 | Stills of the demos | Done: `docs/site/img` | |
 | Floe screenshots, made-up names, for its project page | Done: `apps/web/src/assets/floe` | |
-| Map Assistant screenshot, for its project page | To capture | Owner picks, agent captures |
 | General CV, PDF, clients as in ADR-003 | Drafted: `docs/cv` | Owner approves and publishes |
 | Link preview image | Done: `docs/design-system/assets/LinkPreview` | |
 
