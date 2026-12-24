@@ -392,6 +392,8 @@ test("nothing moves sideways when the scrollbar is locked (FR-06)", async ({
 			),
 		).toBe(0);
 		await page.setViewportSize({ width: 1280, height: 720 });
+		// The page answers the new size a frame later.
+		await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable");
 		const measure = () =>
 			page.evaluate(() => ({
 				bar: innerWidth - document.documentElement.clientWidth,
