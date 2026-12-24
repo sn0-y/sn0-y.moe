@@ -125,8 +125,8 @@ const folio = (index: number) => String(index + 1).padStart(2, "0");
 		}
 		:global([data-theme^="live"]) .steps__text {
 			transition:
-				opacity 0.35s ease,
-				visibility 0s linear 0.35s;
+				opacity 140ms ease,
+				visibility 0s linear 140ms;
 		}
 		:global([data-theme^="live"]) .steps:has(#step-1:checked) #step-1-text,
 		:global([data-theme^="live"]) .steps:has(#step-2:checked) #step-2-text,
@@ -135,7 +135,7 @@ const folio = (index: number) => String(index + 1).padStart(2, "0");
 		:global([data-theme^="live"]) .steps:has(#step-5:checked) #step-5-text,
 		:global([data-theme^="live"]) .steps:has(#step-6:checked) #step-6-text {
 			transition:
-				opacity 0.35s ease,
+				opacity 140ms ease,
 				visibility 0s;
 		}
 	}
