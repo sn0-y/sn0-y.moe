@@ -103,7 +103,6 @@ with them, and issue 5 added Playwright.
 | `apps/web/src/live/movement.ts`, `steps.ts` | Movement below the first screen, and playing the steps of a scene |
 | `apps/web/src/live/mount.tsx`, `kit.ts` | Shared demo code: a Preact component as a demo module; token values, theme changes and reduced motion |
 | `apps/web/src/live/demos/<name>/` | One demo: `Demo.tsx`, `rules.ts`, its styles and, where it draws, `draw.ts`. The styles are a CSS module, `Demo.module.css`, or `demo.css` for the race. Astro puts them in every page, so keep them short. `<name>` is the `demo` of its project, or `servers` |
-| `apps/web/src/live/demos/placeholder/` | Runs for every demo that isn't built yet. Deleted with the last one |
 | `apps/web/tests/` | Bun tests for the rules, and Playwright tests in `e2e/` |
 
 Project metadata: `title`, `summary`, `status` (`live`, `in-development`, `not-in-use`), `order`, `facts`

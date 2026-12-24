@@ -21,6 +21,7 @@ interface Project {
 	image: string;
 	imageDark?: string;
 	imageAlt: string;
+	demo?: string;
 }
 
 const projects = readdirSync(folder)
@@ -113,6 +114,14 @@ for (const project of projects) {
 		expect(project.status === "not-in-use").toBe(
 			/not in use/i.test(String(status)),
 		);
+	});
+
+	test(`${title}: names a demo that exists`, () => {
+		const demo = new URL(
+			`../src/live/demos/${project.demo}/Demo.tsx`,
+			import.meta.url,
+		);
+		expect(existsSync(demo), project.demo).toBe(true);
 	});
 
 	test(`${title}: has its pictures, described`, () => {

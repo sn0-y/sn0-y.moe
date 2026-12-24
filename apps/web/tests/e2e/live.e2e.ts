@@ -10,10 +10,10 @@ const themeOf = (page: Page) =>
 	page.evaluate(() => document.documentElement.dataset.theme);
 const slot = (page: Page, name: string) =>
 	page.locator(`[data-demo="${name}"]`);
-/** The first control of each demo that is built. The placeholder stands in for the others. */
-const controls: Record<string, string> = { honeypot: "Mirror", leak: "Amna" };
-const demo = (page: Page, name: string) =>
-	slot(page, name).getByRole("button", { name: controls[name] ?? "Press" });
+/** The first control of the demos used here. */
+const controls = { honeypot: "Mirror", leak: "Amna" };
+const demo = (page: Page, name: keyof typeof controls) =>
+	slot(page, name).getByRole("button", { name: controls[name] });
 const loading = (page: Page) => page.locator(".s-turning, [data-turning]");
 const status = (page: Page) =>
 	page.locator('[role="status"]', { hasText: "Loading the live version" });
@@ -39,7 +39,6 @@ async function expectFrozen(page: Page) {
 	await expect(page.locator(".s-ice canvas")).toHaveCount(0);
 	// Not by role: another project may be chosen, and then this still is hidden.
 	await expect(slot(page, "leak").locator("img")).toHaveCount(1);
-	await expect(page.getByText("Placeholder demo")).toHaveCount(0);
 }
 
 test.beforeEach(({ page }) => page.emulateMedia({ colorScheme: "light" }));
@@ -57,11 +56,11 @@ test("asks for demo code only once the switch is on (FR-02, FR-06)", async ({
 	await page.waitForLoadState("networkidle");
 	const frozen = [...scripts];
 	expect(frozen.filter((url) => !isFrozenScript(url))).toEqual([]);
-	const code = await Promise.all(
-		frozen.map(async (url) => (await page.request.get(url)).text()),
-	);
+	const read = (urls: string[]) =>
+		Promise.all(urls.map(async (url) => (await page.request.get(url)).text()));
+	const code = await read(frozen);
 	expect(code.join("")).toContain("aria-checked");
-	expect(code.join("")).not.toContain("Placeholder demo");
+	expect(code.join("")).not.toContain("demo stopped working");
 	const compressed = code.reduce(
 		(total, text) => total + gzipSync(text).length,
 		0,
@@ -69,7 +68,8 @@ test("asks for demo code only once the switch is on (FR-02, FR-06)", async ({
 	expect(compressed).toBeLessThanOrEqual(10_240);
 
 	await goLive(page);
-	expect(scripts.length).toBeGreaterThan(frozen.length);
+	const live = (await read(scripts.slice(frozen.length))).join("");
+	expect(live).toContain("demo stopped working");
 	await slot(page, "leak").scrollIntoViewIfNeeded();
 	await expect(demo(page, "leak")).toBeVisible();
 	await expect(slot(page, "leak").locator("img")).toHaveCount(0);
@@ -1105,6 +1105,30 @@ test("when Live fails partway, everything already started is stopped", async ({
 	await expect(demo(page, "honeypot")).toBeVisible();
 });
 
+test("a demo whose name is misspelt keeps its still, and the others run", async ({
+	page,
+}) => {
+	const logged: string[] = [];
+	page.on("console", (message) => logged.push(message.text()));
+	await page.goto("/");
+	const misspelt = slot(page, "laek");
+	await slot(page, "leak").evaluate((el) => {
+		(el as HTMLElement).dataset.demo = "laek";
+	});
+	await goLive(page);
+	await misspelt.scrollIntoViewIfNeeded();
+	await expect
+		.poll(() => logged.filter((line) => line.includes("laek")))
+		.toHaveLength(1);
+	await expect(misspelt.getByRole("img")).toBeVisible();
+	await expect(misspelt).toContainText("It was Chen's copy");
+
+	await expect(mode(page)).toBeChecked();
+	await page.getByRole("radio", { name: "Honeypot" }).check();
+	await demo(page, "honeypot").click();
+	await expect(slot(page, "honeypot")).toContainText("Slipped past");
+});
+
 for (const [when, breakIt] of [
 	[
 		"while it is put on the page",
@@ -1151,7 +1175,6 @@ for (const [when, breakIt] of [
 			.toHaveLength(1);
 		await expect(slot(page, "leak").getByRole("img")).toBeVisible();
 		await expect(slot(page, "leak")).toContainText("It was Chen's copy");
-		await expect(slot(page, "leak")).not.toContainText("Placeholder demo");
 
 		await expect(mode(page)).toBeChecked();
 		await expect(page.getByText(FAILED)).toHaveCount(0);
