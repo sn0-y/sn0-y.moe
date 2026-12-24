@@ -28,4 +28,28 @@
 	:root:not(.s-changing)::view-transition {
 		pointer-events: none;
 	}
+	:root:not(.s-changing)::view-transition-group(*) {
+		animation-duration: var(--duration-travel);
+		animation-timing-function: var(--ease-settle);
+	}
+	:root:not(.s-changing)::view-transition-old(root),
+	:root:not(.s-changing)::view-transition-new(root) {
+		animation-duration: var(--duration-page);
+	}
+}
+/* In Live the rule above the section a visitor goes to draws in (FR-16). Frozen has the same animation without a
+   duration, so it is already over when Live is turned on and doesn't play then. */
+@media (prefers-reduced-motion: no-preference) {
+	.part:target > .s-rule::after {
+		transform-origin: left;
+		animation: rule-in 0s var(--ease-settle);
+	}
+	[data-theme^="live"] .part:target > .s-rule::after {
+		animation-duration: var(--duration-travel);
+	}
+	@keyframes rule-in {
+		from {
+			transform: scaleX(0.1);
+		}
+	}
 }
