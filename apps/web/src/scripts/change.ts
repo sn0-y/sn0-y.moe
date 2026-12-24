@@ -195,8 +195,10 @@ export async function change<T>(options: ChangeOptions<T>): Promise<void> {
 		});
 	} finally {
 		release();
+		// Live didn't load, so nothing on the page was replaced.
+		if (loading) follow();
 		// Not yet: some demos are drawn just after the change.
-		if (!options.theme) addEventListener("scroll", follow, { once: true });
+		else if (!options.theme) addEventListener("scroll", follow, { once: true });
 	}
 }
 

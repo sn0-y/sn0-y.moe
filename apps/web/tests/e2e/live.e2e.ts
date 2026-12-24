@@ -223,6 +223,10 @@ async function holdLive(page: Page) {
 
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 
+/** Empty when the browser may move the page with its content. */
+const anchor = (page: Page) =>
+	page.evaluate(() => document.documentElement.style.overflowAnchor);
+
 const scrollInstantly = (page: Page, top: number) =>
 	page.evaluate((top) => scrollTo({ top, behavior: "instant" }), top);
 
@@ -270,11 +274,7 @@ test("demos taller than their stills don't move the page (FR-06)", async ({
 	// Then the page may follow its content again.
 	await page.mouse.move(400, 500);
 	await page.mouse.wheel(0, 150);
-	await expect
-		.poll(() =>
-			page.evaluate(() => document.documentElement.style.overflowAnchor),
-		)
-		.toBe("");
+	await expect.poll(() => anchor(page)).toBe("");
 });
 
 test("nothing the visitor does interrupts the change or scrolls the page (FR-06)", async ({
@@ -588,6 +588,7 @@ test("a cancelled or failed change gives back scrolling, input and focus (FR-06)
 	await page.keyboard.press("Escape");
 	await expectFrozen(page);
 	await expect(mode(page)).toBeFocused();
+	expect(await anchor(page)).toBe("");
 	await expectGivenBack(page);
 	await page.unroute("**/live.*.js");
 
@@ -596,6 +597,7 @@ test("a cancelled or failed change gives back scrolling, input and focus (FR-06)
 	await mode(page).click();
 	await expect(page.locator("header").getByText(FAILED)).toBeVisible();
 	await expect(mode(page)).toBeFocused();
+	expect(await anchor(page)).toBe("");
 	await expectGivenBack(page);
 	await page.unroute("**/live.*.js");
 
