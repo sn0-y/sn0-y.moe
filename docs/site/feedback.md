@@ -13,12 +13,24 @@ Reduced motion keeps the pressed inset, weight, selection and focus, with no tra
 
 Proposal only. Shared rules wait for owner approval and the merge of #95 and #96.
 
+## Reference and interpretation
+
+The [owner’s description in #97](https://github.com/sn0-y/snowy-project-portfolio/issues/97#issuecomment-8020859317)
+singles out transitions between menus and the overall feel of DJMAX Respect V.
+In this trial the underline travels between menu links and the Prize draw title
+carries across the page change. No game assets or audio are used.
+
+The other interactions are proposals for this site. A press gets an immediate
+inset, keyboard focus gets an outline and selection moves the marker. In Live,
+folds open and close smoothly. Reversing a choice mid-transition retargets the
+movement so the last input wins.
+
 ## Cost and limits
 
 The sample loads the same two modules in either mode. Run
 `gzip -9nc FILE | wc -c` for each file separately. The switch, keyboard and
-navigation code in `js/feedback.js` costs 1,365 bytes and the existing
-`js/marker.js` costs 451 bytes. Frozen totals **1,816 bytes gzip**.
+navigation code in `js/feedback.js` costs 1,492 bytes and the existing
+`js/marker.js` costs 451 bytes. Frozen totals **1,943 bytes gzip**.
 Live adds **0 bytes of script** for feedback. CSS handles the blend and folds.
 These are sample sizes. The production page must still meet NFR-01 as a whole.
 

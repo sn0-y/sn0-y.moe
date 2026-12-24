@@ -7,7 +7,9 @@ section:not(#work):not(:target), main:has(section:target) #work:not(:target) { d
 article > :last-child, section > .s-button { margin-top: 32px }
 figure { margin: 40px auto 0; max-width: 800px }
 img { width: 100%; height: auto; border-radius: var(--radius-picture) }
-[data-theme$="-dark"] img:first-child, html:not([data-theme$="-dark"]) img:last-child { display: none }
+[data-theme$="-dark"] img:first-child, html[data-theme]:not([data-theme$="-dark"]) img:last-child { display: none }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) img:first-child { display: none } }
+@media (prefers-color-scheme: light) { html:not([data-theme]) img:last-child { display: none } }
 .s-menu__bar { padding-inline: 4px }
 .s-menu .s-controls__in { animation: none }
 .s-menu a { position: relative }

@@ -42,16 +42,29 @@ document.addEventListener('keydown', event => {
 
 // Native activation still owns the click. Enter has no sustained :active
 // state on a link, so show the same inset for the duration of the key.
-function release() {
-  document.querySelector('.pressed')?.classList.remove('pressed');
+const held = new Map();
+function release(key) {
+  const control = held.get(key);
+  if (!control) return;
+  held.delete(key);
+  if (![...held.values()].includes(control)) control.classList.remove('pressed');
+}
+function resetPresses() {
+  for (const control of held.values()) control.classList.remove('pressed');
+  held.clear();
 }
 document.addEventListener('keydown', event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
-  event.target.closest('button, summary, label, a')?.classList.add('pressed');
+  const control = event.target.closest('button, summary, label, a');
+  if (!control || held.get(event.key) === control) return;
+  release(event.key);
+  held.set(event.key, control);
+  control.classList.add('pressed');
 });
-document.addEventListener('keyup', release);
-document.addEventListener('focusout', release);
-window.addEventListener('pagehide', release);
+document.addEventListener('keyup', event => release(event.key));
+document.addEventListener('focusout', resetPresses);
+window.addEventListener('blur', resetPresses);
+window.addEventListener('pagehide', resetPresses);
 
 function locate() {
   for (const link of document.querySelectorAll('nav a')) {
