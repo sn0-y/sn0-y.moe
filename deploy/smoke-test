@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Builds the production image, runs it and checks what nginx answers. Needs Docker and curl.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+docker info >/dev/null || { echo "Docker isn't running."; exit 1; }
+
+image="sn0-y-moe-smoke:$$"
+container=""
+finish() {
+	status=$?
+	if [[ -n $container ]]; then
+		((status == 0)) || docker logs "$container" || true
+		docker rm -f "$container" >/dev/null || true
+	fi
+	docker rmi -f "$image" >/dev/null 2>&1 || true
+}
+trap finish EXIT
+
+docker build -t "$image" .
+container=$(docker run -d -p 127.0.0.1::80 "$image")
+address=$(docker port "$container" 80/tcp)
+
+# expect PATH STATUS [LOCATION]: compares the answer itself, without following a redirect.
+expect() {
+	local got want="$2 ${3:-}"
+	got=$(curl -sS --max-time 5 -o /dev/null -D - "http://$address$1" | tr -d '\r' |
+		awk 'NR == 1 { status = $2 } tolower($1) == "location:" { place = $2 } END { print status " " place }')
+	if [[ $got != "$want" ]]; then
+		echo "FAIL $1: expected '$want', got '$got'"
+		exit 1
+	fi
+	echo "ok $1: $got"
+}
+
+# nginx needs a moment before it accepts connections.
+curl -sS --max-time 5 --retry 20 --retry-delay 1 --retry-all-errors -o /dev/null "http://$address/"
+
+expect / 200
+# The experience list links here without the slash. The redirect must stay relative, or it
+# would send visitors to http:// behind the HTTPS proxy.
+expect /work/floe-modmail 301 /work/floe-modmail/
+expect /work/floe-modmail/ 200

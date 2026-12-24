@@ -57,6 +57,14 @@
         "full"
       ],
       "when_exists": "apps/web/playwright.config.ts"
+    },
+    {
+      "name": "image",
+      "run": "deploy/smoke-test",
+      "gates": [
+        "full"
+      ],
+      "when_exists": "Dockerfile"
     }
   ],
   "ci": {
