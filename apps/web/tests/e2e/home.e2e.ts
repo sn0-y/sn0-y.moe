@@ -665,7 +665,7 @@ test("the race picture follows the theme, and only one is loaded", async ({
 	const light = await race.getAttribute("src");
 	await page.getByRole("switch", { name: "Dark theme" }).click();
 	await expect(race).toHaveCount(1);
-	expect(await race.getAttribute("src")).not.toBe(light);
+	await expect(race).not.toHaveAttribute("src", light ?? "");
 });
 
 test("the first load stays under 200 KB (NFR-01)", async ({ page }) => {
