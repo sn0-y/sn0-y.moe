@@ -3,7 +3,8 @@
 :root{--shrp:100}
 [data-theme^="live"]{--shrp:0}
 *,*::before,*::after{box-sizing:border-box}
-html{background:var(--ground);color:var(--ink);color-scheme:light;-webkit-text-size-adjust:100%}
+/* The gutter keeps the page from moving sideways when the change between modes locks the scrollbar. */
+html{background:var(--ground);color:var(--ink);color-scheme:light;scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
 html[data-theme$="-dark"]{color-scheme:dark}
 @media (prefers-color-scheme:dark){html:not([data-theme]){color-scheme:dark}}
 body{margin:0;font:400 16px/1.55 var(--font-sans)}

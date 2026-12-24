@@ -208,57 +208,320 @@ test("waits longer only while Live is still loading (FR-06)", async ({
 	expect(Date.now() - began).toBeGreaterThanOrEqual(2800);
 });
 
-test("pressing, typing or scrolling finishes a change at once once loaded (FR-06)", async ({
+/** Holds the Live code back until the returned function is called. */
+async function holdLive(page: Page) {
+	let release = () => {};
+	const held = new Promise<void>((done) => {
+		release = done;
+	});
+	await page.route("**/live.*.js", async (route) => {
+		await held;
+		await route.continue();
+	});
+	return () => release();
+}
+
+const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
+
+const scrollInstantly = (page: Page, top: number) =>
+	page.evaluate((top) => scrollTo({ top, behavior: "instant" }), top);
+
+/** Presses the switch where it is. Playwright's own click scrolls the page first. */
+async function pressSwitch(page: Page) {
+	const box = await mode(page).boundingBox();
+	if (!box) throw new Error("The switch has no bounding box");
+	await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+/** Scrolling and presses work again, and nothing of the hold is left. */
+async function expectGivenBack(page: Page) {
+	expect(
+		await page.evaluate(() => document.documentElement.style.overflow),
+	).toBe("");
+	const before = await scrollY(page);
+	await page.mouse.move(400, 500);
+	await page.mouse.wheel(0, 150);
+	await expect.poll(() => scrollY(page)).toBeGreaterThan(before);
+	const theme = page.getByRole("switch", { name: "Dark theme" });
+	const dark = await theme.getAttribute("aria-checked");
+	await theme.click();
+	await expect(theme).not.toHaveAttribute("aria-checked", dark ?? "");
+	await theme.click();
+}
+
+test("nothing the visitor does interrupts the change or scrolls the page (FR-06)", async ({
+	page,
+}) => {
+	test.slow();
+	await page.goto("/");
+	const acts: Record<string, () => Promise<void>> = {
+		"presses the switch": async () => {
+			for (let i = 0; i < 3; i++) await pressSwitch(page);
+		},
+		"presses the page": () => page.mouse.click(400, 500),
+		"uses the wheel": () => page.mouse.wheel(0, 400),
+		"uses the keys": async () => {
+			for (const key of [
+				"Space",
+				"Enter",
+				"Tab",
+				"Escape",
+				"PageDown",
+				"End",
+				"Control+End",
+			]) {
+				await page.keyboard.press(key);
+			}
+		},
+	};
+	let live = false;
+	for (const [name, act] of Object.entries(acts)) {
+		for (const direction of ["on", "off"]) {
+			await test.step(`${name}, turning Live ${direction}`, async () => {
+				await scrollInstantly(page, 600);
+				live = !live;
+				const top = await scrollY(page);
+				await pressSwitch(page);
+				await expect(page.locator("html.s-changing")).toHaveCount(1);
+				const began = Date.now();
+				await act();
+				await page.waitForTimeout(300);
+				await expect(page.locator("html.s-changing")).toHaveCount(1);
+				expect(await scrollY(page)).toBe(top);
+				await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+				expect(Date.now() - began).toBeGreaterThanOrEqual(850);
+				await settled(page);
+				expect(await scrollY(page)).toBe(top);
+				await expect(mode(page)).toHaveAttribute("aria-checked", String(live));
+				await expect(mode(page)).toBeFocused();
+				await expectGivenBack(page);
+			});
+		}
+	}
+});
+
+test("a scroll already on its way stops when the change starts (FR-06)", async ({
 	page,
 }) => {
 	await page.goto("/");
-	const finishEarly = async (
-		start: () => Promise<void>,
-		act: () => Promise<void>,
-		expectedLive: boolean,
-	) => {
-		await start();
-		await expect(page.locator("html.s-changing")).toHaveCount(1);
-		const began = Date.now();
-		await act();
-		await settled(page);
-		expect(Date.now() - began).toBeLessThan(700);
-		await expect(mode(page)).toHaveAttribute(
-			"aria-checked",
-			String(expectedLive),
-		);
-	};
+	const [top, later] = await page.evaluate(async () => {
+		const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+		scrollTo({ top: 3000, behavior: "smooth" });
+		await wait(150);
+		document.querySelector<HTMLElement>(".s-switch")?.click();
+		// The browser still reports the last step of the scroll it dropped.
+		await wait(50);
+		const top = scrollY;
+		await wait(500);
+		return [top, scrollY];
+	});
+	expect(top).toBeGreaterThan(0);
+	expect(later).toBe(top);
+	await settled(page);
+	expect(await scrollY(page)).toBe(top);
+});
 
-	await finishEarly(
-		() => mode(page).click(),
-		() => page.locator("#work").dispatchEvent("pointerdown"),
-		true,
-	);
-	await finishEarly(
-		() => mode(page).click(),
-		() => page.keyboard.press("Shift"),
-		false,
-	);
-	await finishEarly(
-		() => mode(page).click(),
-		() => page.mouse.wheel(0, 120),
-		true,
-	);
-	await finishEarly(
-		() => mode(page).click(),
-		() => page.locator("#work").dispatchEvent("pointerdown"),
-		false,
-	);
-	await finishEarly(
-		() => mode(page).click(),
-		() => page.keyboard.press("Shift"),
-		true,
-	);
-	await finishEarly(
-		() => mode(page).click(),
-		() => page.mouse.wheel(0, 120),
-		false,
-	);
+test("a swipe doesn't scroll the page during the change, and does after it (FR-06)", async ({
+	browser,
+	baseURL,
+}) => {
+	const context = await browser.newContext({
+		baseURL,
+		hasTouch: true,
+		viewport: { width: 1024, height: 768 },
+	});
+	const page = await context.newPage();
+	const cdp = await context.newCDPSession(page);
+	const swipe = async () => {
+		const at = (y: number) => [{ x: 400, y }];
+		await cdp.send("Input.dispatchTouchEvent", {
+			type: "touchStart",
+			touchPoints: at(600),
+		});
+		for (let y = 560; y >= 300; y -= 40) {
+			await cdp.send("Input.dispatchTouchEvent", {
+				type: "touchMove",
+				touchPoints: at(y),
+			});
+		}
+		await cdp.send("Input.dispatchTouchEvent", {
+			type: "touchEnd",
+			touchPoints: [],
+		});
+	};
+	await page.goto("/");
+	for (const on of [true, false]) {
+		await scrollInstantly(page, 600);
+		const top = await scrollY(page);
+		const box = await mode(page).boundingBox();
+		if (!box) throw new Error("The switch has no bounding box");
+		await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+		await expect(page.locator("html.s-changing")).toHaveCount(1);
+		await swipe();
+		await expect(page.locator("html.s-changing")).toHaveCount(1);
+		await settled(page);
+		expect(await scrollY(page)).toBe(top);
+		await expect(mode(page)).toHaveAttribute("aria-checked", String(on));
+		await swipe();
+		await expect.poll(() => scrollY(page)).toBeGreaterThan(top);
+		// Let the page come to rest: a tap on a gliding page only stops it.
+		let last = -1;
+		await expect
+			.poll(async () => {
+				const still = last === (await scrollY(page));
+				last = await scrollY(page);
+				return still;
+			})
+			.toBe(true);
+	}
+	await context.close();
+});
+
+test("nothing moves sideways when the scrollbar is locked (FR-06)", async ({
+	playwright,
+	baseURL,
+}) => {
+	// Headless Chromium hides scrollbars unless told otherwise.
+	const browser = await playwright.chromium.launch({
+		ignoreDefaultArgs: ["--hide-scrollbars"],
+	});
+	try {
+		const page = await browser.newPage({ baseURL });
+		await page.goto("/");
+		const measure = () =>
+			page.evaluate(() => ({
+				bar: innerWidth - document.documentElement.clientWidth,
+				lefts: [".s-switch", "h1", "#work"].map(
+					(name) => document.querySelector(name)?.getBoundingClientRect().left,
+				),
+			}));
+		const before = await measure();
+		expect(before.bar).toBeGreaterThan(0);
+		for (const _ of ["on", "off"]) {
+			await mode(page).click();
+			await expect(page.locator("html.s-changing")).toHaveCount(1);
+			expect(
+				await page.evaluate(
+					() => getComputedStyle(document.documentElement).overflowY,
+				),
+			).toBe("hidden");
+			expect((await measure()).lefts).toEqual(before.lefts);
+			await settled(page);
+			expect(await measure()).toEqual(before);
+		}
+	} finally {
+		await browser.close();
+	}
+});
+
+test("the page is held while Live loads, but browser shortcuts still work (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await scrollInstantly(page, 600);
+	const release = await holdLive(page);
+	const top = await scrollY(page);
+	await pressSwitch(page);
+	await expect(status(page)).toHaveCount(1);
+	await page.mouse.wheel(0, 400);
+	await page.keyboard.press("End");
+	await page.waitForTimeout(300);
+	expect(await scrollY(page)).toBe(top);
+	const blocked = await page.evaluate(() => {
+		const press = (key: string, more: KeyboardEventInit = {}) =>
+			!(document.activeElement ?? document.body).dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key,
+					bubbles: true,
+					cancelable: true,
+					...more,
+				}),
+			);
+		return {
+			reload: press("r", { ctrlKey: true }),
+			macReload: press("r", { metaKey: true }),
+			back: press("ArrowLeft", { altKey: true }),
+			f5: press("F5"),
+			volume: press("AudioVolumeUp"),
+			tab: press("Tab"),
+			letter: press("r"),
+			space: press(" "),
+		};
+	});
+	expect(blocked).toEqual({
+		reload: false,
+		macReload: false,
+		back: false,
+		f5: false,
+		volume: false,
+		tab: false,
+		letter: true,
+		space: true,
+	});
+	release();
+	await expect(mode(page)).toBeChecked();
+	await settled(page);
+	await expectGivenBack(page);
+});
+
+test("a cancelled or failed change gives back scrolling, input and focus (FR-06)", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await holdLive(page);
+	await mode(page).click();
+	await expect(status(page)).toHaveCount(1);
+	await page.keyboard.press("Escape");
+	await expectFrozen(page);
+	await expect(mode(page)).toBeFocused();
+	await expectGivenBack(page);
+	await page.unroute("**/live.*.js");
+
+	await page.route("**/live.*.js", (route) => route.abort());
+	await page.reload();
+	await mode(page).click();
+	await expect(page.locator("header").getByText(FAILED)).toBeVisible();
+	await expect(mode(page)).toBeFocused();
+	await expectGivenBack(page);
+	await page.unroute("**/live.*.js");
+
+	// Live loads, but breaks as the page changes.
+	await page.addInitScript(() => {
+		const { observe } = IntersectionObserver.prototype;
+		IntersectionObserver.prototype.observe = function (target) {
+			if (target.matches("[data-demo]")) throw new Error("Broken on purpose");
+			observe.call(this, target);
+		};
+	});
+	await page.reload();
+	await mode(page).click();
+	await expect(page.locator("header").getByText(FAILED)).toBeVisible();
+	await expectFrozen(page);
+	await expect(mode(page)).toBeFocused();
+	await expectGivenBack(page);
+});
+
+test("with reduced motion the change is immediate and holds nothing (FR-06, NFR-03)", async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	const release = await holdLive(page);
+	await mode(page).click();
+	await expect(status(page)).toHaveCount(1);
+	await page.mouse.move(400, 500);
+	await page.mouse.wheel(0, 300);
+	await expect.poll(() => scrollY(page)).toBeGreaterThan(0);
+	release();
+	await expect(mode(page)).toBeChecked();
+	await expectGivenBack(page);
+	const changed = await page.evaluate(() => {
+		document.querySelector<HTMLElement>(".s-switch")?.click();
+		return document.documentElement.dataset.theme;
+	});
+	expect(changed).toBe("frozen");
+	await expect(page.locator("html.s-changing, .s-seam")).toHaveCount(0);
+	await expectGivenBack(page);
 });
 
 test("pressing Escape while Live is loading stays Frozen (FR-06)", async ({
@@ -295,33 +558,23 @@ test("pressing Escape while Live is loading stays Frozen (FR-06)", async ({
 	await expect(demo(page, "leak")).toBeVisible();
 });
 
-test("pressing the switch several times quickly matches the switch with no demo running (FR-06)", async ({
+test("pressing the switch several times quickly changes the mode once (FR-06)", async ({
 	page,
 }) => {
 	await page.goto("/");
-	// Even number of presses: settles on Frozen with nothing left running.
-	await mode(page).click();
+	for (let i = 0; i < 4; i++) await pressSwitch(page);
 	await expect(page.locator("html.s-changing")).toHaveCount(1);
-	for (let i = 0; i < 3; i++) {
-		await mode(page).click();
-		await page.waitForTimeout(40);
-	}
-	await settled(page);
-	await expectFrozen(page);
-	await expect(page.locator('[id^="glass-"]')).toHaveCount(0);
-	await expect(slot(page, "leak").getByRole("button")).toHaveCount(0);
-
-	// Odd number of presses: settles on Live.
-	await mode(page).click();
-	await expect(page.locator("html.s-changing")).toHaveCount(1);
-	for (let i = 0; i < 2; i++) {
-		await mode(page).click();
-		await page.waitForTimeout(120);
-	}
 	await settled(page);
 	await expect(mode(page)).toBeChecked();
 	expect(await themeOf(page)).toBe("live");
 	await expect(page.locator(".s-ice canvas")).toHaveCount(1);
+
+	for (let i = 0; i < 3; i++) await pressSwitch(page);
+	await expect(page.locator("html.s-changing")).toHaveCount(1);
+	await settled(page);
+	await expectFrozen(page);
+	await expect(page.locator('[id^="glass-"]')).toHaveCount(0);
+	await expect(slot(page, "leak").getByRole("button")).toHaveCount(0);
 });
 
 test("saved Live opens in Live colours from first paint with no loading screen (FR-06)", async ({

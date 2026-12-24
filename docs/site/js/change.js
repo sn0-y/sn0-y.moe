@@ -2,7 +2,7 @@
 // spreads behind a soft gradient edge, from the control that was used.
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-const EARLY = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+const INPUT = ['pointerdown', 'mousedown', 'click', 'auxclick', 'keydown', 'wheel', 'touchmove'];
 
 /** Ends the turning after a whole turn, with enough of one left to go with the change. */
 function lastTurn(svg) {
@@ -29,11 +29,33 @@ function turnEmblem() {
   return { over: true, settle: () => wait(820).then(() => { screen.dataset.done = ''; }), stop: () => screen.remove() };
 }
 
+/** Holds the page still and drops what the visitor does. Browser shortcuts and zooming get through. */
+function hold(isLoading) {
+  const drop = (e) => {
+    if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || /^(F\d|Audio|Browser|Launch|Media)/.test(e.key) || (isLoading() && ['Escape', 'Tab'].includes(e.key)))) return;
+    if ((e.type === 'wheel' && e.ctrlKey) || e.touches?.length > 1) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const listening = { capture: true, passive: false };
+  INPUT.forEach((name) => addEventListener(name, drop, listening));
+  root.style.overflow = 'hidden';
+  scrollTo({ top: scrollY, behavior: 'instant' }); // Stops a smooth scroll on its way.
+  return () => { INPUT.forEach((name) => removeEventListener(name, drop, listening)); root.style.overflow = ''; };
+}
+
 /**
  * `load` is what has to arrive first, and `apply` changes the page. `from` is the control that was used.
  * Rejects if `load` does, or with "cancelled" when the visitor presses Escape while it loads.
+ * Once loaded it plays to the end. With reduced motion it is immediate and holds nothing.
  */
 export async function change({ from, load, apply }) {
+  let loading = Boolean(load);
+  const release = calm.matches ? () => {} : hold(() => loading);
+  try { await play({ from, load: load?.then((loaded) => { loading = false; return loaded; }), apply }); } finally { release(); }
+}
+
+async function play({ from, load, apply }) {
   const status = document.createElement('p'), behind = [...document.querySelectorAll('body > *')], focus = document.activeElement;
   const emblem = turnEmblem();
   let escape, loaded;
@@ -62,14 +84,9 @@ export async function change({ from, load, apply }) {
   root.classList.add('is-changing');
   let error;
   const moving = document.startViewTransition(() => { try { apply(loaded); } catch (e) { error = e; } document.body.append(seam); });
-  // Nobody waits for it: a press, a key or a scroll finishes it.
-  let early = false;
-  const finish = (e) => { if (e.repeat) return; early = true; moving.skipTransition(); };
-  EARLY.forEach((name) => document.addEventListener(name, finish, { capture: true, passive: true }));
   emblem.settle();
   await moving.finished;
-  EARLY.forEach((name) => document.removeEventListener(name, finish, { capture: true }));
   seam.remove(); root.classList.remove('is-changing'); ['--from-x', '--from-y', '--reach', '--grow'].forEach((name) => root.style.removeProperty(name));
-  emblem.stop(early);
+  emblem.stop(Boolean(error));
   if (error) throw error;
 }
