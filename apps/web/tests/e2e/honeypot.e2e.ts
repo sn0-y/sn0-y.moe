@@ -177,7 +177,8 @@ test("it works by keyboard, and with reduced motion nothing moves (NFR-02, NFR-0
 	await expect(chip(page, "# do-not-post-here")).toBeFocused();
 });
 
-for (const width of [320, 390]) {
+for (const width of [320, 390, 768, 1440]) {
+	const side = width < 760 ? 112 : 132;
 	for (const path of ["/", "/work/honeypot/"]) {
 		test(`it fits a ${width}px screen on ${path}`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 844 });
@@ -189,9 +190,9 @@ for (const width of [320, 390]) {
 			}
 			// Its styles have to come along with Live on a page that only has the picture.
 			const squares = await slot(page).locator(SQUARES).last().boundingBox();
-			expect(squares?.width).toBe(112);
-			expect(squares?.height).toBe(112);
-			expect((squares?.x ?? 0) + 112).toBeLessThanOrEqual(width);
+			expect(squares?.width).toBe(side);
+			expect(squares?.height).toBe(side);
+			expect((squares?.x ?? 0) + side).toBeLessThanOrEqual(width);
 			expect(
 				await page.evaluate(
 					() =>
