@@ -1,5 +1,23 @@
 # Portfolio prototype
 
+## Current preview
+
+Run this from the repository root in a prepared worktree.
+
+    .agents/bin/workspace exec bun docs/site/preview.mjs
+
+Open [the homepage](http://127.0.0.1:8197/) or [Prize draw](http://127.0.0.1:8197/work/prize-draw/).
+Pass a different port as the final argument if needed. The previous /site/ links
+redirect to these routes.
+
+The preview builds the local Astro site into the ignored `docs/site/dist/` directory.
+It adds the [feedback trial](feedback.md) to each HTML response on localhost.
+The homepage, project sheets, demos, navigation and assets all come from the same
+source as the deployed site. Restart after changing the site. Reload for changes
+to `feedback.css` or `js/feedback.js`. The trial stays out of production builds.
+
+## Original hand-written reference
+
 **Revision 7, proposed in #70.** The [design system](../design-system/README.md) pairs the masthead with a six-axis drawing around the original emblem. The Work link starts at the introduction. The numbered index and section rules carry through to the Prize draw sheet. The layout loads `components/editorial.css` after the base bundle.
 
 The owner approved version 6 and the two menu bars on 22 December 2026, then the movement, Prize draw and the depth under the page on 23 December (#53). That [baseline](https://github.com/sn0-y/snowy-project-portfolio/tree/bd5ebca/docs/site) remains available for comparison. The Astro site implements the reviewed design in TypeScript under [ADR-004](../decisions/ADR-004-typescript-preact-demos.md). See #71, #72 and #73.

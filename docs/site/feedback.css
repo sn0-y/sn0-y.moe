@@ -1,0 +1,50 @@
+/* Keep the original glass and its Live lens. The indicator sits inside the bar. */
+.s-menu__bar:has(nav) { position: relative }
+.s-menu__bar > .s-marker { top: auto; bottom: 8px; border-radius: 2px }
+.s-switch, .s-theme { background: transparent }
+.s-theme svg, .s-menu .s-theme[aria-checked=true] svg:first-child { color: var(--ink) }
+.s-picker__names label { min-width: 44px }
+.s-fold[open] summary h3 { color: var(--link) }
+:is(.s-picker__names label, .s-fold summary, .s-menu a, .s-menu button, .s-button, .s-link) {
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  :is(.s-picker__names label, .s-fold summary, .s-menu button, .s-menu nav a):hover {
+    background-color: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  .s-picker__names label:hover .choice, .s-fold summary:hover h3 { color: var(--link) }
+}
+:is(.s-picker__names label, .s-fold summary, .s-menu a, .s-menu button, .s-button, .s-link):is(:active, .pressed) {
+  box-shadow: inset 0 0 0 2px currentColor;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Scaling a label changes the text bounds while the marker measures them. */
+  :is(.s-fold summary, .s-menu a, .s-menu button, .s-button):is(:active, .pressed) { transform: scale(.975) }
+  [data-theme^="live"] :is(.s-fold summary, .s-menu a, .s-menu button, .s-button) {
+    transition: transform 180ms cubic-bezier(.2,1.35,.4,1);
+  }
+  .s-menu__bar > .s-marker { transition: transform 320ms cubic-bezier(.17,.85,.24,1) }
+  [data-theme^="live"] .part:target > .s-rule::after {
+    transform-origin: left;
+    animation: rule-in 320ms cubic-bezier(.17,.85,.24,1);
+  }
+  @keyframes rule-in { from { transform: scaleX(.1) } }
+  .s-picker__names .s-marker[data-move] { transition: transform 240ms cubic-bezier(.18,.85,.25,1) }
+  /* The site already blends panels and makes the outgoing one inert. */
+  [data-theme^="live"] .s-index .s-picker__panel:not([data-leaving]) {
+    transition: translate 240ms cubic-bezier(.16,.86,.28,1);
+    @starting-style { translate: 0 10px }
+  }
+  [data-theme^="live"] .steps .steps__texts .steps__text { transition-duration: 140ms, 0s }
+  [data-theme^="live"] .s-fold::details-content { transition-duration: 220ms }
+  html:not(.s-changing)::view-transition-group(*) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(.2,.8,.22,1);
+  }
+  html:not(.s-changing)::view-transition-old(root),
+  html:not(.s-changing)::view-transition-new(root) { animation-duration: 180ms }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme^="live"] .s-fold::details-content { transition: none }
+}
