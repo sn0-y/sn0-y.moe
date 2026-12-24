@@ -328,6 +328,26 @@ test("pressing the emblem while it still drifts turns Live on, and the opening d
 	expect(draws.every((draw) => draw.transform === "")).toBe(true);
 });
 
+test("a lean too small to show is dropped, and doesn't come back when the mode changes (FR-02)", async ({
+	page,
+}) => {
+	const watched = await watch(page);
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.goto("/");
+	await rested(page, watched);
+	// 3 pixels from the middle is 0.08 degrees, which counts as straight.
+	await page.mouse.move(643, 360);
+	const before = await rested(page, watched);
+	expect(await transform(page)).toBe("");
+	await mode(page).focus();
+	await page.keyboard.press("Space");
+	await expect(mode(page)).toBeChecked();
+	await expect(page.locator("html:not(.s-changing)")).toHaveCount(1);
+	await rested(page, watched);
+	const draws = (await watched()).draws.slice(before);
+	expect(draws.filter((draw) => draw.transform !== "")).toEqual([]);
+});
+
 for (const scheme of ["light", "dark"] as const) {
 	for (const width of [390, 768, 1440]) {
 		test(`with reduced motion the emblem is whole and still at ${width}px, ${scheme} (NFR-03)`, async ({
