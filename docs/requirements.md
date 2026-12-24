@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026, and the change plays to the end (#95: FR-06, NFR-06) changed on 24 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -51,8 +51,9 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHEN a visitor turns the switch on THE SYSTEM SHALL turn the emblem and spread Live over the page behind a soft gradient edge, starting from the control the visitor used (or the emblem for Break the ice), and replace every still with its demo.
 - WHEN a visitor turns the switch off THE SYSTEM SHALL do the same in the other direction, stop every demo and bring the stills back.
 - THE SYSTEM SHALL finish either change in one turn of the emblem, about 1.3 seconds, and take longer only while Live is still loading.
-- WHEN a visitor presses, types or scrolls during the change and nothing is still loading THE SYSTEM SHALL finish it at once.
-- WHEN a visitor presses Escape while Live is loading THE SYSTEM SHALL stay Frozen.
+- WHILE the change is playing THE SYSTEM SHALL play it to the end, ignore presses, taps, keys, the wheel and swipes, and keep the page at its scroll position without a jump sideways. It SHALL never block the shortcuts of the browser or the system.
+- WHEN the change ends, fails or is cancelled THE SYSTEM SHALL give back scrolling, input and focus.
+- WHEN a visitor presses Escape while Live is loading THE SYSTEM SHALL stay Frozen. Once Live has loaded, nothing interrupts the change.
 - THE SYSTEM SHALL remember the choice for later visits.
 - WHEN a page opens with Live as the remembered choice THE SYSTEM SHALL show it in Live's colours from the start, without a loading screen, and replace each still when its demo is ready.
 - IF Live fails to load THEN THE SYSTEM SHALL stay Frozen or return to it, keep the stills and say what to do.
@@ -123,7 +124,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - NFR-03 Motion: WHILE the device asks for reduced motion THE SYSTEM SHALL keep the switch and demos usable without moving transitions, change modes and pages at once, and keep the emblem and the scenes still.
 - NFR-04 Privacy: THE SYSTEM SHALL set no tracking cookies and load no third-party scripts.
 - NFR-05 Sharing: THE SYSTEM SHALL give every page a title, a description and a link preview image.
-- NFR-06 Smoothness: THE SYSTEM SHALL never delay, block or take over scrolling. Movement SHALL cause no main-thread task over 50 ms while the visitor scrolls, measured in Chromium with the CPU slowed 4 times. THE SYSTEM SHALL draw nothing for movement that is off screen, at rest or in a hidden tab.
+- NFR-06 Smoothness: THE SYSTEM SHALL never delay, block or take over scrolling, except while the mode changes (FR-06). Movement SHALL cause no main-thread task over 50 ms while the visitor scrolls, measured in Chromium with the CPU slowed 4 times. THE SYSTEM SHALL draw nothing for movement that is off screen, at rest or in a hidden tab.
 
 ## Out of scope (v1)
 - Blog, CMS, contact form, accounts, analytics dashboard, Arabic version, a photo of the owner
@@ -161,5 +162,6 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: Is the new look approved? → A: The movement and the Prize draw page, yes: "exactly how I envisioned it" (23 Dec 2026).
 - Q: May the background below the first screen stay one colour? → A: No, that feels static. The page gets deeper, with sheets of ice under it, as in the approved prototype (23 Dec 2026).
 - Q: What should the first-screen button do? → A: "Break the ice" replaces "See the work". It activates Live through the emblem without scrolling; Work stays in the navigation (23 Dec 2026).
+- Q: May a visitor cut the change between Frozen and Live short? → A: No. It plays to the end and the page doesn't scroll until then. Escape cancels only while Live is still loading (24 Dec 2026).
 
 Open questions are on the Intake issue.
