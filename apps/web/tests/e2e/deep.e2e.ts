@@ -145,20 +145,26 @@ test("in Live each sheet passes at its own speed, and CSS does it (FR-16)", asyn
 	expect(speeds.length).toBeGreaterThan(1);
 	expect(new Set(speeds).size).toBeGreaterThan(1);
 
-	// The script works out the same places as CSS, so the pointer meets each sheet where it is.
-	const places = await sheets(page).evaluateAll((all) => {
-		const start = document.querySelector(".deep") as HTMLElement;
-		return (all as HTMLElement[]).map((el) => ({
-			y: start.offsetTop + el.offsetTop + el.offsetHeight / 2,
-			height: el.offsetHeight,
-			depth: Number(el.style.getPropertyValue("--d")),
-		}));
-	});
-	const view = await page.evaluate(() => innerHeight);
-	places.forEach((place, i) => {
-		const off = Math.abs(worked(place, 1500, view) - Number(after[i]));
-		expect(off).toBeLessThan(1);
-	});
+	// The script works out the same places as CSS, so the pointer meets each sheet where it is. The page still grows when
+	// a demo arrives, and CSS follows a frame later: read both at once, and again if it grew just then.
+	await expect(async () => {
+		const places = await sheets(page).evaluateAll((all) => {
+			const start = document.querySelector(".deep") as HTMLElement;
+			return (all as HTMLElement[]).map((el) => ({
+				y: start.offsetTop + el.offsetTop + el.offsetHeight / 2,
+				height: el.offsetHeight,
+				depth: Number(el.style.getPropertyValue("--d")),
+				down: Number.parseFloat(
+					getComputedStyle(el).translate.split(" ")[1] ?? "0",
+				),
+			}));
+		});
+		const view = await page.evaluate(() => innerHeight);
+		for (const place of places) {
+			const off = Math.abs(worked(place, 1500, view) - place.down);
+			expect(off).toBeLessThan(1);
+		}
+	}).toPass({ timeout: 5000 });
 });
 
 test("in Live the sheets near the pointer give way, then nothing moves (FR-16, NFR-06)", async ({
