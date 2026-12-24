@@ -251,6 +251,32 @@ async function expectGivenBack(page: Page) {
 	await settled(page);
 }
 
+// With reduced motion Chromium follows the content too, as Firefox does in every change.
+test("demos taller than their stills don't move the page (FR-06)", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	await scrollInstantly(page, 1500);
+	const top = await scrollY(page);
+	for (const live of ["true", "false"]) {
+		await pressSwitch(page);
+		await expect(mode(page)).toHaveAttribute("aria-checked", live);
+		// Some demos are drawn just after the change.
+		await page.waitForTimeout(500);
+		expect(await scrollY(page)).toBe(top);
+	}
+	// Then the page may follow its content again.
+	await page.mouse.move(400, 500);
+	await page.mouse.wheel(0, 150);
+	await expect
+		.poll(() =>
+			page.evaluate(() => document.documentElement.style.overflowAnchor),
+		)
+		.toBe("");
+});
+
 test("nothing the visitor does interrupts the change or scrolls the page (FR-06)", async ({
 	page,
 }) => {
