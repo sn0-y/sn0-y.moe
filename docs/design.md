@@ -180,7 +180,7 @@ steps stack. For Playtest access the steps are three versions to compare, so not
 | --- | --- |
 | Header | Two bars on every page: navigation on the left, the two switches on the right. Below 768px the switches are behind `<button aria-expanded>`, which opens them over the navigation. Escape, a press outside or a second press closes them. A script reveals the right bar, so it is absent without JavaScript |
 | Mode switch | `<button role="switch" aria-checked>` in the right bar. It does nothing during a change |
-| Theme switch | The same, for light and dark. Follows the device until used |
+| Theme switch | The same, for light and dark. Follows the device until used. The new theme spreads from it, see [Movement](#movement) |
 | Theme | `data-theme` on `<html>`: `frozen`, `frozen-dark`, `live`, `live-dark` |
 | Saved choices | `localStorage["mode"]` = `frozen` or `live`; `localStorage["theme"]` = `light` or `dark`. If storage is blocked, the page starts Frozen and follows the device. `live` is saved once Live has loaded. If a load fails, the choice is kept, but until the visitor goes Live again no page in this tab tries on its own (`sessionStorage["live-failed"]`). The script in the page's head sets the colours of the saved mode before anything is drawn |
 | Go live | The switch, the emblem, "Break the ice" on the first screen and the link under a still all turn Live on. "Break the ice" is shown only in Frozen when JavaScript is available, starts the change from the emblem without scrolling, hides in Live, returns on Freeze, and moves focus to the visible mode switch (or the controls opener on narrow screens) when it hides. From the link under a still, focus moves to that project's demo, because the link goes away |
@@ -198,7 +198,8 @@ Live module. The rules for what may move are in the [design system](design-syste
 | Movement | How |
 | --- | --- |
 | Change of mode | `document.startViewTransition` around the change of theme and the start or stop of Live. The new page is cut to a circle that grows from the control that was pressed, and a ring of light hides the cut. Both follow one CSS property registered with `@property`. The emblem turns above it, and Live's ice is drawn before the change starts |
-| Nothing interrupts it | From the press until the end, `scripts/change.ts` holds the page: listeners on `window` drop presses, taps, keys, the wheel and swipes, and the root gets `overflow: hidden`. Where a scrollbar takes space, `scripts/site.ts` sets `scrollbar-gutter: stable` as soon as there is one, so nothing moves sideways when it goes away (Safari before 18.2 lacks it). Set only during the change, it would alter `vw` and move everything by a pixel. Key combinations with Ctrl, Alt or Meta, function and media keys, and zooming always get through. While Live loads, so do Escape, Tab and whatever is done to the Cancel button, the one control that isn't `inert`. One `finally` lets go, however the change ends. A press or a key still held then does nothing until it is pressed again |
+| Change of theme | The same `change()` with `theme: true`: shorter, with a narrower ring, no emblem and nothing to load. It only sets `data-theme`, so Live and every demo keep running. A change of the device's theme, or a page restored by the back button, sets it at once |
+| Nothing interrupts either | From the press until the end, `scripts/change.ts` holds the page: listeners on `window` drop presses, taps, keys, the wheel and swipes, and the root gets `overflow: hidden`. Where a scrollbar takes space, `scripts/site.ts` sets `scrollbar-gutter: stable` as soon as there is one, so nothing moves sideways when it goes away (Safari before 18.2 lacks it). Set only during the change, it would alter `vw` and move everything by a pixel. Key combinations with Ctrl, Alt or Meta, function and media keys, and zooming always get through. While Live loads, so do Escape, Tab and whatever is done to the Cancel button, the one control that isn't `inert`. One `finally` lets go, however the change ends. A press or a key still held then does nothing until it is pressed again |
 | Emblem in Frozen | CSS moves the glint. A script drifts and leans the whole emblem with `transform`, and closes up the pieces Live leaves apart. It listens passively, runs only while something moves and the emblem is on screen, and hands over to `live/first-screen` in Live |
 | Between pages | `@view-transition { navigation: auto }` in a `<style>` in the head, with a `view-transition-name` for each project, on its chosen name on the home page, its title and the link to it as the next project. Only the same project's title is carried across. A change of mode leaves the names out. It is not in the stylesheet: Chrome can decide before a linked one has loaded, and then changes the page at once. No script |
 | Under the page | SVG sheets in the page, eight on the home page and five on a project page. In Live, `animation-timeline: view()` moves them with the scrolling and `live/deep.ts` lets them give way to the pointer |
@@ -207,10 +208,11 @@ Live module. The rules for what may move are in the [design system](design-syste
 - **Reduced motion.** `startViewTransition` isn't called, the page isn't held, and the `@view-transition` rule sits inside
   `prefers-reduced-motion: no-preference`. The rule that stops every other animation doesn't reach the
   `::view-transition` layers: a trial on 22 December 2026 showed them still moving.
-- **Browsers.** On that date the change of mode works from Chrome 111, Safari 18 and Firefox 144, and blending between pages
+- **Browsers.** On that date the change of mode, and with it the change of theme, works from Chrome 111, Safari 18 and Firefox 144, and blending between pages
   from Chrome 126 and Safari 18.2. In others the page changes at once.
 - **Cost.** A gradient mask was tried first and stuttered with the CPU slowed 4 times, so the edge is a ring that is
-  only scaled. The numbers are on #53.
+  only scaled. The numbers are on #53. Where the edge starts and how far it goes are set in a
+  stylesheet on `::view-transition`, not on the root, where the whole page would be styled again twice (#96).
 
 ## Visual direction
 
