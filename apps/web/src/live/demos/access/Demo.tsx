@@ -45,7 +45,7 @@ export function Demo({ live }: DemoProps) {
 							{live ? (
 								<>
 									<button
-										class={styles.name}
+										class={`s-press ${styles.name}`}
 										type="button"
 										aria-pressed={i === me}
 										onClick={() => setState((now) => pick(now, i))}

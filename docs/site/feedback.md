@@ -12,7 +12,7 @@ The original mode switch, glass bars, demos and project scene still run.
 With reduced motion, the indicators, press inset and focus outline update
 immediately. The old trial link redirects to Work.
 
-Proposal only. Shared rules wait for owner approval and the merge of #95 and #96.
+Approved by the owner on 24 December 2026. The rules are in the [design system](../design-system/README.md#motion). #102 and #103 build the rest on the site.
 
 ## Reference and interpretation
 

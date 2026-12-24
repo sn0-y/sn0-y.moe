@@ -787,3 +787,85 @@ for (const width of [320, 390, 768, 1440]) {
 		}
 	});
 }
+
+for (const mode of ["frozen", "live"]) {
+	test(`in ${mode}, a press at the very edge of a control still counts (FR-16)`, async ({
+		page,
+	}) => {
+		await page.addInitScript((m) => localStorage.setItem("mode", m), mode);
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto("/");
+		await expect(page.locator("html")).toHaveAttribute(
+			"data-theme",
+			new RegExp(`^${mode}`),
+		);
+		const fold = page.locator("#experience .s-fold").nth(1);
+		const row = fold.locator("summary");
+		const chip = page.locator("#experience .s-chip").first();
+		const hold = async (control: typeof row, x: number) => {
+			await control.scrollIntoViewIfNeeded();
+			// In Live a fold above may still be opening or closing, which moves this one.
+			await page.evaluate(() =>
+				Promise.allSettled(
+					document
+						.getAnimations()
+						.filter((move) => move instanceof CSSTransition)
+						.map((move) => move.finished),
+				),
+			);
+			await control.scrollIntoViewIfNeeded();
+			const box = await control.boundingBox();
+			if (!box) throw new Error("Nothing to press");
+			await page.mouse.move(
+				x < 0 ? box.x + box.width + x : box.x + x,
+				box.y + box.height / 2,
+			);
+			await page.mouse.down();
+			// As long as a real press, so the control has its pressed size.
+			await page.waitForTimeout(80);
+			await page.mouse.up();
+		};
+		// The left end, then the plus.
+		await hold(row, 2);
+		await expect(fold).toHaveAttribute("open", "");
+		await hold(row, -10);
+		await expect(fold).not.toHaveAttribute("open");
+
+		await chip.evaluate((el) => {
+			el.closest("details")?.setAttribute("open", "");
+			el.addEventListener("click", (event) => {
+				event.preventDefault();
+				el.setAttribute("data-clicked", "");
+			});
+		});
+		await hold(chip, 1);
+		await expect(chip).toHaveAttribute("data-clicked", "");
+	});
+}
+
+test("a press that ends on the next menu link opens neither (FR-16)", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	const nav = page.getByRole("navigation", { name: "Main" });
+	const work = await nav.getByRole("link", { name: "Work" }).boundingBox();
+	const next = await nav
+		.getByRole("link", { name: "Experience" })
+		.boundingBox();
+	if (!work || !next) throw new Error("No menu links");
+	const y = work.y + work.height / 2;
+	await page.mouse.move(work.x + work.width - 1, y);
+	await page.mouse.down();
+	await page.mouse.move(next.x + 1.5, y);
+	// What a release here would land on.
+	expect(
+		await page.evaluate(
+			([x, y]) =>
+				document.elementFromPoint(x as number, y as number)?.textContent,
+			[next.x + 1.5, y],
+		),
+	).toBe("Experience");
+	await page.mouse.up();
+	expect(new URL(page.url()).hash).toBe("");
+});

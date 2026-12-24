@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026, and the change plays to the end (#95: FR-06, NFR-06) and the theme changes the same way (#96: FR-02, FR-10, NFR-03, NFR-06) changed on 24 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026, and the change plays to the end (#95: FR-06, NFR-06) and the theme changes the same way (#96: FR-02, FR-10, NFR-03, NFR-06) and controls answer every press (#97: FR-02, FR-16) changed on 24 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -21,7 +21,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 
 ### FR-02 Frozen by default
 - WHILE the switch is off THE SYSTEM SHALL request no demo or framework JavaScript.
-- WHILE the switch is off THE SYSTEM SHALL move only the emblem, the change to another mode, theme or page, and small answers to what the visitor does, such as the marker sliding to the chosen project.
+- WHILE the switch is off THE SYSTEM SHALL move only the emblem, the change to another mode, theme or page, and small answers to what the visitor does: a control showing that it is pressed, the marker sliding to the chosen project or step, and the line in the menu sliding to the current link.
 - WHEN the first screen opens THE SYSTEM SHALL move the emblem for at most 5 seconds, then let it rest.
 - WHEN the pointer or a finger moves over the first screen, or the page scrolls while the emblem is in view, THE SYSTEM SHALL let the emblem answer, then rest again.
 - IF JavaScript is unavailable THEN THE SYSTEM SHALL still show all text, images and links, let visitors choose projects and open roles, and hide both switches.
@@ -99,11 +99,15 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - THE SYSTEM SHALL show no address, host name, port number or which client runs where.
 
 ### FR-16 Movement below the first screen
-- WHEN a visitor chooses a project or a step THE SYSTEM SHALL slide the marker to it. WHILE Live is on THE SYSTEM SHALL also blend the old content into the new.
-- WHILE Live is on, WHEN a visitor opens or closes a role or a question THE SYSTEM SHALL unfold or fold it smoothly.
+- WHEN a visitor presses a menu link, a switch, a project name, a step, a fold, a button, a chip, a toggle or a link THE SYSTEM SHALL show a line inside its edge at once, by mouse, touch and keyboard, for as long as it is held.
+- WHEN a visitor chooses a project or a step THE SYSTEM SHALL slide the marker to it in about 0.24 seconds. WHILE Live is on THE SYSTEM SHALL also blend the old content into the new, and let a new project settle into place.
+- WHEN a visitor follows a menu link THE SYSTEM SHALL slide the line in the menu to it in about 0.32 seconds. THE SYSTEM SHALL mark Work on a project page, and show no line where no section matches.
+- WHILE Live is on, WHEN a visitor goes to a section THE SYSTEM SHALL draw the rule above it in.
+- WHILE Live is on, WHEN a visitor opens or closes a role or a question THE SYSTEM SHALL unfold or fold it in about 0.22 seconds.
+- WHEN a visitor makes several choices quickly THE SYSTEM SHALL end on the last one, with nothing queued.
 - WHILE Live is on, WHEN a section comes into view THE SYSTEM SHALL soften its heading from cut letters to round ones.
 - WHILE Live is on, WHEN the servers first come into view THE SYSTEM SHALL send one request along its path, then rest.
-- WHEN a visitor goes from one page to another THE SYSTEM SHALL blend the two and carry the project's title across, WHERE the browser can.
+- WHEN a visitor goes from one page to another THE SYSTEM SHALL blend the two in about 0.18 seconds and carry the project's title across in about 0.32, WHERE the browser can.
 - THE SYSTEM SHALL never hide text or a control until the visitor scrolls to it.
 - THE SYSTEM SHALL let the page get deeper in colour below the first screen, with a few large sheets of ice under the content, in Frozen and without JavaScript too.
 - WHILE Live is on THE SYSTEM SHALL let those sheets pass at their own speed as the page scrolls and give way to the pointer, then rest.

@@ -26,10 +26,11 @@ ul{list-style:none}
 
 /* Menu: two bars at the edges of the container, navigation on the left and the switches on the right */
 .s-menu{position:sticky;top:14px;z-index:20;display:flex;justify-content:space-between;height:0;max-width:calc(var(--container) + 2*var(--space-6));margin-inline:auto;padding-inline:var(--space-6)}
-.s-menu__bar{display:flex;align-items:center;gap:4px;height:var(--menu-height);padding:0 6px 0 10px;border-radius:var(--radius-control);background:var(--glass-menu)}
+.s-menu__bar{position:relative;display:flex;align-items:center;gap:4px;height:var(--menu-height);padding:0 6px 0 10px;border-radius:var(--radius-control);background:var(--glass-menu)}
 .s-menu__bar nav{display:contents}
 .s-menu a{display:inline-flex;align-items:center;min-height:var(--target);padding-inline:10px;border-radius:22px;color:var(--ink);text-decoration:none}
-.s-menu a:hover{background:var(--rim-soft)}
+/* The line under the current link. A script puts it in the bar and sets its transform, and data-move when it should slide. */
+.s-menu__bar>.s-marker{top:auto;bottom:8px;border-radius:2px}
 .s-emblem{display:block;flex:none;width:26px;height:26px;color:var(--emblem)}
 @media (max-width:767px){.s-menu__bar{gap:0;padding:0 6px}.s-menu a{padding-inline:7px}.s-menu a:first-child{padding-inline:4px}}
 @media (max-width:359px){.s-menu a{padding-inline:5px;font-size:14px}}
@@ -38,7 +39,6 @@ ul{list-style:none}
 .s-controls{position:relative;gap:6px;padding:0 4px}
 .s-controls__in{display:flex;align-items:center;gap:6px}
 .s-controls__open{display:none;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
-.s-controls__open:hover{background:var(--rim-soft)}
 .s-controls__open svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .s-controls__open[aria-expanded="false"] svg:last-child,.s-controls__open[aria-expanded="true"] svg:first-child{visibility:hidden}
 .s-controls__note{position:absolute;top:calc(100% + 8px);right:0;width:max-content;max-width:min(20em,calc(100vw - 24px))}
@@ -48,23 +48,23 @@ ul{list-style:none}
  .s-controls{position:absolute;top:0;right:12px;flex-direction:row-reverse}
  .s-controls__open{display:grid}
  .s-controls__open[aria-expanded="false"]+.s-controls__in{display:none}
- .s-controls__in{animation:s-open var(--duration-open) ease-out}
+ .s-controls__in{animation:s-open .3s ease-out}
  .s-menu:has(.s-controls__open[aria-expanded="true"]) .s-menu__bar:not(.s-controls){visibility:hidden}
 }
 @media (max-width:359px){.s-menu{padding-inline:8px}.s-controls{right:8px}}
 @keyframes s-open{from{opacity:0;translate:24px}}
 
 /* Light and dark */
-.s-theme{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;width:80px;height:44px;padding:0;border:0;border-radius:var(--radius-control);background:var(--rim-soft);color:var(--ink-muted);cursor:pointer}
+.s-theme{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;width:80px;height:44px;padding:0;border:0;border-radius:var(--radius-control);background:none;color:var(--ink);cursor:pointer}
 .s-theme::before{content:"";position:absolute;inset:4px auto 4px 4px;width:36px;border-radius:50%;background:var(--ink)}
 .s-theme svg{position:relative;place-self:center;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .s-theme svg:first-child,.s-theme[aria-checked="true"] svg:last-child{color:var(--ground)}
 .s-theme[aria-checked="true"]::before{transform:translateX(36px)}
-.s-theme[aria-checked="true"] svg:first-child{color:var(--ink-muted)}
+.s-theme[aria-checked="true"] svg:first-child{color:var(--ink)}
 @media (max-width:359px){.s-theme{width:44px;grid-template-columns:1fr}.s-theme::before,.s-theme svg:first-child{display:none}.s-theme svg:last-child{color:var(--ink)!important}}
 
 /* Frozen and Live */
-.s-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;width:176px;height:44px;padding:0;border:0;border-radius:var(--radius-control);background:var(--rim-soft);color:var(--ink);font:600 15px/1 var(--font-sans);font-variation-settings:"SHRP" var(--shrp);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.s-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;width:176px;height:44px;padding:0;border:0;border-radius:var(--radius-control);background:none;color:var(--ink);font:600 15px/1 var(--font-sans);font-variation-settings:"SHRP" var(--shrp);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .s-switch::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:var(--radius-control);background:var(--thumb);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.7),inset 0 -10px 18px rgba(255,255,255,.14),0 6px 18px var(--drop)}
 .s-switch span{position:relative;place-self:center}
 .s-switch span:first-child{color:var(--on-thumb)}
@@ -74,19 +74,19 @@ ul{list-style:none}
 
 /* Buttons, chips and links */
 .s-button{display:inline-flex;align-items:center;justify-content:center;min-height:var(--target);padding:0 20px;border:2px solid transparent;border-radius:var(--radius-control);background:var(--ink);color:var(--ground);text-decoration:none;cursor:pointer;transition:background-color var(--duration-press)}
-.s-button:hover{background:var(--link)}
+@media (hover:hover){.s-button:hover{background:var(--link)}}
 .s-button--quiet{border-color:var(--line-strong);background:none;color:var(--ink)}
-.s-button--quiet:hover{border-color:var(--ink);background:none}
+@media (hover:hover){.s-button--quiet:hover{border-color:var(--ink);background:none}}
 .s-button--run,.s-button--run:hover{background:var(--accent);color:var(--on-accent);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.75),inset 0 -8px 14px rgba(255,255,255,.18),0 4px 14px var(--drop);transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
 .s-button--run:not([aria-disabled=true]):active{transform:scale(.95)}
 .s-button:disabled,.s-button[aria-disabled=true]{border:2px dashed var(--line-strong);background:none;color:var(--ink-muted);box-shadow:none;cursor:default}
 .s-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .s-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--radius-control);background:none;color:var(--ink);font:500 15px/1 var(--font-sans);text-decoration:none;cursor:pointer}
-.s-chip:hover{border-color:var(--ink)}
+@media (hover:hover){.s-chip:hover{border-color:var(--ink)}}
 .s-chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--ground)}
 .s-chip:disabled{opacity:.45;cursor:default}
 .s-link{padding:0;border:0;background:none;color:var(--link);font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;cursor:pointer}
-.s-link:hover{text-decoration-thickness:3px}
+@media (hover:hover){.s-link:hover{text-decoration-thickness:3px}}
 .s-link--block{display:inline-flex;align-items:center;min-height:var(--target)}
 
 /* Text field and toggle, used inside demos */
@@ -102,12 +102,13 @@ ul{list-style:none}
 .s-picker{display:grid;gap:36px;min-width:0}
 .s-picker>*{min-width:0}
 .s-picker__names{position:relative;display:grid;align-content:start;justify-items:start}
-.s-picker__names label{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--ink-muted);cursor:pointer}
-.s-picker__names label:hover,.s-picker__names :checked+span{color:var(--ink)}
+.s-picker__names label{position:relative;display:inline-flex;align-items:center;min-width:var(--target);min-height:var(--target);color:var(--ink-muted);cursor:pointer}
+.s-picker__names :checked+span{color:var(--ink)}
+@media (hover:hover){.s-picker__names label:hover{color:var(--ink)}.s-picker__names label:hover .choice{color:var(--link)}}
 .s-picker__names :checked+span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.36em;text-decoration-color:var(--mark)}
 .s-picker__names[data-marker] :checked+span{text-decoration-color:transparent}
 .s-marker{position:absolute;top:0;left:0;width:100px;height:3px;background:var(--mark);transform-origin:left;pointer-events:none}
-@media (prefers-reduced-motion:no-preference){.s-marker[data-move]{transition:transform .38s cubic-bezier(.3,.9,.3,1)}}
+@media (prefers-reduced-motion:no-preference){.s-marker[data-move]{transition:transform var(--duration-choose) var(--ease-settle)}.s-menu__bar>.s-marker[data-move]{transition-duration:var(--duration-travel)}}
 .s-picker__names input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .s-picker__names :focus-visible+span{outline:3px solid var(--link);outline-offset:5px;border-radius:4px}
 @supports selector(:has(*)){.s-picker__show{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.s-picker__panel{display:none;grid-area:1/1;min-width:0}.s-picker__panel[data-leaving]{display:block;pointer-events:none;z-index:0}.s-picker__show:has([data-leaving]) .s-picker__panel:not([data-leaving]){position:relative;z-index:1}}
@@ -120,13 +121,32 @@ ul{list-style:none}
 .s-fold summary span{color:var(--ink-muted)}
 .s-fold summary svg{grid-row:1;grid-column:2;width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:2;transition:transform .25s}
 .s-fold[open] summary svg{transform:rotate(45deg)}
-.s-fold summary:hover .heading{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+.s-fold[open] summary .heading{color:var(--link)}
+@media (hover:hover){.s-fold summary:hover .heading{color:var(--link);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}}
 .s-fold__in{max-width:40em;padding:2px 44px 24px 0;line-height:1.6}
 .s-fold__in ul{margin-top:12px;padding-left:20px;list-style:disc}
 .s-fold__in li{margin-top:4px;padding-left:2px}
 .s-fold__in .s-chips{margin-top:18px}
 @media (min-width:760px){.s-fold summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 20px}.s-fold summary svg{grid-column:3}}
 @media (prefers-reduced-motion:no-preference){[data-theme^="live"]{interpolate-size:allow-keywords}[data-theme^="live"] .s-fold::details-content{height:0;overflow:clip;transition:height var(--duration-open) ease-out,content-visibility var(--duration-open) allow-discrete}[data-theme^="live"] .s-fold[open]::details-content{height:auto}}
+
+/* Answers to the visitor. A press shows at once, as a line inside the control, and springs back in Live. The browser
+   shows :active for a mouse, a finger and Space on a button; a script sets data-pressed while any other key is held.
+   .s-press gives the same answer to a button that is none of the parts here. */
+:is(.s-picker__names label,.s-fold summary,.s-menu a,.s-menu button,.s-button,.s-link,.s-chip,.s-toggle,.s-press){touch-action:manipulation}
+@media (hover:hover){:is(.s-picker__names label,.s-fold summary,.s-menu a,.s-menu button):hover{background-color:color-mix(in srgb,var(--ink) 6%,transparent)}}
+:is(.s-picker__names label,.s-fold summary,.s-menu a,.s-menu button,.s-button,.s-link,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true])){box-shadow:inset 0 0 0 2px currentColor;transition:none!important}
+.s-toggle:is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::before{box-shadow:inset 0 0 0 2px var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+ /* Not the names in a Picker: the marker measures them. Not a fold: it is so wide that its ends would leave the pointer
+    before the release, and the click would be lost. For the same reason ::after keeps the full size of the others,
+    and no more, so it never covers a neighbour. The transform makes it follow the control; buttons and chips add their border. */
+ :is(.s-menu a,.s-menu button,.s-button,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true])){transform:scale(.975)}
+ :is(.s-menu a,.s-menu button,.s-button,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::after{content:"";position:absolute;inset:-1.3%}
+ :is(.s-button,.s-chip):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::after{inset:calc(-1.3% - 2px)}
+ [data-theme^="live"] :is(.s-menu a,.s-menu button,.s-button){transition:background-color var(--duration-press),transform var(--duration-release) var(--ease-release)}
+ [data-theme^="live"] :is(.s-chip,.s-press){transition:transform var(--duration-release) var(--ease-release)}
+}
 
 /* The emblem in glass ice, and the cubes cut from the same material */
 .s-shards{display:block;width:100%;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
