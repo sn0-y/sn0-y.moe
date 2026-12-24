@@ -13,9 +13,9 @@ export function startMenu(): void {
 	bar.append(line);
 
 	const place = (animate: boolean): void => {
-		// A link to one project, such as #p-honeypot, leads into Work.
-		const hash = location.hash.replace(/^#p-.+/, "#work");
-		const current = own ?? links.find((link) => link.hash === hash);
+		// Also finds the section around the target: a link to one project, such as #p-honeypot, leads into Work.
+		const target = document.getElementById(location.hash.slice(1));
+		const current = own ?? links.find((link) => target?.closest(link.hash));
 		for (const link of links) {
 			if (link === current) link.setAttribute("aria-current", "location");
 			else link.removeAttribute("aria-current");

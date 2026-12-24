@@ -128,8 +128,10 @@ test("the line is right after a direct link, Back, Forward and a resize (FR-16)"
 	// A link to one project leads into Work. The servers have no menu link.
 	await page.goto("/#p-honeypot");
 	await expectCurrent(page, "Work");
-	await page.goto("/#servers");
-	await expectNone(page);
+	for (const hash of ["servers", "p-no-such-project", "nowhere"]) {
+		await page.goto(`/#${hash}`);
+		await expectNone(page);
+	}
 });
 
 test("a project page marks Work, and so does going back to it (FR-16)", async ({
