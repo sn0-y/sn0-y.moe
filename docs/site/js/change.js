@@ -1,5 +1,6 @@
 // The change between Frozen and Live, the same in both directions: the emblem turns once while the other mode
 // spreads behind a soft gradient edge, from the control that was used.
+// Light and dark change the same way, but shorter, with a narrower edge and without the emblem.
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const INPUT = ['pointerdown', 'mousedown', 'click', 'auxclick', 'keydown', 'wheel', 'touchmove'];
@@ -61,17 +62,17 @@ function hold(isLoading) {
  * Rejects if `load` does, or with "cancelled" when the visitor presses Escape while it loads.
  * Once loaded it plays to the end. With reduced motion it is immediate and holds nothing.
  */
-export async function change({ from, load, apply }) {
+export async function change({ from, load, apply, theme = false }) {
   let loading = Boolean(load);
   const release = calm.matches ? () => {} : hold(() => loading);
-  try { await play({ from, load: load?.then((loaded) => { loading = false; return loaded; }), apply }); } finally { release(); }
+  try { await play({ from, load: load?.then((loaded) => { loading = false; return loaded; }), apply, theme }); } finally { release(); }
 }
 
-async function play({ from, load, apply }) {
+async function play({ from, load, apply, theme }) {
   // Shown only when Live takes more than a second.
   const button = document.createElement('button'); let slow;
   const status = document.createElement('p'), behind = [...document.querySelectorAll('body > *')], focus = document.activeElement;
-  const emblem = turnEmblem();
+  const emblem = theme ? null : turnEmblem();
   let escape, loaded;
   try {
     if (load) {
@@ -83,26 +84,26 @@ async function play({ from, load, apply }) {
       loaded = await Promise.race([load, cancelled]);
     }
     // The emblem is seen to start turning before the page changes.
-    if (!calm.matches) await wait(120);
-  } catch (error) { emblem.stop(true); throw error; } finally {
+    if (emblem && !calm.matches) await wait(120);
+  } catch (error) { emblem?.stop(true); throw error; } finally {
     document.removeEventListener('keydown', escape); status.remove(); clearTimeout(slow); button.remove();
     behind.forEach((el) => { el.inert = false; }); if (load) focus?.focus({ preventScroll: true });
   }
-  if (calm.matches || !document.startViewTransition) { emblem.stop(true); apply(loaded); return; }
+  if (calm.matches || !document.startViewTransition) { emblem?.stop(true); apply(loaded); return; }
 
   const box = from.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
-  // The light fills the outer part of the ring, and all of it has to pass the farthest corner.
-  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 0.46;
+  // The light fills the outer part of the ring, from .46 of its radius or .6 for a theme, and all of it has to pass the farthest corner.
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / (theme ? 0.6 : 0.46);
   for (const [name, value] of [['--from-x', x], ['--from-y', y], ['--reach', reach]]) root.style.setProperty(name, value + 'px');
   // Without a unit, because older browsers can't divide a length by a length.
   root.style.setProperty('--grow', reach / 256);
   const seam = document.createElement('div'); seam.className = 'seam';
-  root.classList.add('is-changing');
+  root.classList.add('is-changing'); root.classList.toggle('is-theme', theme);
   let error;
   const moving = document.startViewTransition(() => { try { apply(loaded); } catch (e) { error = e; } document.body.append(seam); });
-  emblem.settle();
+  emblem?.settle();
   await moving.finished;
-  seam.remove(); root.classList.remove('is-changing'); ['--from-x', '--from-y', '--reach', '--grow'].forEach((name) => root.style.removeProperty(name));
-  emblem.stop(Boolean(error));
+  seam.remove(); root.classList.remove('is-changing', 'is-theme'); ['--from-x', '--from-y', '--reach', '--grow'].forEach((name) => root.style.removeProperty(name));
+  emblem?.stop(Boolean(error));
   if (error) throw error;
 }

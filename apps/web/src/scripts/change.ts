@@ -1,5 +1,6 @@
 // The change between Frozen and Live in both directions: the emblem turns once while the other mode spreads
-// behind a soft gradient edge, from the control that was used.
+// behind a soft gradient edge, from the control that was used. Light and dark change the same way, but shorter, with
+// a narrower edge and without the emblem.
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const INPUT = [
@@ -16,7 +17,6 @@ const LIFT = ["pointerup", "pointercancel", "keyup"] as const;
 const DEVICE_KEYS = /^(F\d|Audio|Browser|Launch|Media)/;
 /** How long Live may load before Cancel shows, in ms. */
 const PATIENCE = 1000;
-const VARS = ["--from-x", "--from-y", "--reach", "--grow"] as const;
 
 export class Cancelled extends Error {
 	constructor() {
@@ -26,6 +26,8 @@ export class Cancelled extends Error {
 
 export interface ChangeOptions<T> {
 	from: Element | null;
+	/** Between light and dark, not between Frozen and Live. */
+	theme?: boolean;
 	load?: Promise<T>;
 	apply: (loaded: T) => void;
 	onLoaded?: () => void;
@@ -39,6 +41,8 @@ type EmblemTurn = {
 };
 
 let turnId = 0;
+/** Tells the browser's layers where the edge starts and how far it goes. */
+let edge: CSSStyleSheet | undefined;
 
 const LISTENING = { capture: true, passive: false } as const;
 const HELD = ["click", "keydown", "keyup", "pointerdown"] as const;
@@ -188,6 +192,7 @@ export async function change<T>(options: ChangeOptions<T>): Promise<void> {
 
 async function play<T>({
 	from,
+	theme = false,
 	load,
 	apply,
 	onLoaded,
@@ -199,7 +204,7 @@ async function play<T>({
 			)
 		: [];
 	const focused = document.activeElement as HTMLElement | null;
-	const emblem = turnEmblem();
+	const emblem = theme ? undefined : turnEmblem();
 	let onEscape: ((event: KeyboardEvent) => void) | undefined;
 
 	let loaded: T | undefined;
@@ -253,23 +258,30 @@ async function play<T>({
 	}
 
 	// Let the emblem visibly begin turning before the gradient edge spreads.
-	await new Promise<void>((done) => setTimeout(done, 120));
+	if (!theme) await new Promise<void>((done) => setTimeout(done, 120));
 
 	const box = from?.getBoundingClientRect();
 	const x = box?.width ? box.left + box.width / 2 : innerWidth / 2;
 	const y = box?.height ? box.top + box.height / 2 : innerHeight / 2;
+	// All of the ring's light has to pass the farthest corner. It begins at this part of its radius.
+	const inner = theme ? 0.6 : 0.46;
 	const reach =
 		Math.hypot(
 			Math.max(Math.abs(x), Math.abs(innerWidth - x)),
 			Math.max(Math.abs(y), Math.abs(innerHeight - y)),
-		) / 0.46;
-	root.style.setProperty("--from-x", `${x}px`);
-	root.style.setProperty("--from-y", `${y}px`);
-	root.style.setProperty("--reach", `${reach}px`);
-	root.style.setProperty("--grow", String(reach / 256));
+		) / inner;
+	if (!edge) {
+		edge = new CSSStyleSheet();
+		document.adoptedStyleSheets.push(edge);
+	}
+	// Not on the root: the whole page would inherit them, and be styled again at the start and at the end.
+	edge.replaceSync(
+		`::view-transition{--from-x:${x}px;--from-y:${y}px;--reach:${reach}px;--grow:${reach / 256}}`,
+	);
 	const seam = document.createElement("div");
 	seam.className = "s-seam";
 	root.classList.add("s-changing");
+	root.classList.toggle("s-changing--theme", theme);
 
 	let applied = false;
 	let error: unknown;
@@ -290,8 +302,7 @@ async function play<T>({
 		// The browser dropped the transition, for example in a hidden tab.
 	} finally {
 		seam.remove();
-		root.classList.remove("s-changing");
-		for (const name of VARS) root.style.removeProperty(name);
+		root.classList.remove("s-changing", "s-changing--theme");
 		emblem?.stop(Boolean(error));
 	}
 	if (!applied && !error) apply(loaded as T);

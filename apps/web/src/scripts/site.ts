@@ -273,9 +273,15 @@ function openControls(open: boolean): void {
 }
 
 themeSwitch?.addEventListener("click", () => {
-	chosen = isDark() ? "light" : "dark";
-	save("theme", chosen);
-	paint();
+	void change({
+		from: themeSwitch,
+		theme: true,
+		apply() {
+			chosen = isDark() ? "light" : "dark";
+			save("theme", chosen);
+			paint();
+		},
+	});
 });
 device.addEventListener("change", paint);
 

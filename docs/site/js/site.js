@@ -51,7 +51,7 @@ async function resume() {
 // Keeps the room of a scrollbar that takes space, so the page doesn't move sideways when a change locks it.
 new ResizeObserver(() => { if (innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable'; }).observe(root);
 mode.addEventListener('click', () => (live ? freeze(mode) : thaw(mode)));
-theme.addEventListener('click', () => { dark = !dark; save('theme', dark ? 'dark' : 'light'); paint(); });
+theme.addEventListener('click', () => change({ from: theme, theme: true, apply() { dark = !dark; save('theme', dark ? 'dark' : 'light'); paint(); } }));
 device.addEventListener('change', (e) => { if (!read('theme')) { dark = e.matches; paint(); } });
 one('.s-shards')?.addEventListener('click', (e) => thaw(e.currentTarget));
 one('[data-break-ice]')?.addEventListener('click', async (e) => {
