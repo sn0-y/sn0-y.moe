@@ -842,3 +842,30 @@ for (const mode of ["frozen", "live"]) {
 		await expect(chip).toHaveAttribute("data-clicked", "");
 	});
 }
+
+test("a press that ends on the next menu link opens neither (FR-16)", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	const nav = page.getByRole("navigation", { name: "Main" });
+	const work = await nav.getByRole("link", { name: "Work" }).boundingBox();
+	const next = await nav
+		.getByRole("link", { name: "Experience" })
+		.boundingBox();
+	if (!work || !next) throw new Error("No menu links");
+	const y = work.y + work.height / 2;
+	await page.mouse.move(work.x + work.width - 1, y);
+	await page.mouse.down();
+	await page.mouse.move(next.x + 1.5, y);
+	// What a release here would land on.
+	expect(
+		await page.evaluate(
+			([x, y]) =>
+				document.elementFromPoint(x as number, y as number)?.textContent,
+			[next.x + 1.5, y],
+		),
+	).toBe("Experience");
+	await page.mouse.up();
+	expect(new URL(page.url()).hash).toBe("");
+});

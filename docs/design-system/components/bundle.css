@@ -139,9 +139,11 @@ ul{list-style:none}
 .s-toggle:is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::before{box-shadow:inset 0 0 0 2px var(--ink)}
 @media (prefers-reduced-motion:no-preference){
  /* Not the names in a Picker: the marker measures them. Not a fold: it is so wide that its ends would leave the pointer
-    before the release, and the click would be lost. For the same reason ::after keeps the full size of the others. */
+    before the release, and the click would be lost. For the same reason ::after keeps the full size of the others,
+    and no more, so it never covers a neighbour. The transform makes it follow the control; buttons and chips add their border. */
  :is(.s-menu a,.s-menu button,.s-button,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true])){transform:scale(.975)}
- :is(.s-menu a,.s-menu button,.s-button,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::after{content:"";position:absolute;inset:-6px}
+ :is(.s-menu a,.s-menu button,.s-button,.s-chip,.s-press):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::after{content:"";position:absolute;inset:-1.3%}
+ :is(.s-button,.s-chip):is(:active,[data-pressed]):not(:where(:disabled,[aria-disabled=true]))::after{inset:calc(-1.3% - 2px)}
  [data-theme^="live"] :is(.s-menu a,.s-menu button,.s-button){transition:background-color var(--duration-press),transform var(--duration-release) var(--ease-release)}
  [data-theme^="live"] :is(.s-chip,.s-press){transition:transform var(--duration-release) var(--ease-release)}
 }
