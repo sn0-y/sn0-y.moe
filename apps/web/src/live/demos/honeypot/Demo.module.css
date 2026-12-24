@@ -20,9 +20,6 @@
 	color: var(--ink-muted);
 	font-size: 14px;
 }
-.post :global(.s-chip) {
-	min-height: var(--target);
-}
 .hashes {
 	display: flex;
 	gap: 28px;
@@ -58,9 +55,6 @@
 	.honeypot {
 		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
 		gap: 40px;
-	}
-	.post :global(.s-chip) {
-		min-height: 40px;
 	}
 	.squares {
 		width: 132px;
