@@ -14,6 +14,8 @@ export default defineConfig({
 	testMatch: "*.e2e.ts",
 	// Each test has its own browser context, so tests in one file can run side by side too.
 	fullyParallel: true,
+	// Half the usual number on a 12-core machine, because memory runs out before cores do. CI keeps the default.
+	workers: process.env.CI ? undefined : 3,
 	forbidOnly: Boolean(process.env.CI),
 	reporter: "list",
 	use: { baseURL: url },
