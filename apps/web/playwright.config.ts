@@ -19,7 +19,7 @@ export default defineConfig({
 	use: { baseURL: url },
 	projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
 	webServer: {
-		command: `bun run build && bun run preview --host 127.0.0.1 --port ${port}`,
+		command: `bun tests/e2e/build.ts && bun run preview --host 127.0.0.1 --port ${port}`,
 		url,
 		reuseExistingServer: false,
 	},
