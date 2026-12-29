@@ -320,7 +320,7 @@ test("the steps work with the arrow keys and are explained (NFR-02)", async ({
 	await expect(step("Button")).toBeChecked();
 	await expect(step("Button")).toBeFocused();
 	await expect(step("Button")).toHaveAccessibleDescription(
-		/The chat gets a message with a button/,
+		"The bot posts a button in chat under the tester’s name. The screenshots stay hidden.",
 	);
 	await expect(page.locator("#step-2-text")).toBeVisible();
 });
