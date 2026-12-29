@@ -10,10 +10,12 @@ const here = import.meta.dir, output = join(here, '../dist-events');
 if (!process.env.REUSE_BUILD) await $`bun run build --outDir ${output}`.cwd(resolve(here, '../../../apps/web')).quiet();
 
 const written = messages(await Bun.file(resolve(here, '../../content.md')).text());
-const notes = Object.fromEntries(events.map(({ id, heading }) => {
+const notes = Object.fromEntries(events.flatMap(({ id, heading, kind }) => {
   const message = written.get(heading);
+  // The owner writes the personal ones later (#144). Until then those events have no note.
+  if (!message && kind !== 'uae') return [];
   if (!message) throw new Error(`docs/content.md has no message for ${heading}`);
-  return [id, message];
+  return [[id, message]];
 }));
 // The countdown grows the owner's emblem: its centre first, then the pieces of each of its six points.
 const sectors = Array.from({ length: 6 }, () => '');
@@ -28,7 +30,7 @@ const head = await Bun.file(join(here, 'head.js')).text();
 const trial = `<script>${head}</script><script type="application/json" id="event-data">${data}</script>${['palettes', 'events', 'experiences'].map(n => `<link rel="stylesheet" href="/events/${n}.css">`).join('')}<script type="module" src="/events/page.js"></script><script type="module" src="/events/experiences.js"></script>`;
 
 const files = new Map([['/events/palettes.css', new Blob([css().css], { type: 'text/css' })]]);
-for (const name of ['events.css', 'experiences.css', 'page.js', 'effects.js', 'bubbles.js', 'selector.js', 'experiences.js', 'lettering.js']) files.set(`/events/${name}`, Bun.file(join(here, name)));
+for (const name of ['events.css', 'experiences.css', 'page.js', 'effects.js', 'motifs.js', 'welcomes.js', 'bubbles.js', 'selector.js', 'experiences.js', 'lettering.js']) files.set(`/events/${name}`, Bun.file(join(here, name)));
 for await (const path of new Bun.Glob('**/*').scan({ cwd: output, onlyFiles: true })) {
   const file = Bun.file(join(output, path));
   if (path.endsWith('index.html')) files.set('/' + path.slice(0, -'index.html'.length), new Blob([(await file.text()).replace('</head>', trial + '</head>')], { type: 'text/html; charset=utf-8' }));

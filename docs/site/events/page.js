@@ -66,12 +66,13 @@ function countdown(event, at) {
 }
 
 function note(event) {
-  const { greeting, lines } = notes[event.id];
-  const section = el('section', { className: 'part note', id: 'note' });
+  const { greeting, lines } = notes[event.id] ?? { greeting: '', lines: [] };
+  const section = el('section', { className: `part note${lines.length ? '' : ' note--bare'}`, id: 'note' });
   const paragraphs = lines.map(line => arabic.test(line) ? `<p lang="ar" dir="rtl">${line}</p>` : `<p>${saw(line)}</p>`).join('');
   const first = !greeting ? '' : arabic.test(greeting) ? `<p class="vh" lang="ar" dir="rtl">${greeting}</p>` : `<p class="deck first"${/[\u3040-\u30ff]/.test(greeting) ? ' lang="ja"' : ''}>${greeting}</p>`;
-  section.append(html(`<h2 class="s-rule heading"><span>${saw(event.title)}</span></h2><div class="note__in"><div>${word(event.id, 'note__word') ?? `<p class="masthead note__word--text" aria-hidden="true">${{ 'new-year': '2027', miku: '39', programmers: '256', birthday: '25.08' }[event.id] ?? event.when}</p>`}</div><div class="note__text">${first}${paragraphs}<p class="note__sign"><span aria-hidden="true">—</span>${word('snowy')}<span class="vh">— snowy</span></p><div class="note__do"><p role="status"></p></div></div></div>`));
+  section.append(html(`<h2 class="s-rule heading"><span>${saw(event.title)}</span></h2><div class="note__in"><div>${word(event.id, 'note__word') ?? `<p class="masthead note__word--text" aria-hidden="true">${{ 'new-year': '2027', miku: '39', programmers: '256', birthday: '25.08' }[event.id] ?? event.when}</p>`}</div><div class="note__text">${lines.length ? `${first}${paragraphs}<p class="note__sign"><span aria-hidden="true">—</span>${word('snowy')}<span class="vh">— snowy</span></p>` : ''}<div class="note__do"><p role="status"></p></div></div></div>`));
   const sign = section.querySelector('.note__sign');
+  if (!sign) return section;
   sign.style.setProperty('--pace', '260ms');
   const seen = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { sign.classList.add('is-drawn'); seen.disconnect(); } }, { threshold: 0.9 });
   seen.observe(sign);
@@ -79,22 +80,18 @@ function note(event) {
   return section;
 }
 
-export function welcome(event) {
-  document.querySelector('.welcome')?.remove();
+let ending;
+export async function welcome(event) {
+  ending?.();
   if (event.quiet || !isLive() || calm.matches) return;
-  const drawn = word(event.id), layer = el('div', { className: 'welcome' });
-  layer.innerHTML = drawn ? drawn.replace('class=""', 'class="is-drawn"') : `<strong aria-hidden="true">${[...(event.id === 'new-year' ? 'Hello, 2027' : event.id === 'miku' ? '39!' : notes[event.id].greeting || event.title)].map((c, i) => `<span style="--n:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</strong>`;
-  layer.append(el('p', { innerHTML: saw(event.title) }), el('button', { className: 's-button s-button--quiet label', type: 'button', textContent: 'Skip' }));
-  const close = () => { layer.remove(); removeEventListener('keydown', key); };
-  const key = e => { if (e.key === 'Escape') close(); };
-  layer.addEventListener('click', close);
-  layer.addEventListener('animationend', e => { if (e.target === layer) close(); });
-  addEventListener('keydown', key);
-  document.body.append(layer);
+  const { play } = await import('./welcomes.js');
+  await document.fonts.load('700 100px Geologica');
+  if (isLive()) { ending?.(); ending = play(event, `Skip the welcome for ${event.title}`); }
 }
 
 export function setup() {
   for (const stop of stops.splice(0).reverse()) stop();
+  ending?.();
   document.querySelectorAll('.day, .note, .day-canvas, .bubbles, .above, .light').forEach(node => node.remove());
   delete root.dataset.paper;
   window.__events.paint();
@@ -105,7 +102,9 @@ export function setup() {
     const text = hero.querySelector('.masthead').parentElement;
     if (event) {
       const line = el('p', { className: 'day' });
-      line.append(el('span', {}, el('b', { innerHTML: saw(event.title) }), el('a', { className: 's-link', href: '#note', textContent: event.quiet ? 'Read what I wrote for today' : 'Read my note for today' })));
+      line.append(el('span', {}, el('b', { innerHTML: saw(event.title) }), el('a', { className: 's-link', href: '#note', textContent: event.quiet ? 'Read what I wrote for today' : notes[event.id] ? 'Read my note for today' : 'Play with it' })));
+      if (event.also) line.querySelector('b').after(el('span', { className: 'day__also', textContent: `and ${find(event.also).title}` }));
+      if (!notes[event.id]) line.classList.add('day--bare');
       text.prepend(line);
       const section = note(event);
       document.querySelector('.home').prepend(section);
@@ -119,7 +118,7 @@ export function setup() {
   let live = [];
   const follow = () => {
     if (isLive() === live.length > 0) return;
-    if (live.length) { for (const stop of live.splice(0)) stop(); action?.querySelectorAll('button').forEach(b => b.remove()); document.querySelector('.welcome')?.remove(); delete root.dataset.paper; return; }
+    if (live.length) { for (const stop of live.splice(0)) stop(); action?.querySelectorAll('button').forEach(b => b.remove()); ending?.(); delete root.dataset.paper; return; }
     live.push(() => {});
     if (!hero && !event?.quiet && !calm.matches) live.push(startBubbles(window.__fell));
     if (event) {

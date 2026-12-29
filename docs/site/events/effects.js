@@ -1,3 +1,5 @@
+import { cast, pick } from './motifs.js';
+
 // What each event draws behind the first screen while Live is on. Every effect gets a stage and returns
 // { draw, press, label }. `press` answers a click on the ice and the button under the message.
 const TAU = Math.PI * 2, rnd = (a = 1, b = 0) => b + Math.random() * (a - b), ease = t => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
@@ -19,6 +21,33 @@ function sparks() {
       }
       c.globalAlpha = 1;
     },
+  };
+}
+
+/** A character's birthday: one large thing of theirs and a few small ones, each moving its own way. */
+function birthdayOf({ label, move, main, bit }) {
+  return s => {
+    const f = [], n = 15, small = Array.from({ length: n }, (_, i) => ({ i, x: 0.4 + pick(i * 3) * 0.62, y: pick(i * 7), r: 9 + pick(i * 5) * 15, v: 0.5 + pick(i * 11) })); let hit = -9;
+    return { label, press(x = s.W * 0.71, y = s.H * 0.45) { hit = s.t; for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, v = rnd(330, 150); f.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, at: s.t, i }); } if (f.length > 80) f.splice(0, 16); },
+      draw(c, t, dt) {
+        const mx = s.W * 0.71, my = s.H * 0.45, R = Math.min(s.W * 0.2, s.H * 0.31), age = t - hit, k = age < 1.6 ? Math.sin(Math.min(1, age / 1.6) * Math.PI) : 0, open = ease(t / 1.2);
+        for (const q of small) {
+          const { i, v, r } = q, far = R * (1.35 + (i % 4) * 0.16); let x = q.x * s.W, y = q.y * s.H, turn = 0, size = 1; const wrap = u => ((u % 1.2) + 1.2) % 1.2 - 0.1;
+          if (move === 'rise') { y = wrap(q.y - t * 0.035 * v) * s.H; x += Math.sin(t * v + i) * 16; }
+          else if (move === 'fall') { y = wrap(q.y + t * 0.035 * v) * s.H; x += Math.sin(t * v + i) * 34; turn = t * v; }
+          else if (move === 'drift') { x = s.W * (0.36 + wrap(q.x + t * 0.014 * v) * 0.6); y += Math.sin(t * 0.7 * v + i) * 30; turn = Math.sin(t * 0.6 + i) * 0.9; }
+          else if (move === 'spin') { turn = t * (i % 2 ? 0.6 : -0.6); y += Math.sin(t * v + i) * 10; }
+          else if (move === 'orbit') { const a = (i / n) * TAU + t * 0.22; x = mx + Math.cos(a) * far * 1.15; y = my + Math.sin(a) * far; }
+          else if (move === 'twinkle') size = 0.55 + 0.45 * Math.sin(t * 1.6 * v + i * 2);
+          else if (move === 'strike') { const u = (t * 0.5 * v + i / n) % 1; y = (Math.floor(u * 6) / 6) * s.H * 0.9; size = u > 0.85 ? 0 : 1; }
+          else if (move === 'swim') { const a = (i / n) * TAU + t * 0.28 * v; x = mx + Math.cos(a) * far * 1.4; y = my + Math.sin(a * 2) * R * 0.95 + (i % 3 - 1) * 60; turn = Math.atan2(Math.cos(a * 2) * 2 * R * 0.95, -Math.sin(a) * far * 1.4); size = 1.1; }
+          else if (move === 'mirror') { const side = i % 2 ? 1 : -1, j = Math.floor(i / 2); x = mx + side * (R * 1.35 + (j % 3) * 46 + Math.sin(t * 0.8 + j) * 14); y = s.H * (0.14 + j * 0.105); turn = side * Math.sin(t * 0.8 + j) * 0.3; }
+          else if (move === 'hop') y += -Math.abs(Math.sin(t * 2 * v + i)) * 26;
+          const dx = x - s.px, dy = y - s.py, d = Math.hypot(dx, dy) || 1, push = Math.max(0, 1 - d / 130) * 46; c.save(); c.globalAlpha = 0.85 * open; c.translate(x + (dx / d) * push, y + (dy / d) * push); c.rotate(turn); c.scale(size, size); if (size > 0.02) bit(c, r, i, t); c.restore();
+        }
+        for (const q of f) { const a = t - q.at; if (a > 1.4) continue; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.97; q.vy = q.vy * 0.97 + 90 * dt; c.save(); c.globalAlpha = 1 - a / 1.4; c.translate(q.x, q.y); c.rotate(a * 3 + q.i); bit(c, 15, q.i, t); c.restore(); }
+        const lean = Math.max(-1, Math.min(1, (s.px - mx) / s.W)) * 0.16; c.save(); c.translate(mx, my + (1 - open) * 40); c.rotate(s.px > 0 ? lean : 0); c.globalAlpha = open; main(c, R, t, k); c.restore(); c.globalAlpha = 1;
+      } };
   };
 }
 
@@ -200,6 +229,8 @@ const makers = {
       draw(c, t, dt) { flat *= 0.985; for (const q of sheets) { const near = Math.max(0, 1 - Math.hypot(q.x * s.W - s.px, q.y * s.H - s.py) / 260); q.a += dt * (q.v + near * 5 + flat * 4); const k = Math.cos(q.a), y = ((q.y + t * 0.012 * q.v) % 1.15) * s.H - 40; c.save(); c.translate(q.x * s.W, y); c.rotate(-0.24); c.transform(Math.abs(k) + 0.02, k * 0.18, 0, 1, 0, 0); const low = Math.min(1, Math.max(0, (0.8 - y / s.H) / 0.12)); c.globalAlpha = 0.85 * low; c.fillStyle = q.c === 0 ? s.e[0] : q.c === 1 ? s.e[1] : s.e[2]; c.fillRect(-q.w / 2, -q.w * 0.68, q.w, q.w * 1.36); c.globalAlpha = 0.35 * low; c.strokeStyle = s.ink; c.lineWidth = 1.5; c.strokeRect(-q.w / 2, -q.w * 0.68, q.w, q.w * 1.36); c.restore(); } c.globalAlpha = 1; } };
   },
 };
+
+for (const [id, motif] of Object.entries(cast)) makers[id] = birthdayOf(motif);
 
 export function startEffect(event, hero, status) {
   if (!hero) return { stop() {} };

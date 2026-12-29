@@ -127,9 +127,10 @@ As a visitor visiting on a UAE holiday, I want the site to reflect the occasion 
 - WHEN the current date in United Arab Emirates time (`Asia/Dubai`, UTC+4) matches one of the nine holidays THE SYSTEM SHALL automatically activate that holiday's Easter egg across the site.
 - WHEN the current `Asia/Dubai` date matches neither a holiday nor a personal event (FR-22) THE SYSTEM SHALL render the standard sn0-y themes, with no holiday UI besides the countdown (FR-23) and the hidden selector (FR-24).
 - THE SYSTEM SHALL resolve Gregorian and Hijri holiday dates locally without a backend service, tracking cookies or runtime third-party network requests (ADR-001, NFR-04; exact calendar mechanism settled in ADR-005).
-- WHILE a holiday is active and the page is Frozen THE SYSTEM SHALL apply that holiday's static light/dark colour palette and display its greeting and personal message/story from `docs/content.md` with no holiday animation, no framework JavaScript, and within NFR-01's 10 KB compressed JS and 200 KB transfer budgets.
+- WHILE a holiday is active and the page is Frozen THE SYSTEM SHALL apply that holiday's static light/dark colour palette and display its greeting, if it has one, and its personal message/story from `docs/content.md` with no holiday animation, no framework JavaScript, and within NFR-01's 10 KB compressed JS and 200 KB transfer budgets.
 - THE SYSTEM SHALL show the event's name as one line on the first screen, with a link to the whole message directly below that screen, and keep FR-01 true on 390 x 844.
 - WHILE a holiday is active and Live is on THE SYSTEM SHALL apply that holiday's Live light/dark colour palette, display the personal message/story, and run bespoke reactive effects and animations appropriate to the holiday (including welcome calligraphy animations on celebratory/cultural holidays and a respectful, restrained treatment on Commemoration Day).
+- THE SYSTEM SHALL give every event its own welcome, with its own opening and its own way of handing the page over, in at most five seconds. Commemoration Day has none.
 - THE SYSTEM SHALL start the welcome animation by itself at most once per visit and event. A replay the visitor asks for doesn't count.
 - IF a Hijri and a Gregorian holiday fall on the same date THEN THE SYSTEM SHALL show the Hijri one.
 - WHEN a holiday welcome animation runs in Live THE SYSTEM SHALL allow the visitor to skip or dismiss it by click, tap or Escape without trapping focus or blocking navigation, and provide a way to replay it.
@@ -151,12 +152,23 @@ As a visitor visiting on a UAE holiday, I want the site to reflect the occasion 
   - 28 September — Genshin Impact
   - 22 November — Strinova global launch
 - WHILE an event is active THE SYSTEM SHALL use a static palette in Frozen and add reactive effects in Live under the same contrast, motion, local resolution and performance constraints as FR-21. Only display personal copy approved in `docs/content.md`, signed “— snowy”.
+- WHEN no FR-21 holiday and no event above is active THE SYSTEM SHALL mark these characters' official birthdays, each with its own palette, welcome and Live effect:
+  - Genshin Impact — Sandrone 13 January, Columbina 14 January, Citlali 20 January, Sangonomiya Kokomi 22 February, Yoimiya 21 June, Raiden Shogun 26 June, Navia 16 August, Kamisato Ayaka 28 September, Furina 13 October, Anastasya 22 December
+  - Wuthering Waves — Jinhsi 6 March, Jianxin 6 April
+  - Zenless Zone Zero — Astra Yao 31 January, Remielle Dan 14 March, Hoshimi Miyabi 19 June, Alice Thymefield 30 August
+  - Strinova — Michele 25 March
+  - Vocaloid and UTAU — Kasane Teto 1 April, Kagamine Rin and Len 27 December
+- THE SYSTEM SHALL draw a birthday with original drawings of things the character is known for, made for this site.
+- WHEN 28 September shows the Genshin Impact anniversary THE SYSTEM SHALL name Kamisato Ayaka's birthday beside it.
+- IF an event has no message in `docs/content.md` THEN THE SYSTEM SHALL show its name, palette, welcome and effects, and no note.
+- THE SYSTEM SHALL never show an invented birthday. No official date was found for Firefly, Cerydra, Sparkle, Sparxie, Robin, Carlotta, Cartethyia, Denia or Rover, so they wait for the owner's choice of date.
 - WHEN a UAE holiday and a personal event fall on the same date THE SYSTEM SHALL show the UAE holiday.
 - WHERE the owner has supplied artwork that may be used THE SYSTEM SHALL show the event's characters on that date only, still in Frozen and moving in Live. Without artwork THE SYSTEM SHALL show no character and no empty place for one. This is the only exception to the design system's rule against game characters, and it is built last.
 
 ### FR-23 Countdown (v1.2)
 As a visitor in the week before an event, I want to see it coming, so that I have a reason to come back.
 - WHEN the next FR-21 or FR-22 event starts within seven days, and no event is active, THE SYSTEM SHALL show its name and the time left on the first screen, counted to midnight in Asia/Dubai.
+- WHEN a character's birthday and any other event both start within seven days THE SYSTEM SHALL count down to the other event.
 - THE SYSTEM SHALL draw the time left as a snowflake that grows: its centre on the first day, then one of its six arms on each day after, complete when the event starts. The time SHALL also be there as text.
 - WHILE Live is on THE SYSTEM SHALL count in seconds. WHILE the page is Frozen THE SYSTEM SHALL show days and hours, and bring them up to date when the page opens or is returned to.
 - THE SYSTEM SHALL count down only to events that have been released: the UAE holidays from v1.2, and the personal events from v1.3.
@@ -289,10 +301,10 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 
 - Q: Which characters are personal favourites for FR-22? → A: The owner supplied the following preferences for design discussion (#138). Characters are allowed on their anniversary only, once there is artwork that may be used (30 Dec 2026).
   - Honkai: Star Rail — Firefly, Cerydra, Sparkle, Sparxie, Robin
-  - Genshin Impact — Furina, Anastasiya, Navia, Columbina, Sandrone, Citlali, Ayaka, Raiden, Yoimiya, Kokomi
-  - Wuthering Waves — Jinhsi, Jianxin, Cartethiya, Carlotta, Rover (both male and female), Denia
+  - Genshin Impact — Furina, Anastasya, Navia, Columbina, Sandrone, Citlali, Ayaka, Raiden, Yoimiya, Kokomi
+  - Wuthering Waves — Jinhsi, Jianxin, Cartethyia, Carlotta, Rover (both male and female), Denia
   - Zenless Zone Zero — Astra Yao, Robin, Miyabi, Remielle, Alice
-  - Strinova — Michelle
+  - Strinova — Michele
   - Hatsune Miku anniversary — Teto, Kagamine Rin and Kagamine Len alongside Miku
 
 - Q: When is the birthday event? → A: Every 25 August in Asia/Dubai (#138).
@@ -303,4 +315,12 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: How can the owner see an event before its date? → A: With a selector that opens after a hidden set of inputs (30 Dec 2026, #138).
 - Q: Should the site say that an event is coming? → A: Yes, with a snowflake timer in the seven days before it (30 Dec 2026, #138).
 
-Open question: the owner listed Robin under Zenless Zone Zero as well as Honkai: Star Rail. Confirm before looking for artwork.
+- Q: Is Robin meant under Zenless Zone Zero too? → A: Yes, from the collaboration (30 Dec 2026, #142).
+- Q: Who tops the Genshin list? → A: Furina (30 Dec 2026, #142).
+- Q: Who writes the personal events' messages? → A: The owner, each as their own story. The drafts are out of the repo and in #144 (30 Dec 2026).
+- Q: Do the characters get their own dates? → A: Yes, their birthdays (30 Dec 2026, #142).
+- Q: What was wrong with the first welcomes? → A: Underwhelming, and not unique. Each event now has its own (30 Dec 2026, #142).
+
+Open question: which dates should the characters without an official birthday get? Until then they belong to their game's anniversary.
+
+Open question: whose artwork? The owner holds that a fan site may use any. The published rules differ: HoYoverse and Kuro allow new fan works but not copies of official art, while Piapro allows its official Miku, Rin and Len illustrations for non-commercial use with credit. Original or commissioned fan art settles it.

@@ -120,7 +120,7 @@ A demo does the real thing in small. The leak tracer really marks the picture an
 
 Fake terminals, falling snow, skill bars, typing headlines, glow gradients, game characters, logos of technologies, statistics about the site itself, arrows after link text, text that stays hidden until you scroll to it, or scrolling that is slowed or held, except during the change between modes.
 
-One exception: on a game's own anniversary its characters may appear, once the owner has artwork that may be used (FR-22).
+One exception: on a game's own anniversary, or a character's birthday, its characters may appear, once the owner has artwork that may be used (FR-22).
 
 A glow gradient is a coloured blur behind something to make it look exciting. The gradient edge between Frozen and Live isn't one: it is there only during the change.
 

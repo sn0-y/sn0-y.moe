@@ -8,7 +8,7 @@ export function open({ events, setup, welcome, find }, focus) {
   box.className = 'sel'; box.setAttribute('aria-label', 'Event selector');
   const pages = [['/', 'Home'], ['/work/leak-tracing/', 'Leak tracing'], ['/work/playtest-access/', 'Playtest access'], ['/work/honeypot/', 'Honeypot'], ['/work/floe-modmail/', 'Floe Modmail'], ['/work/prize-draw/', 'Prize draw'], ['/work/map-assistant/', 'Map Assistant'], ['/work/oo-moderation-center/', 'OO Moderation Center']];
   box.innerHTML = `<div class="sel__top"><h2 class="heading">Events</h2><button class="s-link s-link--block" type="button" data-close>Close</button></div>
-  <label>Event<select data-event><option value="">Today, as visitors see it</option><optgroup label="UAE holidays">${list('uae')}</optgroup><optgroup label="Personal events">${list('personal')}</optgroup></select></label>
+  <label>Event<select data-event><option value="">Today, as visitors see it</option><optgroup label="UAE holidays">${list('uae')}</optgroup><optgroup label="Personal events">${list('personal')}</optgroup><optgroup label="Birthdays">${list('cast')}</optgroup></select></label>
   <div class="s-chips" role="group" aria-label="When"><button class="s-chip" type="button" data-when="on">On the day</button><button class="s-chip" type="button" data-when="count">The week before</button></div>
   <label data-range>Time left<input type="range" min="0" max="168" step="1" aria-label="Hours left"><output></output></label>
   <label>Page<select data-page>${pages.map(([url, name]) => `<option value="${url}"${url === location.pathname ? ' selected' : ''}>${name}</option>`).join('')}</select></label>
