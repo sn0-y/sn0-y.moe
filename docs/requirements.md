@@ -1,6 +1,6 @@
-# Requirements v1
+# Requirements
 
-Status: FR-18 expanded for #134 on 29 December 2026. FR-03 and FR-18 updated for #130 on 29 December 2026. Previously frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026, and the change plays to the end (#95: FR-06, NFR-06) and the theme changes the same way (#96: FR-02, FR-10, NFR-03, NFR-06) and controls answer every press (#97: FR-02, FR-16) changed on 24 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: v1.1 draft added on 29 December 2026 for #138 (FR-19 to FR-21; updates to FR-03, FR-16, FR-17, NFR-02, NFR-03, NFR-06, Out of scope, Cut order). v1.0.0 was released on 29 December 2026 at e358616 (FR-01 to FR-18, NFR-01 to NFR-06). Track: Lite (no user accounts or server-side user data, no client depends on it; no fixed due date; Floe remains first priority).
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -28,7 +28,7 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 
 ### FR-03 Work
 - THE SYSTEM SHALL list the seven projects from docs/content.md by name and show one at a time, with one or two sentences and a still.
-- THE SYSTEM SHALL give each of the seven projects its own page, an interactive spec sheet with an opening scene (FR-17), a diagram in steps, the project's still or demo, its facts, and answers to five questions: who needed it, what was going wrong, what was built, one hard decision and why, and what happened next.
+- THE SYSTEM SHALL give each of the seven projects its own underwater page (FR-19), an interactive technical spec sheet with a problem-to-solution experience (FR-20, evolving FR-17), the project's still or demo, its facts, and answers to five questions: who needed it, what was going wrong, what was built, one hard decision and why, and what happened next.
 - WHEN a visitor chooses a step of the diagram THE SYSTEM SHALL mark that step and explain it in words, in Frozen and without JavaScript too.
 - WHEN a visitor opens a question THE SYSTEM SHALL show its answer and leave the others as they are.
 - WHILE Live is on THE SYSTEM SHALL run the project's demo on its page.
@@ -82,6 +82,58 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHEN the visitor resets the Rules example THE SYSTEM SHALL return to the first preview and clear both messages.
 - THE SYSTEM SHALL use only fictional examples and local state, with no Discord requests or stored preferences.
 
+### FR-19 Surface and underwater depth (v1.1)
+As a visitor, I want the home page to feel like standing on ice and opening a project to break through into an underwater sheet, so that going deeper into a project feels physical and distinct.
+- THE SYSTEM SHALL keep the home page visually on the ice surface in both Frozen and Live, with surface ice sheets and floes and no underwater bubbles.
+- THE SYSTEM SHALL render every project page (`/work/<slug>`) with a deeper underwater colour palette and an underside-of-ice top edge, in Frozen and without JavaScript too.
+- WHILE the switch is off (Frozen) THE SYSTEM SHALL keep underwater project pages completely still, with no rising bubbles and no demo or framework JavaScript (preserving FR-02 and NFR-01).
+- WHILE Live is on, WHEN a visitor navigates from the home page to a project page THE SYSTEM SHALL play a brief ice-break entry transition into the underwater sheet WHERE the browser supports it, carrying the project title across without blocking browser navigation.
+- WHILE Live is on, WHEN a visitor returns from a project page to the home page THE SYSTEM SHALL surface back onto the ice cleanly.
+- WHILE Live is on, WHEN a visitor navigates from one project page to another THE SYSTEM SHALL remain underwater and blend between the two underwater sheets (FR-16).
+- WHILE Live is on on a project page THE SYSTEM SHALL render subtle underwater bubbles that both rise in a gentle continuous loop and react to page entry (breaking the ice), pointer movement and scrolling.
+- WHEN a visitor switches from Live to Frozen on a project page THE SYSTEM SHALL stop all bubbling immediately and return the page to its still underwater state.
+- WHILE the device asks for reduced motion (NFR-03) THE SYSTEM SHALL render the underwater palette with no bubbles or ice-break motion.
+- WHILE the underwater layer is off screen or the tab is hidden (NFR-06) THE SYSTEM SHALL draw nothing.
+
+### FR-20 Problem-to-solution project experiences (v1.1)
+As a visitor, I want each project's technical spec sheet to let me feel the problem first-hand and see why sn0-y's solution works, rather than stepping through a passive slideshow.
+- THE SYSTEM SHALL replace the passive step-by-step slideshow ("Play the steps", FR-17) across all seven project pages with an interactive problem-to-solution experience tailored to each project, while keeping every page structured as a technical spec sheet (facts, five case-study questions, next-project link, FR-03).
+- WHILE Live is on, WHEN a visitor opens any project page THE SYSTEM SHALL let the visitor trigger or interact with the real failure mode ("what was going wrong") and then apply sn0-y's solution ("what was built") to experience how the system resolves it:
+  1. **Leak tracing:** experience a stolen screenshot pointing at the wrong player, then enable per-viewer personal watermarks to trace the leaked copy (and see unclear matches name nobody).
+  2. **Playtest access:** experience manual role/key mistakes letting the wrong person in, then test the three event rules (member list, first-come pool, pre-matched keys) gating access cleanly.
+  3. **Honeypot:** experience a compromised member account slipping edited scam art past basic filters, then watch the trap channel and perceptual image hash comparison catch and report it.
+  4. **Floe Modmail:** experience scattered DMs and lost moderation context, then route a member's message into a private Discord ticket with staff-only notes and dashboard history.
+  5. **Prize draw:** experience messy chat screenshot check-ins and fairness doubts, then weight check-ins, settle the race order upfront with `crypto.getRandomValues`, and play out the predetermined race.
+  6. **Map Assistant:** experience ambiguous text-only strategy callouts, then layer a map, sketch routes and place markers so a team sees one shared plan.
+  7. **OO Moderation Center:** experience deleted messages, unexplained timeouts and missed DMs, then preserve evidence, escalate a strike to senior review and deliver a private multilingual notice.
+- WHEN a visitor interacts with a project experience THE SYSTEM SHALL give immediate visual and textual feedback, support full keyboard operation with at least 44 px targets, announce state changes politely to screen readers, and provide a Reset/Replay control.
+- WHILE the page is Frozen or JavaScript is unavailable THE SYSTEM SHALL present the problem and solution clearly in static visual and text form with no framework JavaScript (FR-02, NFR-01).
+- WHILE the device asks for reduced motion (NFR-03) THE SYSTEM SHALL keep every interactive problem-to-solution experience usable without moving transitions.
+- THE SYSTEM SHALL use only fictional data, artwork drawn for this site, and client names cleared in ADR-003 (FR-05).
+
+### FR-21 UAE public holiday Easter eggs (v1.1)
+As a visitor visiting on a UAE holiday, I want the site to reflect the occasion with its own colours, atmosphere and a personal note from sn0-y, while staying static in Frozen and richly reactive in Live.
+- THE SYSTEM SHALL support all nine UAE holidays:
+  1. New Year's Day (1 January, Gregorian)
+  2. Eid Al Fitr (1–3 Shawwal, Hijri)
+  3. Arafah Day (9 Dhu Al-Hijjah, Hijri)
+  4. Eid Al Adha (10–12 Dhu Al-Hijjah, Hijri)
+  5. Islamic / Hijri New Year (1 Muharram, Hijri)
+  6. Prophet Muhammad's Birthday / Mawlid Al-Nabi (12 Rabi Al-Awwal, Hijri)
+  7. UAE Flag Day (3 November, Gregorian)
+  8. Commemoration Day (30 November, Gregorian)
+  9. UAE National Day / Eid Al Etihad (2–3 December, Gregorian)
+- WHEN the current date in United Arab Emirates time (`Asia/Dubai`, UTC+4) matches one of the nine holidays THE SYSTEM SHALL automatically activate that holiday's Easter egg across the site.
+- WHEN the current `Asia/Dubai` date does not match any of the nine holidays THE SYSTEM SHALL render the standard sn0-y themes with no holiday UI or holiday switcher exposed to visitors.
+- THE SYSTEM SHALL resolve Gregorian and Hijri holiday dates locally without a backend service, tracking cookies or runtime third-party network requests (ADR-001, NFR-04; exact calendar mechanism settled in ADR-005).
+- WHILE a holiday is active and the page is Frozen THE SYSTEM SHALL apply that holiday's static light/dark colour palette and display its greeting and personal message/story from `docs/content.md` with no animations, no framework JavaScript, and within NFR-01's 10 KB compressed JS and 200 KB transfer budgets.
+- WHILE a holiday is active and Live is on THE SYSTEM SHALL apply that holiday's Live light/dark colour palette, display the personal message/story, and run bespoke reactive effects and animations appropriate to the holiday (including welcome calligraphy animations on celebratory/cultural holidays and a respectful, restrained treatment on Commemoration Day).
+- WHEN a holiday welcome animation runs in Live THE SYSTEM SHALL allow the visitor to skip or dismiss it by click, tap or Escape without trapping focus or blocking navigation, and provide a way to replay it.
+- FOR EVERY one of the nine holidays across all four theme states (`frozen`, `frozen-dark`, `live`, `live-dark`) THE SYSTEM SHALL maintain WCAG 2.2 AA contrast (at least 4.5:1 for text on backgrounds and ice/underwater layers, and 3:1 for control edges), verified by automated contrast tests.
+- WHILE the device asks for reduced motion (NFR-03) THE SYSTEM SHALL display the holiday's static palette, static calligraphy/visuals and personal message with no moving animations.
+- WHILE a holiday visual is off screen or the tab is hidden (NFR-06) THE SYSTEM SHALL draw nothing.
+- THE SYSTEM SHALL source every holiday greeting and personal message/story about the owner verbatim from `docs/content.md` (never invented).
+
 ## Should
 
 ### FR-07 Prize draw demo
@@ -123,10 +175,11 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHILE Live is on, WHEN the servers first come into view THE SYSTEM SHALL send one request along its path, then rest.
 - WHEN a visitor goes from one page to another THE SYSTEM SHALL blend the two in about 0.18 seconds and carry the project's title across in about 0.32, WHERE the browser can.
 - THE SYSTEM SHALL never hide text or a control until the visitor scrolls to it.
-- THE SYSTEM SHALL let the page get deeper in colour below the first screen, with a few large sheets of ice under the content, in Frozen and without JavaScript too.
+- THE SYSTEM SHALL let the page get deeper in colour below the first screen, with a few large sheets of ice under the content, in Frozen and without JavaScript too (on the home page, sheets of ice stay on the surface; project pages go underwater per FR-19).
 - WHILE Live is on THE SYSTEM SHALL let those sheets pass at their own speed as the page scrolls and give way to the pointer, then rest.
 
 ### FR-17 Project scenes
+_In v1.1, FR-20 evolves the passive step-by-step slideshow ("Play the steps") on every project page into an interactive problem-to-solution experience while preserving static Frozen/no-JS readability._
 - THE SYSTEM SHALL open each project page with a scene of that project, drawn for this site.
 - WHEN a visitor chooses a step THE SYSTEM SHALL show that step in the scene, in Frozen and without JavaScript too.
 - WHILE Live is on THE SYSTEM SHALL move the scene from one step to the next.
@@ -143,18 +196,18 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 
 ## Non-functional
 - NFR-01 Performance: WHEN the home page first loads with the switch off THE SYSTEM SHALL transfer under 200 KB and score at least 95 for performance in mobile Lighthouse. WHILE the switch is off THE SYSTEM SHALL load at most 10 KB of compressed script on any page.
-- NFR-02 Accessibility: THE SYSTEM SHALL meet WCAG 2.2 AA, work with a keyboard alone and expose the switch as a labelled control with its state. Movement that starts by itself SHALL end within 5 seconds.
-- NFR-03 Motion: WHILE the device asks for reduced motion THE SYSTEM SHALL keep the switch and demos usable without moving transitions, change modes, themes and pages at once, and keep the emblem and the scenes still.
+- NFR-02 Accessibility: THE SYSTEM SHALL meet WCAG 2.2 AA, work with a keyboard alone and expose the switch as a labelled control with its state. Movement that starts by itself SHALL end within 5 seconds, except in Live mode for underwater project-page bubbles (FR-19) and active holiday ambient effects (FR-21), which stop immediately when switching to Frozen and are disabled under reduced motion (NFR-03).
+- NFR-03 Motion: WHILE the device asks for reduced motion THE SYSTEM SHALL keep the switch and demos usable without moving transitions, change modes, themes and pages at once, and keep the emblem, the scenes, underwater bubbles (FR-19), interactive experience transitions (FR-20) and holiday animations (FR-21) still.
 - NFR-04 Privacy: THE SYSTEM SHALL set no tracking cookies and load no third-party scripts.
 - NFR-05 Sharing: THE SYSTEM SHALL give every page a title, a description and a link preview image.
-- NFR-06 Smoothness: THE SYSTEM SHALL never delay, block or take over scrolling, except while the mode or the theme changes (FR-06, FR-10). Movement SHALL cause no main-thread task over 50 ms while the visitor scrolls, measured in Chromium with the CPU slowed 4 times. THE SYSTEM SHALL draw nothing for movement that is off screen, at rest or in a hidden tab.
+- NFR-06 Smoothness: THE SYSTEM SHALL never delay, block or take over scrolling, except while the mode or the theme changes (FR-06, FR-10). Movement SHALL cause no main-thread task over 50 ms while the visitor scrolls, measured in Chromium with the CPU slowed 4 times. THE SYSTEM SHALL draw nothing for movement that is off screen, at rest or in a hidden tab. This includes underwater bubbles (FR-19) and holiday animations (FR-21).
 
-## Out of scope (v1)
-- Blog, CMS, contact form, accounts, analytics dashboard, Arabic version, a photo of the owner
+## Out of scope
+- Blog, CMS, contact form, accounts, analytics dashboard, full Arabic site translation (brief Arabic greetings and calligraphy inside UAE holiday Easter eggs in FR-21 are in scope for v1.1), a photo of the owner, backend or runtime third-party holiday APIs, visitor-facing holiday preview switchers
 
 ## Cut order
 There is no time budget, so nothing is cut because of a date. If the owner decides to cut, the order is FR-17, then FR-16, then FR-15, then FR-14, then the demos in the order FR-13, FR-12, FR-11, FR-09,
-FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scene is cut opens with its title on the ice. The copy, FR-01 to FR-06 and FR-10 are never cut.
+FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scene is cut opens with its title on the ice. The copy, FR-01 to FR-06 and FR-10 are never cut. For v1.1, if the owner decides to cut, bespoke per-holiday ambient animations cut before holiday palettes/stories (FR-21), reactive bubble physics cuts before underwater depth styling (FR-19), and problem-to-solution experiences (FR-20) keep static Frozen/no-JS parity.
 
 ## Clarify log
 - Q: Can client names appear? → A: First no; then Strinova, Fate Trigger, Game Test Pilot and Ordinary Oddness yes, any other only as "+1 (NDA)" (22 Dec 2026).
@@ -188,5 +241,11 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: May a visitor cut the change between Frozen and Live short? → A: No. It plays to the end and the page doesn't scroll until then. Escape cancels only while Live is still loading (24 Dec 2026).
 - Q: How does a visitor without a keyboard get out of a slow load? → A: With a Cancel button (24 Dec 2026).
 - Q: Which part of OO Moderation Center should the portfolio show? → A: The full feature set, with reminders as one part of moderation (owner, 29 Dec 2026, #134).
+- Q: Keep v1.0 as-is and scope gamification, UAE holiday Easter eggs, and ice-to-underwater project pages as v1.1? → A: Yes; v1.0.0 released and closed out first, then v1.1 Intake (#138) approved to go (29 Dec 2026).
+- Q: What does "gamify every experience" mean? → A: Keep each project page as a technical spec, replacing the rigid step-by-step slideshows with interactive experiences that let the visitor feel the problem and see why sn0-y's solution works (29 Dec 2026, #138).
+- Q: How should underwater bubbling work with Frozen and Live? → A: Live mode only (Frozen/Live switch is the toggle). Bubbles both loop gently and react to the visitor (29 Dec 2026, #138).
+- Q: Which UAE holidays should be included? → A: Nine — New Year's Day, Eid Al Fitr, Arafah Day, Eid Al Adha, Islamic/Hijri New Year, Prophet Muhammad's Birthday (Mawlid Al-Nabi), Flag Day, Commemoration Day, and UAE National Day / Eid Al Etihad (29 Dec 2026, #138).
+- Q: How should holiday Easter eggs activate and appear in Frozen vs Live? → A: Auto-activate on the UAE date (`Asia/Dubai`) only. Show in both Frozen (static palette + personal message/story) and Live (highly reactive effects, site colour shifts, calligraphy welcome animations, and personal story) (29 Dec 2026, #138).
+- Q: How should Hijri dates be calculated? → A: Static `Intl.DateTimeFormat` (`islamic-umalqura`) + overrides or a small calendar package (to settle in ADR-005) (29 Dec 2026, #138).
 
-Open questions are on the Intake issue.
+Open v1.1 clarify questions are on Intake issue #138.
