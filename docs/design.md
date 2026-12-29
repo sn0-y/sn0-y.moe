@@ -155,12 +155,27 @@ Use `oo-moderation-center` for the page and scene, and `moderation` for the demo
 radio to Work in source order. Keep the final item reachable on narrow screens and allow its
 title to wrap. Link the Ordinary Oddness role to the page using the existing project chip.
 
-The still shows a single reminder and a private reply on two sheets of paper. The scene follows
-the five steps in content.md. Highlight the chosen rule, reveal the preview, place the public
-message in the channel, show the language choices, then reveal the private reply. Use the existing
-line, paper and accent tokens. Keep the explanation available without animation or scripts.
+The Work still pairs a reported drawing with its case record. Use the five stages in the
+[showcase](content.md#oo-moderation-center-showcase) for the opening scene. Draw the reported post,
+a claim mark, the attached evidence, the review decision and the private notice. Keep the same
+drawing and fictional case number throughout. Use existing line, paper and accent tokens.
 
-In Live, use a labelled native rule selector and a preview with a Post reminder button. Replace
+On the project page place “What the bot handles” after the demo and before Facts. Render the
+showcase groups as native details with visible summaries and the first open. Keep the five
+case-study questions separate. Work gets the compact demo and a link to the full case study.
+Use one typed collection of examples for both the static list and the Live selector. Keep
+project-specific fields optional so other projects retain their existing layout.
+
+In Live use a labelled native “Explore” select above one example at a time. Start with Reports.
+Keep the selector in place, show the role and current state in words, and make the next action
+a real button. Announce the result politely. Preserve focus when possible, moving it to the
+next relevant control when its predecessor disappears. Show Reset for each changed example.
+Use a local reducer for the case timeline. Derive both views from the same events, omitting
+internal fields from the member rendering. Other examples start with their own fictional data.
+Use the existing tokens, ordinary document flow, reduced motion and 44 px targets. No live
+service calls. Test each branch and reset, private fields, switching examples, and static access.
+
+In the Rules example, use a labelled native rule selector and a preview with a Post reminder button. Replace
 the preview with the posted message and four language buttons. Keep focus on the first language
 button after posting. Mark the selected button with aria-pressed. Announce the private reply in
 a polite live region with the correct lang attribute. Reset returns focus to the selector.

@@ -470,6 +470,101 @@ These are fictional rules for a drawing club.
 | Credit | Name the artist when you share a drawing. | 絵を共有するときは作者の名前を書いてください。 | 그림을 공유할 때는 작가의 이름을 적어 주세요. | 分享畫作時，請註明作者姓名。 |
 | Feedback | Ask before giving feedback. | 感想を伝える前に、相手に聞いてください。 | 피드백을 주기 전에 먼저 물어봐 주세요. | 提供意見前，請先徵得對方同意。 |
 
+## OO Moderation Center showcase
+
+For #134. Move the summary, Experience line, steps and answers into the corresponding entries when the build lands. Keep the facts and four-language reminder copy.
+
+**Work summary**
+
+I built the Discord moderation bot for Ordinary Oddness. It takes a report from the first flagged message through evidence, staff review and a private explanation for the member.
+
+**Experience**
+
+- Built OO Moderation Center for reports, case files, ban reviews, member notices and server moderation
+
+**Follow a report**
+
+1. **Report.** A member reports a drawing posted without credit. The report goes to the staff queue.
+2. **Claim.** A moderator takes the report and opens the member’s history.
+3. **Check.** The moderator checks the message against the rule, adds a reason and previews a strike.
+4. **Review.** In this example the strike brings the case to senior staff. They can approve a ban or choose a temporary timeout.
+5. **Notify.** The member gets a private explanation. Staff can see the decision and whether the notice arrived.
+
+**Who needed it**
+
+I manage the Ordinary Oddness Discord server. A member can flag a message in a few clicks.
+The moderator who picks it up needs the original message, the relevant rule and the history
+behind it. A second moderator may have to review that decision later.
+
+**What was going wrong**
+
+A message can disappear before another moderator sees it. A timeout tells the next person on
+shift what happened to the account, but it doesn’t explain why. And a member who has direct
+messages turned off can miss the explanation altogether.
+
+**What I built**
+
+I built a Discord bot that connects the report queue, evidence and moderation history. Staff
+can start from a message or a member, check earlier cases and preview an action. The case
+file keeps the reason, supporting material and later corrections together. Members have their
+own view of their standing, notices and cases.
+
+**One hard decision**
+
+What should happen when another strike could mean a ban? I built a review step into that path.
+Senior staff can read the earlier cases alongside the new one and choose between a ban and a
+timeout. The record shows which decision they made.
+
+**What happened next**
+
+The bot is running in Ordinary Oddness. Try the report above from both sides. Issue a strike,
+open the member’s profile, then revoke the case and see what changes. The examples use a
+fictional drawing club.
+
+### What the bot handles
+
+Each numbered title and description appears in Frozen. The following “Try” line describes the Live interaction.
+
+1. **Reports and evidence.** Report a message from Discord’s context menu. Staff can claim the report, inspect history, dismiss it, delete the message or issue a strike. A case can include the original message, attachments and a snapshot, or an explanation when evidence is missing.
+
+   Try claiming a report about an uncredited drawing. Compare dismissing it with previewing a strike. Show the attached drawing and preserve the draft when the evidence explanation is missing.
+
+2. **Strikes and ban review.** Staff choose a rule, severity and reason, then check the proposed outcome. Senior staff review escalated cases and choose whether to approve a ban or use a temporary timeout.
+
+   Try both decisions on the same fictional history. Show who made the decision and how a banned member can reach the appeal route.
+
+3. **Case files and staff notes.** Staff can search by case number or member, review evidence, edit reasons, add information, resume unfinished cases and reopen or revoke decisions. Private notes can be added, edited and removed. The log also tracks actions taken directly in Discord.
+
+   Try completing a case started outside the bot. Add a sample staff note, correct the reason, then revoke the case and choose whether to lift the restriction.
+
+4. **Leak cases and agreements.** Staff can preserve evidence before removing a post, decide what the member sees, request an explanation and send an agreement. The acceptance receipt records the wording, language and time. Staff can then unmute the member.
+
+   Try following a fictional unreleased sketch from removal to agreement, acceptance and unmute. Keep the staff evidence separate from the member’s notice.
+
+5. **Member standing and notices.** Members can see their standing, active restrictions and recent cases, read reasons and shared evidence, choose a language, contact staff or follow a ban appeal link. A private inbox keeps notices accessible when direct messages fail.
+
+   Try turning off direct messages. Open the missed notice from the inbox and compare the profile with the staff case file.
+
+6. **Direct actions.** Moderators can apply or end timeouts and mutes, kick, softban, ban or unban a member. They can also remove a message without saving it as case evidence.
+
+   Try choosing an action and inspecting its effect before confirming or cancelling. Compare removing a message with preserving it for a case.
+
+7. **Channel controls.** Staff can clear messages, change slowmode, lock or unlock a channel and start or end a wider lockdown.
+
+   Try slowing a busy drawing challenge, locking the channel and restoring the prior state. Preview a cleanup before applying it.
+
+8. **Rules and announcements.** Staff can preview, publish and update rules in place, post reminders and send announcements. Members can look up a rule privately in English, Japanese, Korean or Traditional Chinese.
+
+   Try the existing reminder. Switch languages and watch only the private reply change.
+
+9. **Server settings and member data.** Server leads can configure permissions, protected members, mute roles, staff attribution, reusable reasons and wording. They can review and export a member’s stored data or erase selected categories.
+
+   Try comparing the actions available to two staff roles. Preview which fictional records would be removed by a scoped data request and cancel or confirm it.
+
+10. **Team statistics.** Monthly summaries show case types, reports handled, median first response time and later revocations by moderator.
+
+    Try moving between two example months. Show the reports behind the median and label every figure as sample data.
+
 ## Assets
 
 | Asset | Status | Who |
