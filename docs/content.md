@@ -84,7 +84,7 @@ The text of each project's own page is under [Project pages](#project-pages).
 
 - Built the server from nothing: channels, roles and permissions
 - Wrote and published its rules
-- Building its moderation bot
+- Built OO Moderation Center so staff can look up rules in four languages, review reports and keep case notes
 
 **Administrator**, Game Test Pilot
 
