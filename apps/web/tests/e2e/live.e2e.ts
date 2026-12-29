@@ -1121,7 +1121,7 @@ test("when Live fails partway, everything already started is stopped", async ({
 		await page.evaluate(
 			() => (window as unknown as { started: Element[] }).started.length,
 		),
-	).toBe(6);
+	).toBe(7);
 	// A demo starts when it comes near the screen, so go and look.
 	await slot(page, "leak").scrollIntoViewIfNeeded();
 	await page.getByRole("radio", { name: "Honeypot" }).check();

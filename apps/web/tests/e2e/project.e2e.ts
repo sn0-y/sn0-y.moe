@@ -65,6 +65,14 @@ const orderedProjects: ProjectSpec[] = [
 			"https://github.com/fsltech-team/Strinova-Map-Assistant",
 		],
 	},
+	{
+		slug: "oo-moderation-center",
+		title: "OO Moderation Center",
+		stepsTitle: "Follow a report",
+		ordered: true,
+		stepCount: 5,
+		links: [],
+	},
 ];
 
 /** A project has a scene when it has a file for one, so adding a scene changes nothing here. */
@@ -190,7 +198,7 @@ test.describe("without JavaScript (FR-02, FR-03)", () => {
 				}
 			}
 
-			const questions = page.locator("details.s-fold");
+			const questions = page.locator(".answers details.s-fold");
 			await expect(questions).toHaveCount(5);
 			await expect(questions.first()).toHaveAttribute("open");
 			for (const question of (await questions.all()).slice(1)) {
@@ -320,7 +328,7 @@ test("the steps work with the arrow keys and are explained (NFR-02)", async ({
 	await expect(step("Button")).toBeChecked();
 	await expect(step("Button")).toBeFocused();
 	await expect(step("Button")).toHaveAccessibleDescription(
-		/The chat gets a message with a button/,
+		"The bot posts a button in chat under the tester’s name. The screenshots stay hidden.",
 	);
 	await expect(page.locator("#step-2-text")).toBeVisible();
 });
@@ -468,6 +476,9 @@ test("sections follow the editorial order, use rules and real definition lists, 
 		expect(headings).toEqual([
 			project.stepsTitle,
 			"Try it",
+			...(project.slug === "oo-moderation-center"
+				? ["What the bot handles"]
+				: []),
 			"Facts",
 			"Questions",
 			`Next ${nextProject.title}`,

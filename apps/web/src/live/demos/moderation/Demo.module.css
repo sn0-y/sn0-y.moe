@@ -1,0 +1,73 @@
+.desk {
+	display: grid;
+	gap: 1rem;
+	color: var(--ink);
+	justify-items: start;
+}
+.desk section {
+	border-inline-start: 3px solid var(--link);
+	padding: 0.5rem 1rem;
+	background: color-mix(in srgb, var(--link) 6%, transparent);
+}
+.desk strong {
+	color: var(--link);
+}
+.desk p {
+	margin: 0.6rem 0;
+	overflow-wrap: anywhere;
+}
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.desk :is(button, select) {
+	font: inherit;
+	color: var(--link);
+	background: transparent;
+	border: 1px solid currentColor;
+	border-radius: 1.5rem;
+	padding: 0.4rem 0.9rem;
+	min-height: 44px;
+	cursor: pointer;
+}
+.desk option {
+	color: CanvasText;
+	background: Canvas;
+}
+.desk :is(button, select):focus-visible {
+	outline: 3px solid var(--link);
+	outline-offset: 3px;
+}
+.desk button:is(:hover, [aria-pressed="true"]) {
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+	background: color-mix(in srgb, var(--link) 12%, transparent);
+}
+.desk,
+.desk > *,
+.desk section {
+	min-width: 0;
+	max-width: 100%;
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
+}
+.desk label {
+	display: grid;
+	gap: 0.35rem;
+	max-width: 100%;
+}
+.desk select {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	text-overflow: ellipsis;
+}
+.desk [hidden] {
+	display: none;
+}
+.desk img {
+	width: 140px;
+	max-width: 100%;
+	border-radius: 0.5rem;
+}

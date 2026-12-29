@@ -14,12 +14,16 @@ export default defineConfig({
 	testMatch: "*.e2e.ts",
 	// Each test has its own browser context, so tests in one file can run side by side too.
 	fullyParallel: true,
+	// Half the usual number on a 12-core machine, because memory runs out before cores do. CI keeps the default.
+	workers: process.env.CI ? undefined : 3,
 	forbidOnly: Boolean(process.env.CI),
 	reporter: "list",
 	use: { baseURL: url },
 	projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
 	webServer: {
-		command: `bun run build && bun run preview --host 127.0.0.1 --port ${port}`,
+		// Astro moves its preview to the background when an agent runs it: Playwright then stops with "exited
+		// early", and the server stays behind. --ignore-lock keeps it in front, so it ends with the tests.
+		command: `bun run build && bun run preview --ignore-lock --host 127.0.0.1 --port ${port}`,
 		url,
 		reuseExistingServer: false,
 	},

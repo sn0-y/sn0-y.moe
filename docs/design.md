@@ -86,7 +86,7 @@ with them, and issue 5 added Playwright.
 | Path | Holds |
 | --- | --- |
 | `apps/web/src/pages/index.astro` | Home |
-| `apps/web/src/pages/work/[slug].astro` | One page for each of the six projects |
+| `apps/web/src/pages/work/[slug].astro` | One page for each of the seven projects |
 | `apps/web/src/components/scenes/` | The scene of each project: one `<slug>.astro` file auto-discovered by `[slug].astro`, containing one inline SVG with a state for each step |
 | `apps/web/src/components/home/` | The sections of the home page |
 | `apps/web/src/components/stills/` | The still of each demo and of the servers. A demo task replaces its own |
@@ -142,12 +142,46 @@ Rules for every demo:
 | Order | Section | Frozen | Live |
 | --- | --- | --- | --- |
 | 1 | First screen | Brand, one line, emblem that glints, then rests | Ice parts around the pointer; the emblem breaks and mends |
-| 2 | Work | One project at a time from a list of six, with a still. The marker slides to the chosen one | Each demo running, and one project blending into the next |
+| 2 | Work | One project at a time from a list of seven, with a still. The marker slides to the chosen one | Each demo running, and one project blending into the next |
 | 3 | Servers | A drawing of the three servers | One request travels by itself, then follow another, or switch a server off |
 | 4 | Experience | Roles that open | Roles that unfold |
 | 5 | Contact | Email, LinkedIn, GitHub | The same |
 
 In Live, the heading of each section softens from cut letters to round ones as it comes into view.
+
+### OO Moderation Center
+
+Use `oo-moderation-center` for the page and scene, and `moderation` for the demo. Add the seventh
+radio to Work in source order. Keep the final item reachable on narrow screens and allow its
+title to wrap. Link the Ordinary Oddness role to the page using the existing project chip.
+
+The Work still pairs a reported drawing with its case record. Use the five stages in the
+[showcase](content.md#oo-moderation-center-showcase) for the opening scene. Draw the reported post,
+a claim mark, the attached evidence, the review decision and the private notice. Keep the same
+drawing and fictional case number throughout. Use existing line, paper and accent tokens.
+
+On the project page place “What the bot handles” after the demo and before Facts. Render the
+showcase groups as native details with visible summaries and the first open. Keep the five
+case-study questions separate. Work gets the compact demo and a link to the full case study.
+Use one typed collection of examples for both the static list and the Live selector. Keep
+project-specific fields optional so other projects retain their existing layout.
+
+In Live use a labelled native “Explore” select above one example at a time. Start with Reports.
+Keep the selector in place, show the role and current state in words, and make the next action
+a real button. Announce the result politely. Preserve focus when possible, moving it to the
+next relevant control when its predecessor disappears. Show Reset for each changed example.
+Use a local reducer for the case timeline. Derive both views from the same events, omitting
+internal fields from the member rendering. Other examples start with their own fictional data.
+Use the existing tokens, ordinary document flow, reduced motion and 44 px targets. No live
+service calls. Test each branch and reset, private fields, switching examples, and static access.
+
+In the Rules example, use a labelled native rule selector and a preview with a Post reminder button. Replace
+the preview with the posted message and four language buttons. Keep focus on the first language
+button after posting. Mark the selected button with aria-pressed. Announce the private reply in
+a polite live region with the correct lang attribute. Reset returns focus to the selector.
+Use the same component on both surfaces. No account, free text, network or persistence.
+Test every translation, replacing a reply, reset, keyboard focus and the seven-project navigation
+loop with and without scripts. Check the compressed script and home transfer budgets.
 
 ## Project pages
 

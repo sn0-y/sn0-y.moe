@@ -58,9 +58,9 @@ function rows(text: string): string[][] {
 		);
 }
 
-test("the six projects are those of the Work table, in its order", () => {
+test("the seven projects are those of the Work table, in its order", () => {
 	const table = rows(between(copy, "\n## Work\n", "\n## "));
-	expect(projects).toHaveLength(6);
+	expect(projects).toHaveLength(7);
 	expect(
 		projects.map(({ order, title, summary }) => [
 			String(order),

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import LiveDemo from "../LiveDemo.astro";
+import StillImage from "../Still.astro";
 import AccessStill from "../stills/AccessStill.astro";
 import FloeStill from "../stills/FloeStill.astro";
 import HoneypotStill from "../stills/HoneypotStill.astro";
@@ -16,6 +17,7 @@ const stills = new Map<string, typeof RaceStill>([
 	["floe-modmail", FloeStill],
 	["prize-draw", RaceStill],
 	["map-assistant", MapStill],
+	["oo-moderation-center", StillImage],
 ]);
 
 const projects = (await getCollection("work"))
