@@ -9,6 +9,7 @@ const PROJECTS = [
 	["floe-modmail", "Floe Modmail"],
 	["prize-draw", "Prize draw"],
 	["map-assistant", "Map Assistant"],
+	["oo-moderation-center", "OO Moderation Center"],
 ] as const;
 
 type Arrival = {

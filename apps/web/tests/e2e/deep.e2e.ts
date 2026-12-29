@@ -9,6 +9,7 @@ const PROJECTS = [
 	"floe-modmail",
 	"prize-draw",
 	"map-assistant",
+	"oo-moderation-center",
 ].map((slug) => `/work/${slug}/`);
 
 const mode = (page: Page) => page.getByRole("switch", { name: /^Live/ });
