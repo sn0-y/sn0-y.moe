@@ -56,7 +56,8 @@
       "gates": [
         "full"
       ],
-      "when_exists": "apps/web/playwright.config.ts"
+      "when_exists": "apps/web/playwright.config.ts",
+      "exclusive": true
     },
     {
       "name": "image",
@@ -64,7 +65,8 @@
       "gates": [
         "full"
       ],
-      "when_exists": "Dockerfile"
+      "when_exists": "Dockerfile",
+      "exclusive": true
     }
   ],
   "ci": {
