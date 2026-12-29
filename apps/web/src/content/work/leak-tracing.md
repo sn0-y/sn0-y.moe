@@ -1,6 +1,6 @@
 ---
 title: Leak tracing
-summary: "Each image carries a unique watermark tied to its recipient. If it leaks, the original recipient can be identified."
+summary: "Each tester gets a personal, watermarked copy of a screenshot. If it leaks, staff can compare it with the copies the bot handed out."
 status: live
 order: 1
 facts:
@@ -13,21 +13,21 @@ facts:
   - label: "Handles"
     value: "Images only"
   - label: "A trace gives"
-    value: "The picture, whose copy it was, and when they opened it"
+    value: "A side-by-side comparison when there’s a clear match"
   - label: "Stack"
-    value: "TypeScript, discord.js, Sapphire, PostgreSQL, S3, sharp, bwip-js"
+    value: "TypeScript, Bun, PostgreSQL, Drizzle ORM"
 stepsTitle: Follow a picture
 steps:
   - name: "Upload"
-    text: "A tester posts a screenshot. The bot takes it, keeps it in S3 storage and tracks it in a database under a media ID."
+    text: "A tester uploads up to ten screenshots at once. The bot keeps the originals private."
   - name: "Button"
-    text: "The chat gets a message with a button, tied to that media ID. The picture itself isn't shown."
+    text: "The bot posts a button in chat under the tester’s name. The screenshots stay hidden."
   - name: "Open"
-    text: "Another tester presses the button, and the bot queues a watermark job for them."
+    text: "Another tester presses the button. Only they can see the copies the bot sends them."
   - name: "Mark"
-    text: "The job marks their copy with a viewer ID, made for that one person and that one picture."
+    text: "Each copy carries a watermark unique to that viewer and picture. Open it again and you get the same copy."
   - name: "Trace"
-    text: "If the copy turns up outside, the ID traces it to the picture, its recipient and the time."
+    text: "Staff compare a leaked picture with a matching copy side by side. If the match is unclear, the bot names nobody."
 image: ../../assets/work/leak-tracing.webp
 imageAlt: "Night scene with an ice tower, marked for one tester"
 demo: leak
@@ -45,18 +45,18 @@ watermark on it, so it pointed at the wrong person. It forced us to turn attachm
 
 ## What I built
 
-A bot that stands between the person who posts a picture and the people who look at it. Nobody sees a
-picture until they ask for it, and asking is what creates their marked copy. Two people who open the same
-screenshot get two different copies, so a leaked copy can be traced back to its recipient.
+I built a Discord bot that gives each viewer a different copy of the same screenshot. If a picture
+turns up outside the test, the bot compares it with the copies it handed out. Staff review a match
+before they confirm it. The mark tells them whose copy it was. It can’t tell them who posted it.
 
 ## One hard decision
 
-Leaving video out. Marking a video for every viewer is expensive. The cheaper way is to send people to a
-website to watch it, but members are wary of being sent to a website from a chat. Neither was good enough,
-so the bot does one thing, and does it for pictures only.
+I decided the bot should sometimes leave staff without a name. Two copies can look close enough
+that picking the nearest one would put the wrong tester under suspicion. In that case, the bot
+reports no clear match.
 
 ## What happened next
 
-Testers can share screenshots again, through the bot, and a leaked copy can be traced back to its recipient. Video is still unsolved.
+Testers can share screenshots again. Staff can check several leaked images together and see how many point to the same viewer.
 The demo on this page uses a general technique I wrote for this site, not the one the bot uses. You can mark
 a picture for a recipient, edit it, and see whether the mark still identifies whose copy it was.
