@@ -22,7 +22,8 @@
         "fast",
         "full"
       ],
-      "when_exists": "package.json"
+      "when_exists": "package.json",
+      "reuse": true
     },
     {
       "name": "types",
@@ -31,7 +32,8 @@
         "fast",
         "full"
       ],
-      "when_exists": "package.json"
+      "when_exists": "package.json",
+      "reuse": true
     },
     {
       "name": "test",
@@ -40,7 +42,8 @@
         "fast",
         "full"
       ],
-      "when_exists": "apps/web/tests"
+      "when_exists": "apps/web/tests",
+      "reuse": true
     },
     {
       "name": "build",
