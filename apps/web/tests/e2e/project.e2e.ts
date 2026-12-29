@@ -68,7 +68,7 @@ const orderedProjects: ProjectSpec[] = [
 	{
 		slug: "oo-moderation-center",
 		title: "OO Moderation Center",
-		stepsTitle: "Follow a reminder",
+		stepsTitle: "Follow a report",
 		ordered: true,
 		stepCount: 5,
 		links: [],
@@ -198,7 +198,7 @@ test.describe("without JavaScript (FR-02, FR-03)", () => {
 				}
 			}
 
-			const questions = page.locator("details.s-fold");
+			const questions = page.locator(".answers details.s-fold");
 			await expect(questions).toHaveCount(5);
 			await expect(questions.first()).toHaveAttribute("open");
 			for (const question of (await questions.all()).slice(1)) {
@@ -476,6 +476,9 @@ test("sections follow the editorial order, use rules and real definition lists, 
 		expect(headings).toEqual([
 			project.stepsTitle,
 			"Try it",
+			...(project.slug === "oo-moderation-center"
+				? ["What the bot handles"]
+				: []),
 			"Facts",
 			"Questions",
 			`Next ${nextProject.title}`,

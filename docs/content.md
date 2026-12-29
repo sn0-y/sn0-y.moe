@@ -38,7 +38,7 @@ The switches, **Frozen / Live** and light or dark, are at the top right of every
 | 4 | Floe Modmail | I'm building a Discord support desk where members message a bot and staff reply in private tickets. The dashboard keeps the conversation history and staff notes. | FR-08 | Own product. Staff never answer from the dashboard |
 | 5 | Prize draw | Each daily check-in earns one ticket for the shortlist. Once the finalists are chosen, everyone in each race has an equal chance, and the result is set before the carts move. | FR-07 | Made for Game Test Pilot and its event partners |
 | 6 | Map Assistant | I built the drawing tools and image layers that Strinova teams use to plan routes together. Try a smaller version here. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
-| 7 | OO Moderation Center | I built a Discord bot for Ordinary Oddness. Moderators can review reports and keep case notes, and members can read the rules in four languages. | FR-18 | Link from Ordinary Oddness in Experience |
+| 7 | OO Moderation Center | I built the Discord moderation bot for Ordinary Oddness. It takes a report from the first flagged message through evidence, staff review and a private explanation for the member. | FR-18 | Link from Ordinary Oddness in Experience |
 
 Under each still: "Go live to use this one."
 Then a link to the project's own page: "More about Leak tracing", and so on.
@@ -85,7 +85,7 @@ The text of each project's own page is under [Project pages](#project-pages).
 
 - Built the server from nothing: channels, roles and permissions
 - Wrote and published its rules
-- Built OO Moderation Center so staff can look up rules in four languages, review reports and keep case notes
+- Built OO Moderation Center for reports, case files, ban reviews, member notices and server moderation
 
 **Administrator**, Game Test Pilot
 
@@ -424,64 +424,6 @@ Links: [Open the real tool](https://strinova.fsltech.cn/),
 | Languages | English, Japanese, Korean and Traditional Chinese |
 | Stack | TypeScript, discord.js, Drizzle ORM |
 
-**Follow a reminder**
-
-1. **Choose.** A moderator picks the rule that applies to the conversation.
-2. **Preview.** The bot shows the moderator the wording and where the reminder will go. They can still change their mind.
-3. **Post.** One reminder appears in the channel in English. Everyone reading the conversation can see it.
-4. **Choose a language.** A member presses a language button under the reminder.
-5. **Read.** The bot shows the translation to that member alone. The conversation carries on below the original reminder.
-
-**Who needed it**
-
-I manage the Ordinary Oddness Discord server. I set up its channels and roles and wrote its rules.
-The people who read those rules and the moderators who apply them use the same bot.
-
-**What was going wrong**
-
-A rule can be easy to find when you first join a server and hard to find in the middle of a conversation.
-A moderator needs to point to one line. A member might need that line in a different language.
-
-**What I built**
-
-I built OO Moderation Center. Members can look up a rule by number and read it privately.
-Moderators can bring the same rule into a conversation. When something needs a closer look,
-staff can review a report, read the member’s case history and leave notes for the next moderator.
-
-**One hard decision**
-
-Which part of a reminder should everyone see? Posting four versions would take up most of a phone
-screen. Sending everything privately would leave the rest of the channel guessing which rule applied.
-I kept one reminder in the conversation and made each translation private.
-
-**What happened next**
-
-The bot is running in the Ordinary Oddness server. Try both sides of a reminder here. Pick a rule
-as a moderator, then switch languages as a reader. The examples are made up for this page.
-Only the reply underneath changes when you choose another language.
-
-## Moderation demo copy
-
-Use “Rule”, “Preview”, “Post reminder”, “Channel”, “Only you can see this” and “Reset”.
-These are fictional rules for a drawing club.
-
-| Rule | English | 日本語 | 한국어 | 繁體中文 |
-| --- | --- | --- | --- | --- |
-| Credit | Name the artist when you share a drawing. | 絵を共有するときは作者の名前を書いてください。 | 그림을 공유할 때는 작가의 이름을 적어 주세요. | 分享畫作時，請註明作者姓名。 |
-| Feedback | Ask before giving feedback. | 感想を伝える前に、相手に聞いてください。 | 피드백을 주기 전에 먼저 물어봐 주세요. | 提供意見前，請先徵得對方同意。 |
-
-## OO Moderation Center showcase
-
-For #134. Move the summary, Experience line, steps and answers into the corresponding entries when the build lands. Keep the facts and four-language reminder copy.
-
-**Work summary**
-
-I built the Discord moderation bot for Ordinary Oddness. It takes a report from the first flagged message through evidence, staff review and a private explanation for the member.
-
-**Experience**
-
-- Built OO Moderation Center for reports, case files, ban reviews, member notices and server moderation
-
 **Follow a report**
 
 1. **Report.** A member reports a drawing posted without credit. The report goes to the staff queue.
@@ -520,6 +462,18 @@ timeout. The record shows which decision they made.
 The bot is running in Ordinary Oddness. Try the report above from both sides. Issue a strike,
 open the member’s profile, then revoke the case and see what changes. The examples use a
 fictional drawing club.
+
+## Moderation demo copy
+
+Use “Rule”, “Preview”, “Post reminder”, “Channel”, “Only you can see this” and “Reset”.
+These are fictional rules for a drawing club.
+
+| Rule | English | 日本語 | 한국어 | 繁體中文 |
+| --- | --- | --- | --- | --- |
+| Credit | Name the artist when you share a drawing. | 絵を共有するときは作者の名前を書いてください。 | 그림을 공유할 때는 작가의 이름을 적어 주세요. | 分享畫作時，請註明作者姓名。 |
+| Feedback | Ask before giving feedback. | 感想を伝える前に、相手に聞いてください。 | 피드백을 주기 전에 먼저 물어봐 주세요. | 提供意見前，請先徵得對方同意。 |
+
+## OO Moderation Center showcase
 
 ### What the bot handles
 

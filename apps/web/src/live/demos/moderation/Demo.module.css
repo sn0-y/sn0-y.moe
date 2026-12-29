@@ -44,3 +44,30 @@
 	text-underline-offset: 0.25em;
 	background: color-mix(in srgb, var(--link) 12%, transparent);
 }
+.desk,
+.desk > *,
+.desk section {
+	min-width: 0;
+	max-width: 100%;
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
+}
+.desk label {
+	display: grid;
+	gap: 0.35rem;
+	max-width: 100%;
+}
+.desk select {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	text-overflow: ellipsis;
+}
+.desk [hidden] {
+	display: none;
+}
+.desk img {
+	width: 140px;
+	max-width: 100%;
+	border-radius: 0.5rem;
+}

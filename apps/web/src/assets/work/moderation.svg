@@ -1,16 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="370" viewBox="0 0 720 370">
-<title>Channel reminder and private translation</title>
+<title>Reported drawing and private case notice</title>
 <rect width="720" height="370" rx="22" fill="#dbeff6"/>
 <g stroke="#126374" stroke-width="3" fill="#fff">
-<rect x="40" y="34" width="530" height="158" rx="16"/>
-<path d="M90 190v78q0 20 20 20h53m-14-14 14 14-14 14" fill="none"/>
-<rect x="191" y="217" width="485" height="121" rx="16" fill="#12304b" stroke="none"/>
-<path d="M223 281v-14a12 12 0 0 1 24 0v14" fill="none" stroke="#99efee"/>
-<rect x="217" y="280" width="36" height="26" rx="4" fill="#99efee" stroke="none"/>
+<rect x="32" y="36" width="252" height="298" rx="16"/>
+<rect x="322" y="36" width="366" height="298" rx="16"/>
+<g transform="translate(5 6) scale(1.16)">
+<rect x="42" y="100" width="180" height="110" rx="8"/>
+<path d="M42 196l64-74 47 56 23-28 46 46M83 149l23 5 12-18" fill="none"/>
+<circle cx="155" cy="128" r="12" fill="#dbeff6"/>
+</g>
+<rect x="340" y="203" width="330" height="110" rx="12" fill="#12304b" stroke="none"/>
 </g>
 <g font-family="sans-serif" font-size="23" fill="#12304b">
-<text x="70" y="75" font-weight="bold"># Channel</text>
-<text x="70" y="118">Name the artist when you share a drawing.</text>
-<text x="70" y="162" fill="#126374">EN　　 JA　　 KO　　 ZH</text>
-<text x="279" y="263" fill="#99efee" font-weight="bold">Only you can see this</text>
-<text x="279" y="306" fill="white">分享畫作時，請註明作者姓名。</text></g></svg>
+<text x="56" y="87" font-weight="bold">Report #42</text>
+<text x="56" y="294">Artist unknown</text>
+<text x="350" y="87" font-weight="bold">Case #42 · Claimed</text>
+<text x="350" y="133">Drawing saved</text>
+<text x="350" y="172">Timeout approved</text>
+<text x="360" y="245" fill="#99efee" font-weight="bold">Private notice</text>
+<text x="360" y="285" fill="white">Please credit the artist.</text>
+</g></svg>

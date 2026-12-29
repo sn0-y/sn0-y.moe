@@ -1,6 +1,6 @@
 ---
 title: "OO Moderation Center"
-summary: "I built a Discord bot for Ordinary Oddness. Moderators can review reports and keep case notes, and members can read the rules in four languages."
+summary: "I built the Discord moderation bot for Ordinary Oddness. It takes a report from the first flagged message through evidence, staff review and a private explanation for the member."
 status: "live"
 order: 7
 facts:
@@ -14,47 +14,50 @@ facts:
     value: "English, Japanese, Korean and Traditional Chinese"
   - label: "Stack"
     value: "TypeScript, discord.js, Drizzle ORM"
-stepsTitle: "Follow a reminder"
+stepsTitle: "Follow a report"
 steps:
-  - name: "Choose"
-    text: "A moderator picks the rule that applies to the conversation."
-  - name: "Preview"
-    text: "The bot shows the moderator the wording and where the reminder will go. They can still change their mind."
-  - name: "Post"
-    text: "One reminder appears in the channel in English. Everyone reading the conversation can see it."
-  - name: "Choose a language"
-    text: "A member presses a language button under the reminder."
-  - name: "Read"
-    text: "The bot shows the translation to that member alone. The conversation carries on below the original reminder."
+  - name: "Report"
+    text: "A member reports a drawing posted without credit. The report goes to the staff queue."
+  - name: "Claim"
+    text: "A moderator takes the report and opens the member’s history."
+  - name: "Check"
+    text: "The moderator checks the message against the rule, adds a reason and previews a strike."
+  - name: "Review"
+    text: "In this example the strike brings the case to senior staff. They can approve a ban or choose a temporary timeout."
+  - name: "Notify"
+    text: "The member gets a private explanation. Staff can see the decision and whether the notice arrived."
 image: "../../assets/work/moderation.svg"
-imageAlt: "A channel reminder and a private reply on separate sheets"
+imageAlt: "A reported mountain drawing and case #42 with a private timeout notice"
 demo: "moderation"
 ---
 
 ## Who needed it
 
-I manage the Ordinary Oddness Discord server. I set up its channels and roles and wrote its rules.
-The people who read those rules and the moderators who apply them use the same bot.
+I manage the Ordinary Oddness Discord server. A member can flag a message in a few clicks.
+The moderator who picks it up needs the original message, the relevant rule and the history
+behind it. A second moderator may have to review that decision later.
 
 ## What was going wrong
 
-A rule can be easy to find when you first join a server and hard to find in the middle of a conversation.
-A moderator needs to point to one line. A member might need that line in a different language.
+A message can disappear before another moderator sees it. A timeout tells the next person on
+shift what happened to the account, but it doesn’t explain why. And a member who has direct
+messages turned off can miss the explanation altogether.
 
 ## What I built
 
-I built OO Moderation Center. Members can look up a rule by number and read it privately.
-Moderators can bring the same rule into a conversation. When something needs a closer look,
-staff can review a report, read the member’s case history and leave notes for the next moderator.
+I built a Discord bot that connects the report queue, evidence and moderation history. Staff
+can start from a message or a member, check earlier cases and preview an action. The case
+file keeps the reason, supporting material and later corrections together. Members have their
+own view of their standing, notices and cases.
 
 ## One hard decision
 
-Which part of a reminder should everyone see? Posting four versions would take up most of a phone
-screen. Sending everything privately would leave the rest of the channel guessing which rule applied.
-I kept one reminder in the conversation and made each translation private.
+What should happen when another strike could mean a ban? I built a review step into that path.
+Senior staff can read the earlier cases alongside the new one and choose between a ban and a
+timeout. The record shows which decision they made.
 
 ## What happened next
 
-The bot is running in the Ordinary Oddness server. Try both sides of a reminder here. Pick a rule
-as a moderator, then switch languages as a reader. The examples are made up for this page.
-Only the reply underneath changes when you choose another language.
+The bot is running in Ordinary Oddness. Try the report above from both sides. Issue a strike,
+open the member’s profile, then revoke the case and see what changes. The examples use a
+fictional drawing club.
