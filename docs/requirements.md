@@ -112,7 +112,7 @@ As a visitor, I want each project's technical spec sheet to let me feel the prob
 - WHILE the device asks for reduced motion (NFR-03) THE SYSTEM SHALL keep every interactive problem-to-solution experience usable without moving transitions.
 - THE SYSTEM SHALL use only fictional data, artwork drawn for this site, and client names cleared in ADR-003 (FR-05).
 
-### FR-21 UAE public holiday Easter eggs (v1.1)
+### FR-21 UAE public holiday Easter eggs (v1.2)
 As a visitor visiting on a UAE holiday, I want the site to reflect the occasion with its own colours, atmosphere and a personal note from sn0-y, while staying static in Frozen and richly reactive in Live.
 - THE SYSTEM SHALL support all nine UAE holidays:
   1. New Year's Day (1 January, Gregorian)
@@ -128,9 +128,9 @@ As a visitor visiting on a UAE holiday, I want the site to reflect the occasion 
 - WHEN the current `Asia/Dubai` date matches neither a holiday nor a personal event (FR-22) THE SYSTEM SHALL render the standard sn0-y themes, with no holiday UI besides the countdown (FR-23) and the hidden selector (FR-24).
 - THE SYSTEM SHALL resolve Gregorian and Hijri holiday dates locally without a backend service, tracking cookies or runtime third-party network requests (ADR-001, NFR-04; exact calendar mechanism settled in ADR-005).
 - WHILE a holiday is active and the page is Frozen THE SYSTEM SHALL apply that holiday's static light/dark colour palette and display its greeting and personal message/story from `docs/content.md` with no holiday animation, no framework JavaScript, and within NFR-01's 10 KB compressed JS and 200 KB transfer budgets.
-- THE SYSTEM SHALL show the greeting as one line on the first screen, with a link to the whole message directly below that screen, and keep FR-01 true on 390 x 844.
+- THE SYSTEM SHALL show the event's name as one line on the first screen, with a link to the whole message directly below that screen, and keep FR-01 true on 390 x 844.
 - WHILE a holiday is active and Live is on THE SYSTEM SHALL apply that holiday's Live light/dark colour palette, display the personal message/story, and run bespoke reactive effects and animations appropriate to the holiday (including welcome calligraphy animations on celebratory/cultural holidays and a respectful, restrained treatment on Commemoration Day).
-- THE SYSTEM SHALL play the welcome animation at most once per visit and event.
+- THE SYSTEM SHALL start the welcome animation by itself at most once per visit and event. A replay the visitor asks for doesn't count.
 - IF a Hijri and a Gregorian holiday fall on the same date THEN THE SYSTEM SHALL show the Hijri one.
 - WHEN a holiday welcome animation runs in Live THE SYSTEM SHALL allow the visitor to skip or dismiss it by click, tap or Escape without trapping focus or blocking navigation, and provide a way to replay it.
 - FOR EVERY one of the nine holidays across all four theme states (`frozen`, `frozen-dark`, `live`, `live-dark`) THE SYSTEM SHALL maintain WCAG 2.2 AA contrast (at least 4.5:1 for text on backgrounds and ice/underwater layers, and 3:1 for control edges), verified by automated contrast tests.
@@ -159,13 +159,14 @@ As a visitor in the week before an event, I want to see it coming, so that I hav
 - WHEN the next FR-21 or FR-22 event starts within seven days, and no event is active, THE SYSTEM SHALL show its name and the time left on the first screen, counted to midnight in Asia/Dubai.
 - THE SYSTEM SHALL draw the time left as a snowflake that grows: its centre on the first day, then one of its six arms on each day after, complete when the event starts. The time SHALL also be there as text.
 - WHILE Live is on THE SYSTEM SHALL count in seconds. WHILE the page is Frozen THE SYSTEM SHALL show days and hours, and bring them up to date when the page opens or is returned to.
+- THE SYSTEM SHALL count down only to events that have been released: the UAE holidays from v1.2, and the personal events from v1.3.
 - WHEN the countdown ends while the page is open in Live THE SYSTEM SHALL start the event without a reload.
 - THE SYSTEM SHALL not announce each second to screen readers.
 - WHEN the next event is Commemoration Day THE SYSTEM SHALL show no countdown. It is a day of remembrance.
 
 ### FR-24 Hidden event selector (v1.2)
 As the owner, I want to see every event on any day, so that I can check it before its date.
-- WHEN someone enters up, up, down, down, left, right, left, right, B, A outside a text field, or presses the snowflake in the menu six times within four seconds, THE SYSTEM SHALL open a selector with every event and each day of the countdown.
+- WHEN someone enters up, up, down, down, left, right, left, right, B, A outside a text field, or presses the snowflake in the menu six times within four seconds, THE SYSTEM SHALL open a selector with every released event and each day of the countdown.
 - WHILE an event is chosen in the selector THE SYSTEM SHALL show it on every page of that tab as it will look on its date, until the visitor chooses Today or closes the tab.
 - THE SYSTEM SHALL load the selector only after the code is entered. It is an Easter egg and not a secret: anyone who reads the source can find it, so it SHALL show nothing private.
 
@@ -237,7 +238,7 @@ _Changed for v1.1: the scene and its steps are the Frozen and no-JavaScript vers
 - NFR-06 Smoothness: THE SYSTEM SHALL never delay, block or take over scrolling, except while the mode or the theme changes (FR-06, FR-10). Movement SHALL cause no main-thread task over 50 ms while the visitor scrolls, measured in Chromium with the CPU slowed 4 times. THE SYSTEM SHALL draw nothing for movement that is off screen, at rest or in a hidden tab. This includes underwater bubbles (FR-19) and holiday animations (FR-21).
 
 ## Out of scope
-- Blog, CMS, contact form, accounts, analytics dashboard, full Arabic site translation (brief Arabic greetings and calligraphy inside UAE holiday Easter eggs in FR-21 are in scope for v1.1), a photo of the owner, backend or runtime third-party holiday APIs, a visible holiday switcher (the hidden one is FR-24)
+- Blog, CMS, contact form, accounts, analytics dashboard, full Arabic site translation (brief Arabic greetings and calligraphy inside UAE holiday Easter eggs in FR-21 are in scope for v1.2), a photo of the owner, backend or runtime third-party holiday APIs, a visible holiday switcher (the hidden one is FR-24)
 
 ## Cut order
 There is no time budget, so nothing is cut because of a date. If the owner decides to cut, the order is FR-17, then FR-16, then FR-15, then FR-14, then the demos in the order FR-13, FR-12, FR-11, FR-09,
