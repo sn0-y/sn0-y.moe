@@ -124,7 +124,7 @@ As a visitor visiting on a UAE holiday, I want the site to reflect the occasion 
   8. Commemoration Day (30 November, Gregorian)
   9. UAE National Day / Eid Al Etihad (2–3 December, Gregorian)
 - WHEN the current date in United Arab Emirates time (`Asia/Dubai`, UTC+4) matches one of the nine holidays THE SYSTEM SHALL automatically activate that holiday's Easter egg across the site.
-- WHEN the current `Asia/Dubai` date does not match any of the nine holidays THE SYSTEM SHALL render the standard sn0-y themes with no holiday UI or holiday switcher exposed to visitors.
+- WHEN the current `Asia/Dubai` date matches neither a holiday nor a personal event (FR-22) THE SYSTEM SHALL render the standard sn0-y themes with no holiday UI or holiday switcher exposed to visitors.
 - THE SYSTEM SHALL resolve Gregorian and Hijri holiday dates locally without a backend service, tracking cookies or runtime third-party network requests (ADR-001, NFR-04; exact calendar mechanism settled in ADR-005).
 - WHILE a holiday is active and the page is Frozen THE SYSTEM SHALL apply that holiday's static light/dark colour palette and display its greeting and personal message/story from `docs/content.md` with no animations, no framework JavaScript, and within NFR-01's 10 KB compressed JS and 200 KB transfer budgets.
 - WHILE a holiday is active and Live is on THE SYSTEM SHALL apply that holiday's Live light/dark colour palette, display the personal message/story, and run bespoke reactive effects and animations appropriate to the holiday (including welcome calligraphy animations on celebratory/cultural holidays and a respectful, restrained treatment on Commemoration Day).
@@ -134,6 +134,19 @@ As a visitor visiting on a UAE holiday, I want the site to reflect the occasion 
 - WHILE a holiday visual is off screen or the tab is hidden (NFR-06) THE SYSTEM SHALL draw nothing.
 - THE SYSTEM SHALL source every holiday greeting and personal message/story about the owner verbatim from `docs/content.md` (never invented).
 - THE SYSTEM SHALL end each message with “— snowy” as readable text. In Live the letters may appear in a single handwriting animation lasting at most five seconds. Frozen and reduced motion show the complete signature immediately.
+
+### FR-22 Personal events (v1.1 draft, #138)
+
+- WHEN no FR-21 holiday is active THE SYSTEM SHALL match the calendar date in Asia/Dubai against the following recurring events. Use the named anniversary date, independent of server reset times.
+  - 26 April — Honkai: Star Rail
+  - 23 May — Wuthering Waves
+  - 4 July — Zenless Zone Zero
+  - 31 August — Hatsune Miku
+  - Day 256 — Programmer's Day (12 September in leap years, 13 September otherwise)
+  - 28 September — Genshin Impact
+  - 22 November — Strinova global launch
+- WHILE an event is active THE SYSTEM SHALL use a static palette in Frozen and add reactive effects in Live under the same contrast, motion, local resolution and performance constraints as FR-21. Only display personal copy approved in `docs/content.md`, signed “— snowy”.
+- Pending owner input: birthday day and month. Proposed overlap rule: UAE holidays take priority. Character artwork requires a separate design-system decision before use.
 
 ## Should
 
@@ -250,5 +263,7 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: How should Hijri dates be calculated? → A: Static `Intl.DateTimeFormat` (`islamic-umalqura`) + overrides or a small calendar package (to settle in ADR-005) (29 Dec 2026, #138).
 
 - Q: What should the nine messages say and how should they be signed? → A: Use the owner’s revisions for New Year, Eid Al Fitr, Flag Day and Commemoration Day and retain the other five drafts. Sign each “— snowy”, with optional lettering animation in Live (29 Dec 2026, #138).
+
+- Q: Which personal dates belong on the calendar? → A: See FR-22. Exclude Floe’s anniversary. The owner was born in the UAE, so there is no move-to-UAE anniversary (29 Dec 2026, #138).
 
 Open v1.1 clarify questions are on Intake issue #138.
