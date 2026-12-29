@@ -32,3 +32,9 @@ clients above doesn't change.
 
 The owner also cleared Wuthering Waves, for their current role as a moderator of its official Discord
 server. Name it only for that role.
+
+## Added on 30 December 2026
+The owner asked for anniversary events (FR-22, #138). Honkai: Star Rail, Genshin Impact, Zenless Zone Zero,
+Wuthering Waves, Hatsune Miku and the characters listed with them in docs/requirements.md may be named as
+things the owner enjoys, in those events only. None of them is a client, and the event must not suggest it.
+Wuthering Waves may still be named for the moderator role. The list of clients doesn't change.

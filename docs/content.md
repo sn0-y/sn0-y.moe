@@ -535,8 +535,8 @@ Cancelled projects, private repos presented as links, and anything that points t
 
 ## UAE holiday messages (v1.1, FR-21)
 
-Draft for review, 29 December 2026. The New Year message is dated. Keep it as a note from 2026
-when shown in later years and ask the owner before changing the year.
+Reviewed by the owner on 29 December 2026. The New Year message names 2027, its first showing. Ask the
+owner for a new one before 1 January 2028.
 
 ### New Year's Day
 
@@ -544,7 +544,7 @@ when shown in later years and ask the owner before changing the year.
 
 Somewhere between the things I finished, the things I abandoned, and the things I promised myself I'd get back to, another year passed.
 
-It's 2026 and I suppose I'm not too proud of where I am, but sometimes you've got to stand tall and tough it out until the very end. For people like us, giving up is never an option.
+It's 2027 and I suppose I'm not too proud of where I am, but sometimes you've got to stand tall and tough it out until the very end. For people like us, giving up is never an option.
 
 This year, I hope I spend a little less time worrying about where I should be and a little more enjoying where I am.
 
@@ -637,5 +637,100 @@ Somewhere between the late nights writing code, the communities I've become part
 The UAE has given me room to dream a little bigger than I otherwise might have. I hope that one day, something I build gives a little of that back.
 
 كل عام والإمارات بخير
+
+— snowy
+
+## Personal event messages (v1.3, FR-22)
+
+**Drafts. The owner has not approved these.** They are written in the first person to be corrected, so
+nothing here may ship until the owner has edited it.
+
+### Honkai: Star Rail
+
+**All aboard.**
+
+Some stories are better from a window seat, with no idea what the next stop looks like.
+
+Happy anniversary to Honkai: Star Rail, and to Firefly, who deserved every sunrise she got.
+
+— snowy
+
+### Wuthering Waves
+
+**Happy anniversary, Wuthering Waves.**
+
+I know this one from both sides. I play it, and I help look after the people who play it, as a moderator of its official Discord server.
+
+On the loud days it's easy to forget that everyone in there turned up because they love the same thing. Today the waves can be as loud as they like.
+
+— snowy
+
+### Zenless Zone Zero
+
+**Be kind, rewind.**
+
+Happy anniversary, Zenless Zone Zero. It made a video shop feel like the coolest place in the city, and I've had a soft spot for old televisions ever since.
+
+Turn the volume up. Astra Yao would.
+
+— snowy
+
+### snowy's birthday
+
+**Apparently, it's my birthday.**
+
+Another year older, considerably more experienced at creating problems for myself, and occasionally better at solving them.
+
+I'm still figuring things out. There are things I thought I'd have achieved by now, and things I've achieved that I never thought I could.
+
+If you're reading this today, thank you for stopping by. Consider yourself invited. Have some cake. It's on me.
+
+— snowy
+
+### Hatsune Miku
+
+**ミク、お誕生日おめでとう！**
+
+Today is a perfectly reasonable excuse for the entire website to turn turquoise.
+
+There's something wonderful about a voice that has allowed so many people to find their own. Thousands of producers, artists, animators and creators, each contributing something entirely theirs.
+
+Somewhere along the way, I became one of the many people who found a little happiness in all of it.
+
+39!
+
+— snowy
+
+### Programmer's Day
+
+**Happy day 256.**
+
+It's the 256th day of the year, one for every value that fits in a byte, so naturally somebody made it a holiday.
+
+To everyone who fixed one bug today and found two more behind it: same.
+
+Light up all the pixels. One of them is a bug. Let's call it a feature.
+
+— snowy
+
+### Genshin Impact
+
+**Happy anniversary, traveler.**
+
+I went in to look at the view and came out with a list of favourites far too long for one page.
+
+Furina is at the top of it. Don't tell the others.
+
+— snowy
+
+### Strinova
+
+**Happy anniversary, Strinova.**
+
+Most people launch a game expecting to play it. Somehow, I ended up building things for the people playing it.
+
+Behind every tournament, playtest, community event and seemingly simple Discord interaction, there's an extraordinary amount of work that nobody ever sees.
+
+I'm glad I got to be part of some of it.
 
 — snowy

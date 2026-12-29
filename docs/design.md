@@ -276,3 +276,4 @@ backups in S3. It never shows addresses, host names, port numbers or which clien
 - [ADR-002](decisions/ADR-002-no-client-names.md): no client names (superseded)
 - [ADR-003](decisions/ADR-003-named-clients.md): four clients may be named, any other stays confidential
 - [ADR-004](decisions/ADR-004-typescript-preact-demos.md): demos in TypeScript and Preact
+- [ADR-005](decisions/ADR-005-static-event-dates.md): event dates worked out in the browser, with a table of confirmed UAE dates
