@@ -32,12 +32,13 @@ The switches, **Frozen / Live** and light or dark, are at the top right of every
 
 | Order | Project | Copy | Demo | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Leak tracing | Each image carries a unique watermark tied to its recipient. If it leaks, the original recipient can be identified. | FR-09 | General technique, never client code |
+| 1 | Leak tracing | Each tester gets a personal, watermarked copy of a screenshot. If it leaks, staff can compare it with the copies the bot handed out. | FR-09 | General technique, never client code |
 | 2 | Playtest access | The bot checks who can join a playtest. Depending on the event, it grants a Discord role, hands out a test account or delivers a personal key. | FR-12 | Used for Fate Trigger and Strinova |
 | 3 | Honeypot | I built a bot that catches compromised accounts through a trap channel and recognises edited copies of known scam images. It's already in use, with Game Test Pilot and Ordinary Oddness next. | FR-11 | Own work, inspired by communities the owner has worked for. Change the last sentence when it runs in those two |
 | 4 | Floe Modmail | I'm building a Discord support desk where members message a bot and staff reply in private tickets. The dashboard keeps the conversation history and staff notes. | FR-08 | Own product. Staff never answer from the dashboard |
 | 5 | Prize draw | Each daily check-in earns one ticket for the shortlist. Once the finalists are chosen, everyone in each race has an equal chance, and the result is set before the carts move. | FR-07 | Made for Game Test Pilot and its event partners |
 | 6 | Map Assistant | I built the drawing tools and image layers that Strinova teams use to plan routes together. Try a smaller version here. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
+| 7 | OO Moderation Center | I built the Discord moderation bot for Ordinary Oddness. It takes a report from the first flagged message through evidence, staff review and a private explanation for the member. | FR-18 | Link from Ordinary Oddness in Experience |
 
 Under each still: "Go live to use this one."
 Then a link to the project's own page: "More about Leak tracing", and so on.
@@ -84,7 +85,7 @@ The text of each project's own page is under [Project pages](#project-pages).
 
 - Built the server from nothing: channels, roles and permissions
 - Wrote and published its rules
-- Building its moderation bot
+- Built OO Moderation Center for reports, case files, ban reviews, member notices and server moderation
 
 **Administrator**, Game Test Pilot
 
@@ -133,16 +134,16 @@ the Work table, "Next: Playtest access", and the last one leads back to the firs
 | For | Communities that run closed beta tests |
 | Kind | Discord bot |
 | Handles | Images only |
-| A trace gives | The picture, whose copy it was, and when they opened it |
-| Stack | TypeScript, discord.js, Sapphire, PostgreSQL, S3, sharp, bwip-js |
+| A trace gives | A side-by-side comparison when there’s a clear match |
+| Stack | TypeScript, Bun, PostgreSQL, Drizzle ORM |
 
 **Follow a picture**
 
-1. **Upload.** A tester posts a screenshot. The bot takes it, keeps it in S3 storage and tracks it in a database under a media ID.
-2. **Button.** The chat gets a message with a button, tied to that media ID. The picture itself isn't shown.
-3. **Open.** Another tester presses the button, and the bot queues a watermark job for them.
-4. **Mark.** The job marks their copy with a viewer ID, made for that one person and that one picture.
-5. **Trace.** If the copy turns up outside, the ID traces it to the picture, its recipient and the time.
+1. **Upload.** A tester uploads up to ten screenshots at once. The bot keeps the originals private.
+2. **Button.** The bot posts a button in chat under the tester’s name. The screenshots stay hidden.
+3. **Open.** Another tester presses the button. Only they can see the copies the bot sends them.
+4. **Mark.** Each copy carries a watermark unique to that viewer and picture. Open it again and you get the same copy.
+5. **Trace.** Staff compare a leaked picture with a matching copy side by side. If the match is unclear, the bot names nobody.
 
 **Who needed it**
 
@@ -156,19 +157,19 @@ watermark on it, so it pointed at the wrong person. It forced us to turn attachm
 
 **What I built**
 
-A bot that stands between the person who posts a picture and the people who look at it. Nobody sees a
-picture until they ask for it, and asking is what creates their marked copy. Two people who open the same
-screenshot get two different copies, so a leaked copy can be traced back to its recipient.
+I built a Discord bot that gives each viewer a different copy of the same screenshot. If a picture
+turns up outside the test, the bot compares it with the copies it handed out. Staff review a match
+before they confirm it. The mark tells them whose copy it was. It can’t tell them who posted it.
 
 **One hard decision**
 
-Leaving video out. Marking a video for every viewer is expensive. The cheaper way is to send people to a
-website to watch it, but members are wary of being sent to a website from a chat. Neither was good enough,
-so the bot does one thing, and does it for pictures only.
+I decided the bot should sometimes leave staff without a name. Two copies can look close enough
+that picking the nearest one would put the wrong tester under suspicion. In that case, the bot
+reports no clear match.
 
 **What happened next**
 
-Testers can share screenshots again, through the bot, and a leaked copy can be traced back to its recipient. Video is still unsolved.
+Testers can share screenshots again. Staff can check several leaked images together and see how many point to the same viewer.
 The demo on this page uses a general technique I wrote for this site, not the one the bot uses. You can mark
 a picture for a recipient, edit it, and see whether the mark still identifies whose copy it was.
 
@@ -412,6 +413,111 @@ drawn for this site.
 
 Links: [Open the real tool](https://strinova.fsltech.cn/),
 [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant)
+
+### OO Moderation Center
+
+| Fact | Value |
+| --- | --- |
+| Status | In use |
+| For | Ordinary Oddness |
+| Kind | Discord bot |
+| Languages | English, Japanese, Korean and Traditional Chinese |
+| Stack | TypeScript, discord.js, Drizzle ORM |
+
+**Follow a report**
+
+1. **Report.** A member reports a drawing posted without credit. The report goes to the staff queue.
+2. **Claim.** A moderator takes the report and opens the member’s history.
+3. **Check.** The moderator checks the message against the rule, adds a reason and previews a strike.
+4. **Review.** In this example the strike brings the case to senior staff. They can approve a ban or choose a temporary timeout.
+5. **Notify.** The member gets a private explanation. Staff can see the decision and whether the notice arrived.
+
+**Who needed it**
+
+I manage the Ordinary Oddness Discord server. A member can flag a message in a few clicks.
+The moderator who picks it up needs the original message, the relevant rule and the history
+behind it. A second moderator may have to review that decision later.
+
+**What was going wrong**
+
+A message can disappear before another moderator sees it. A timeout tells the next person on
+shift what happened to the account, but it doesn’t explain why. And a member who has direct
+messages turned off can miss the explanation altogether.
+
+**What I built**
+
+I built a Discord bot that connects the report queue, evidence and moderation history. Staff
+can start from a message or a member, check earlier cases and preview an action. The case
+file keeps the reason, supporting material and later corrections together. Members have their
+own view of their standing, notices and cases.
+
+**One hard decision**
+
+What should happen when another strike could mean a ban? I built a review step into that path.
+Senior staff can read the earlier cases alongside the new one and choose between a ban and a
+timeout. The record shows which decision they made.
+
+**What happened next**
+
+The bot is running in Ordinary Oddness. Try the report above from both sides. Issue a strike,
+open the member’s profile, then revoke the case and see what changes. The examples use a
+fictional drawing club.
+
+## Moderation demo copy
+
+Use “Rule”, “Preview”, “Post reminder”, “Channel”, “Only you can see this” and “Reset”.
+These are fictional rules for a drawing club.
+
+| Rule | English | 日本語 | 한국어 | 繁體中文 |
+| --- | --- | --- | --- | --- |
+| Credit | Name the artist when you share a drawing. | 絵を共有するときは作者の名前を書いてください。 | 그림을 공유할 때는 작가의 이름을 적어 주세요. | 分享畫作時，請註明作者姓名。 |
+| Feedback | Ask before giving feedback. | 感想を伝える前に、相手に聞いてください。 | 피드백을 주기 전에 먼저 물어봐 주세요. | 提供意見前，請先徵得對方同意。 |
+
+## OO Moderation Center showcase
+
+### What the bot handles
+
+Each numbered title and description appears in Frozen. The following “Try” line describes the Live interaction.
+
+1. **Reports and evidence.** Report a message from Discord’s context menu. Staff can claim the report, inspect history, dismiss it, delete the message or issue a strike. A case can include the original message, attachments and a snapshot, or an explanation when evidence is missing.
+
+   Try claiming a report about an uncredited drawing. Compare dismissing it with previewing a strike. Show the attached drawing and preserve the draft when the evidence explanation is missing.
+
+2. **Strikes and ban review.** Staff choose a rule, severity and reason, then check the proposed outcome. Senior staff review escalated cases and choose whether to approve a ban or use a temporary timeout.
+
+   Try both decisions on the same fictional history. Show who made the decision and how a banned member can reach the appeal route.
+
+3. **Case files and staff notes.** Staff can search by case number or member, review evidence, edit reasons, add information, resume unfinished cases and reopen or revoke decisions. Private notes can be added, edited and removed. The log also tracks actions taken directly in Discord.
+
+   Try completing a case started outside the bot. Add a sample staff note, correct the reason, then revoke the case and choose whether to lift the restriction.
+
+4. **Leak cases and agreements.** Staff can preserve evidence before removing a post, decide what the member sees, request an explanation and send an agreement. The acceptance receipt records the wording, language and time. Staff can then unmute the member.
+
+   Try following a fictional unreleased sketch from removal to agreement, acceptance and unmute. Keep the staff evidence separate from the member’s notice.
+
+5. **Member standing and notices.** Members can see their standing, active restrictions and recent cases, read reasons and shared evidence, choose a language, contact staff or follow a ban appeal link. A private inbox keeps notices accessible when direct messages fail.
+
+   Try turning off direct messages. Open the missed notice from the inbox and compare the profile with the staff case file.
+
+6. **Direct actions.** Moderators can apply or end timeouts and mutes, kick, softban, ban or unban a member. They can also remove a message without saving it as case evidence.
+
+   Try choosing an action and inspecting its effect before confirming or cancelling. Compare removing a message with preserving it for a case.
+
+7. **Channel controls.** Staff can clear messages, change slowmode, lock or unlock a channel and start or end a wider lockdown.
+
+   Try slowing a busy drawing challenge, locking the channel and restoring the prior state. Preview a cleanup before applying it.
+
+8. **Rules and announcements.** Staff can preview, publish and update rules in place, post reminders and send announcements. Members can look up a rule privately in English, Japanese, Korean or Traditional Chinese.
+
+   Try the existing reminder. Switch languages and watch only the private reply change.
+
+9. **Server settings and member data.** Server leads can configure permissions, protected members, mute roles, staff attribution, reusable reasons and wording. They can review and export a member’s stored data or erase selected categories.
+
+   Try comparing the actions available to two staff roles. Preview which fictional records would be removed by a scoped data request and cancel or confirm it.
+
+10. **Team statistics.** Monthly summaries show case types, reports handled, median first response time and later revocations by moderator.
+
+    Try moving between two example months. Show the reports behind the median and label every figure as sample data.
 
 ## Assets
 

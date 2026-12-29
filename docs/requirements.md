@@ -1,6 +1,6 @@
 # Requirements v1
 
-Status: frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026, and the change plays to the end (#95: FR-06, NFR-06) and the theme changes the same way (#96: FR-02, FR-10, NFR-03, NFR-06) and controls answer every press (#97: FR-02, FR-16) changed on 24 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
+Status: FR-18 expanded for #134 on 29 December 2026. FR-03 and FR-18 updated for #130 on 29 December 2026. Previously frozen on 22 December 2026, FR-03 (#7), FR-01 (#41), movement (#52: FR-02, FR-03, FR-06, FR-15 to FR-17, NFR-01 to NFR-03, NFR-06) changed the same day, and first-screen action (#7: FR-01, FR-06) changed on 23 December 2026, and the change plays to the end (#95: FR-06, NFR-06) and the theme changes the same way (#96: FR-02, FR-10, NFR-03, NFR-06) and controls answer every press (#97: FR-02, FR-16) changed on 24 December 2026 · Track: Lite (no user data, no client depends on it; the owner set no time budget)
 
 **Goal:** show what sn0-y builds, well enough that people come to him. A visitor should understand
 what he makes and for whom in under a minute, and be able to try it. It is a gallery, not a job
@@ -27,8 +27,8 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - IF JavaScript is unavailable THEN THE SYSTEM SHALL still show all text, images and links, let visitors choose projects and open roles, and hide both switches.
 
 ### FR-03 Work
-- THE SYSTEM SHALL list the six projects from docs/content.md by name and show one at a time, with one or two sentences and a still.
-- THE SYSTEM SHALL give each of the six projects its own page, an interactive spec sheet with an opening scene (FR-17), a diagram in steps, the project's still or demo, its facts, and answers to five questions: who needed it, what was going wrong, what was built, one hard decision and why, and what happened next.
+- THE SYSTEM SHALL list the seven projects from docs/content.md by name and show one at a time, with one or two sentences and a still.
+- THE SYSTEM SHALL give each of the seven projects its own page, an interactive spec sheet with an opening scene (FR-17), a diagram in steps, the project's still or demo, its facts, and answers to five questions: who needed it, what was going wrong, what was built, one hard decision and why, and what happened next.
 - WHEN a visitor chooses a step of the diagram THE SYSTEM SHALL mark that step and explain it in words, in Frozen and without JavaScript too.
 - WHEN a visitor opens a question THE SYSTEM SHALL show its answer and leave the others as they are.
 - WHILE Live is on THE SYSTEM SHALL run the project's demo on its page.
@@ -67,6 +67,20 @@ As a visitor, I want to know whose site this is and what he does, so that I can 
 - WHILE the theme is changing THE SYSTEM SHALL treat input and scrolling as FR-06 does while the mode changes.
 - WHEN the device changes its own theme THE SYSTEM SHALL follow it at once, without the spreading edge.
 - IF the browser can't show the spreading edge THEN THE SYSTEM SHALL change the theme at once.
+
+### FR-18 OO Moderation Center demo
+- THE SYSTEM SHALL list OO Moderation Center seventh, link to it from Ordinary Oddness in Experience and continue from its page to Leak tracing.
+- THE SYSTEM SHALL introduce OO Moderation Center through a reported message, the moderator’s decision and the member’s private record on both Work and the project page.
+- THE SYSTEM SHALL make every feature group in the OO Moderation Center showcase in content.md readable on the project page without JavaScript. The still and five-step scene SHALL follow a report through review.
+- WHILE Live is on THE SYSTEM SHALL open Reports first on both surfaces and let a visitor try each example in the showcase without completing earlier examples.
+- WHEN a visitor claims a report THE SYSTEM SHALL show its evidence and history and allow dismissal, message removal or a strike preview. Cancelling the preview SHALL leave the report open.
+- WHEN a visitor confirms a strike THE SYSTEM SHALL update the case record and member view together. The member view SHALL omit staff notes. WHEN the case is revoked THE SYSTEM SHALL mark it revoked in both views and retain its history.
+- WHEN a visitor chooses a different example THE SYSTEM SHALL preserve the current example until reset or Freeze. Reset SHALL restore the selected example and keyboard focus to its first control.
+- WHILE the Rules example is selected, WHEN a visitor selects a fictional rule THE SYSTEM SHALL preview the reminder before the visitor posts it to the simulated channel.
+- WHEN the visitor posts the reminder THE SYSTEM SHALL show one English message with four language choices.
+- WHEN the visitor chooses English, Japanese, Korean or Traditional Chinese THE SYSTEM SHALL show that version privately below the message, replacing any previous private reply and leaving the channel unchanged.
+- WHEN the visitor resets the Rules example THE SYSTEM SHALL return to the first preview and clear both messages.
+- THE SYSTEM SHALL use only fictional examples and local state, with no Discord requests or stored preferences.
 
 ## Should
 
@@ -156,7 +170,7 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: Which email goes on the site? → A: The one on the approved page (22 Dec 2026).
 - Q: May the client bots be described, without names? → A: Yes, the agreements allow it (22 Dec 2026).
 - Q: What is the time budget? → A: None. No appetite and no due dates, unlike PROJECT_METHOD.md (22 Dec 2026).
-- Q: Which projects get their own page? → A: All six (22 Dec 2026).
+- Q: Which projects get their own page? → A: All six (22 Dec 2026). The owner approved a seventh, OO Moderation Center, with its own page and demo (29 Dec 2026, #130).
 - Q: Who wrote the Honeypot? → A: The owner. It isn't in use yet, but soon will be in Game Test Pilot and Ordinary Oddness (22 Dec 2026).
 - Q: Is the design approved? → A: Yes, Version 6, both the design system and the page (22 Dec 2026).
 - Q: What is a project page? → A: An interactive spec sheet, not an article (22 Dec 2026).
@@ -173,5 +187,6 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: What should the first-screen button do? → A: "Break the ice" replaces "See the work". It activates Live through the emblem without scrolling; Work stays in the navigation (23 Dec 2026).
 - Q: May a visitor cut the change between Frozen and Live short? → A: No. It plays to the end and the page doesn't scroll until then. Escape cancels only while Live is still loading (24 Dec 2026).
 - Q: How does a visitor without a keyboard get out of a slow load? → A: With a Cancel button (24 Dec 2026).
+- Q: Which part of OO Moderation Center should the portfolio show? → A: The full feature set, with reminders as one part of moderation (owner, 29 Dec 2026, #134).
 
 Open questions are on the Intake issue.

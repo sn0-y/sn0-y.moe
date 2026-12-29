@@ -401,7 +401,9 @@ test("numbered project index changes columns at 640px and 900px and shows focus"
 	).toBeChecked();
 	await page.keyboard.press("ArrowUp");
 	await expect(
-		picker(page).getByRole("radio", { name: projects[5].title }),
+		picker(page).getByRole("radio", {
+			name: projects[projects.length - 1].title,
+		}),
 	).toBeChecked();
 	await page.keyboard.press("ArrowDown");
 	await expect(
@@ -409,7 +411,7 @@ test("numbered project index changes columns at 640px and 900px and shows focus"
 	).toBeChecked();
 });
 
-test("all six projects keep links, status, Live demos and state, and Servers works in both modes", async ({
+test("all seven projects keep links, status, Live demos and state, and Servers works in both modes", async ({
 	page,
 }) => {
 	const slugs = [
@@ -419,6 +421,7 @@ test("all six projects keep links, status, Live demos and state, and Servers wor
 		"floe-modmail",
 		"prize-draw",
 		"map-assistant",
+		"oo-moderation-center",
 	];
 	await page.goto("/");
 	for (const [i, { title, summary }] of projects.entries()) {
@@ -494,7 +497,7 @@ test("every role link selects its project and Contact matches the prototype (FR-
 	await roles.nth(1).locator("summary").click();
 
 	const chips = page.locator("#experience a[data-pick]");
-	await expect(chips).toHaveCount(7);
+	await expect(chips).toHaveCount(8);
 	const expectedTitles = await chips.evaluateAll((els) =>
 		els.map((el) => el.textContent?.trim() ?? ""),
 	);
@@ -603,7 +606,7 @@ test("shows one project at a time, and works with a keyboard (FR-03)", async ({
 	page,
 }) => {
 	await page.goto("/");
-	expect(projects).toHaveLength(6);
+	expect(projects).toHaveLength(7);
 	await picker(page).getByRole("radio").first().focus();
 	for (const { title, summary } of projects) {
 		await expect(
@@ -633,7 +636,7 @@ test("the stills say what the approved page says", async ({ page }) => {
 	const here = await page.locator(".s-picker__panel").evaluateAll(words);
 	await page.setContent(approved, { waitUntil: "commit" });
 	const there = await page.locator(".s-picker__panel").evaluateAll(words);
-	expect(there).toHaveLength(6);
+	expect(there).toHaveLength(7);
 	expect(here).toEqual(there);
 });
 
@@ -759,7 +762,7 @@ test.describe("without JavaScript (FR-02)", () => {
 		const chips = await page
 			.locator(".s-chip")
 			.evaluateAll((all) => all.map((chip) => chip.getAttribute("href")));
-		expect(chips).toHaveLength(7);
+		expect(chips).toHaveLength(8);
 		for (const href of chips) expect(href).toMatch(/^\/work\/[a-z-]+$/);
 
 		const contact = page.locator("#contact");

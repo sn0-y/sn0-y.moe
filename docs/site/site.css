@@ -23,6 +23,7 @@ main { padding-bottom: var(--section-gap) }
 .s-picker:has(#p-honeypot:checked) [data-panel="honeypot"]{display:block}
 .s-picker:has(#p-floe:checked) [data-panel="floe"]{display:block}
 .s-picker:has(#p-race:checked) [data-panel="race"]{display:block}
+.s-picker:has(#p-moderation:checked) [data-panel="moderation"],
 .s-picker:has(#p-map:checked) [data-panel="map"]{display:block}
 /* Shared inside demos */
 .demo{min-width:0}

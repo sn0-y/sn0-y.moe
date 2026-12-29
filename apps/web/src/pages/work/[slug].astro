@@ -7,6 +7,7 @@ import Steps from "../../components/Steps.astro";
 import Still from "../../components/Still.astro";
 import Layout from "../../layouts/Layout.astro";
 import { answers } from "../../lib/answers";
+import { examples } from "../../live/demos/moderation/examples";
 import "../../styles/project.css";
 
 export async function getStaticPaths() {
@@ -100,6 +101,21 @@ const folio = (value: number) => String(value).padStart(2, "0");
 					/>
 				</LiveDemo>
 			</section>
+
+			{data.demo === "moderation" && (
+				<section class="part features">
+					<h2 class="s-rule heading">What the bot handles</h2>
+					{examples.map(({title,description}, index) => (
+						<details class="s-fold" open={index === 0}>
+							<summary>
+								<h3 class="heading">{title}</h3>
+								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1V15M1 8H15" /></svg>
+							</summary>
+							<div class="s-fold__in"><p>{description}</p></div>
+						</details>
+					))}
+				</section>
+			)}
 
 			<section class="part">
 				<h2 class="s-rule heading">Facts</h2>

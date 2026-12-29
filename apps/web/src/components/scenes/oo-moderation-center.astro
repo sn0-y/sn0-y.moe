@@ -1,0 +1,37 @@
+<svg class="scene" viewBox="0 0 560 400" aria-hidden="true">
+	<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+		<rect x="20" y="38" width="224" height="239" rx="16"/>
+		<text x="42" y="80">Report #42</text>
+		<rect x="42" y="100" width="180" height="110" rx="8"/>
+		<path d="M42 196l64-74 47 56 23-28 46 46M83 149l23 5 12-18"/>
+		<circle cx="155" cy="128" r="12"/>
+		<text x="42" y="248">Artist unknown</text>
+		<g class="claim">
+			<rect x="275" y="66" width="260" height="174" rx="16"/>
+			<path d="M298 104l8 8 18-22"/>
+			<text x="338" y="110">Claimed · #42</text>
+		</g>
+		<g class="evidence">
+			<path d="M318 136l-15 15a7 7 0 0 0 10 10l15-15a5 5 0 0 0-7-7l-13 13"/>
+			<text x="338" y="157">Drawing saved</text>
+		</g>
+		<text class="review" x="298" y="208">Timeout approved</text>
+		<g class="notice">
+			<path d="M405 240v48m-10-10 10 10 10-10"/>
+			<rect x="171" y="298" width="364" height="70" rx="14"/>
+			<text x="195" y="340">Private notice · Credit the artist</text>
+		</g>
+	</g>
+</svg>
+<style>
+.scene{color:var(--ink)}
+text{fill:var(--link);stroke:none;font:600 20px var(--font-sans)}
+.claim,.evidence,.review,.notice{opacity:0; color:var(--link)}
+:global(.open:has(:is(#step-2,#step-3,#step-4,#step-5):checked)) .claim,
+:global(.open:has(:is(#step-3,#step-4,#step-5):checked)) .evidence,
+:global(.open:has(:is(#step-4,#step-5):checked)) .review,
+:global(.open:has(#step-5:checked)) .notice{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+:global([data-theme^="live"]) :is(.claim,.evidence,.review,.notice){transition:opacity .25s}
+}
+</style>
