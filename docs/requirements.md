@@ -266,4 +266,12 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 
 - Q: Which personal dates belong on the calendar? → A: See FR-22. Exclude Floe’s anniversary. The owner was born in the UAE, so there is no move-to-UAE anniversary (29 Dec 2026, #138).
 
+- Q: Which characters are personal favourites for FR-22? → A: The owner supplied the following preferences for design discussion (#138). The artwork decision remains open.
+  - Honkai: Star Rail — Firefly, Cerydra, Sparkle, Sparxie, Robin
+  - Genshin Impact — Furina, Anastasiya, Navia, Columbina, Sandrone, Citlali, Ayaka, Raiden, Yoimiya, Kokomi
+  - Wuthering Waves — Jinhsi, Jianxin, Cartethiya, Carlotta, Rover (both male and female), Denia
+  - Zenless Zone Zero — Astra Yao, Robin, Miyabi, Remielle, Alice
+  - Strinova — Michelle
+  - Hatsune Miku anniversary — Teto, Kagamine Rin and Kagamine Len alongside Miku
+
 Open v1.1 clarify questions are on Intake issue #138.
