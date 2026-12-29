@@ -1,0 +1,62 @@
+// Runs in the head, before anything is drawn: which event is on, and whether this page lies under the ice.
+(() => {
+  const root = document.documentElement, DAY = 864e5, ZONE = 4 * 36e5;
+  const uae = { '1-1': 'new-year', '11-3': 'flag-day', '11-30': 'commemoration', '12-2': 'national-day', '12-3': 'national-day' };
+  const own = { '4-26': 'star-rail', '5-23': 'wuthering-waves', '7-4': 'zenless', '8-25': 'birthday', '8-31': 'miku', '9-28': 'genshin', '11-22': 'strinova' };
+  const moon = { '10-1': 'eid-al-fitr', '10-2': 'eid-al-fitr', '10-3': 'eid-al-fitr', '12-9': 'arafah', '12-10': 'eid-al-adha', '12-11': 'eid-al-adha', '12-12': 'eid-al-adha', '1-1': 'hijri-new-year', '3-12': 'mawlid' };
+  // Dates the UAE has confirmed go here, as 'YYYY-MM-DD': 'event', and win over the calculated ones (ADR-005).
+  const confirmed = {};
+  const hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'UTC', day: 'numeric', month: 'numeric' });
+  /** The event on a day, counted in days since 1970 in the UAE. */
+  function on(day) {
+    const date = new Date(day * DAY), key = `${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
+    const parts = Object.fromEntries(hijri.formatToParts(date).map(p => [p.type, p.value]));
+    const ofYear = day - Date.UTC(date.getUTCFullYear(), 0, 0) / DAY;
+    return confirmed[date.toISOString().slice(0, 10)] ?? moon[`${+parts.month}-${+parts.day}`] ?? uae[key] ?? own[key] ?? (ofYear === 256 ? 'programmers' : undefined);
+  }
+  function preview() { try { return JSON.parse(sessionStorage.getItem('event-preview')); } catch { return null; } }
+  /** { id } while an event is on, { next, at } in the week before one, or {}. */
+  function state(now = Date.now()) {
+    const chosen = preview();
+    if (chosen?.count && chosen.at > now) return { next: chosen.id, at: chosen.at, preview: true };
+    if (chosen) return { id: chosen.id, preview: true };
+    const today = Math.floor((now + ZONE) / DAY), id = on(today);
+    if (id) return { id };
+    for (let day = today + 1; day <= today + 7; day++) {
+      const next = on(day);
+      if (next) return next === 'commemoration' ? {} : { next, at: day * DAY - ZONE };
+    }
+    return {};
+  }
+  function paint() {
+    const { id } = state();
+    if (id) root.dataset.event = id; else delete root.dataset.event;
+  }
+  window.__events = { on, state, paint, preview };
+  paint();
+  if (location.pathname.startsWith('/work/')) root.dataset.under = '';
+
+  // Falling through the ice: the old page breaks open where the visitor pressed.
+  addEventListener('click', event => {
+    const link = event.target.closest?.('a[href]');
+    if (link) try { sessionStorage.setItem('fell-at', JSON.stringify([event.clientX || innerWidth / 2, event.clientY || innerHeight / 2])); } catch { /* Storage is blocked: it breaks in the middle. */ }
+  }, true);
+  addEventListener('pagereveal', event => {
+    const from = window.navigation?.activation?.from?.url;
+    if (!event.viewTransition || !from || !root.dataset.theme?.startsWith('live') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const was = new URL(from).pathname.startsWith('/work/'), is = 'under' in root.dataset;
+    if (was === is) return;
+    root.classList.add(is ? 'v-dive' : 'v-rise');
+    if (is) {
+      let at = [innerWidth / 2, innerHeight / 2];
+      try { at = JSON.parse(sessionStorage.getItem('fell-at')) ?? at; } catch { /* As above. */ }
+      const reach = Math.hypot(innerWidth, innerHeight), points = Array.from({ length: 22 }, (_, i) => [(i / 22) * Math.PI * 2, i % 2 ? 0.62 + ((i * 7) % 5) * 0.05 : 1 + ((i * 3) % 4) * 0.12]);
+      const hole = size => `polygon(${points.map(([a, r]) => `${Math.round(at[0] + Math.cos(a) * r * size)}px ${Math.round(at[1] + Math.sin(a) * r * size)}px`)})`;
+      const style = document.createElement('style');
+      style.textContent = `@keyframes v-hole{0%{clip-path:${hole(0)}}28%{clip-path:${hole(reach * 0.09)}}42%{clip-path:${hole(reach * 0.11)}}100%{clip-path:${hole(reach * 1.75)}}}`;
+      document.head.append(style);
+    }
+    window.__fell = is;
+    event.viewTransition.finished.finally(() => root.classList.remove('v-dive', 'v-rise'));
+  });
+})();

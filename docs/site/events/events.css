@@ -1,0 +1,99 @@
+/* Trial for #138. Colours come from palettes.mjs, everything else from the design system. */
+.s-ice { filter: var(--ice-filter, none) }
+/* The emblem tops the birthday cake, and is what is on the television. */
+[data-theme^="live"][data-event="birthday"] .s-plate { scale: .5; translate: 0 -30% }
+[data-theme^="live"][data-event="zenless"] .s-plate { scale: .62 }
+[data-event="birthday"][data-theme^="live"] .s-plate::before, [data-event="zenless"][data-theme^="live"] .s-plate::before { opacity: 0 }
+.saw { display: inline-block; width: 1.5em; height: 1.2em; vertical-align: -.25em; fill: currentColor }
+
+/* The line on the first screen: an event that is on, or one that is close. */
+.day { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); min-height: var(--target); font-size: 18px; line-height: 1.3 }
+.day b { display: block; font-weight: 650; letter-spacing: -.012em }
+.day__flake { flex: none; width: clamp(84px, 9vw, 124px); aspect-ratio: 1; overflow: visible }
+.day__flake .ghost { fill: none; stroke: var(--ink-muted); stroke-width: 7; opacity: .55 }
+.day__flake .grown { fill: var(--emblem) }
+.day__flake .tick { stroke: var(--line-strong); stroke-width: 7; opacity: .35 }
+.day__flake .tick[data-on] { stroke: var(--mark); opacity: 1 }
+.day__left { font-variant-numeric: tabular-nums; color: var(--ink-muted) }
+[data-theme^="live"] .day__left { display: inline-grid; grid-auto-flow: column; gap: 14px; color: var(--ink) }
+.day__left span { display: inline-block }
+[data-theme^="live"] .day__left span { font-size: 26px; font-weight: 620; letter-spacing: -.03em; line-height: 1.15 }
+[data-theme^="live"] .day__left small { display: block; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink-muted) }
+@media (max-width: 767px) {
+  .day { gap: var(--space-3); margin-bottom: var(--space-2); font-size: 16px }
+  .day__flake { width: 64px }
+  [data-theme^="live"] .day__left span { font-size: 20px }
+  .hero:has(.day--count) .s-plate { width: min(74%, 30svh, 290px) }
+}
+
+/* The message, straight below the first screen. */
+.note__in { display: grid; gap: var(--space-6); align-items: start }
+.note__word { display: block; width: 100%; max-width: 520px; height: auto; max-height: 210px; fill: var(--link); overflow: visible }
+.note__word--text { max-height: none; font-size: clamp(44px, 6.4vw, 92px); color: var(--link) }
+.note__text { max-width: 34em; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55 }
+.note__text p + p { margin-top: var(--space-4) }
+.note__text .first { margin-bottom: var(--space-5) }
+.note__text [dir=rtl] { font-size: 1.25em; text-align: right; width: fit-content }
+.note__sign { display: flex; align-items: center; gap: 10px; margin-top: var(--space-5); min-height: 64px; color: var(--ink) }
+.note__sign > span:first-child { translate: 0 -.3em }
+.note__sign svg { width: 150px; height: auto; fill: currentColor; stroke: currentColor; stroke-width: 6; overflow: visible }
+.note__do { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: var(--space-5) }
+.note__do [role=status] { flex-basis: 100%; color: var(--ink-muted); min-height: 1.5em }
+html:not([data-theme^="live"]) .note__do { display: none }
+@media (min-width: 900px) { .note__in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 7% } }
+
+/* What an event draws, behind the words. */
+.day-canvas, .bubbles { position: absolute; inset: 0 0 auto; width: 100%; height: 100svh; z-index: -1; pointer-events: none }
+@media (max-width: 767px) { .day-canvas { mask-image: linear-gradient(#000 45%, transparent 52%, transparent 90%, #000 93%) } }
+.bubbles { position: fixed; height: 100% }
+html:not([data-theme^="live"]) :is(.day-canvas, .bubbles, .welcome) { display: none }
+
+/* The welcome, once per visit in Live. */
+.welcome { position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; justify-items: center; gap: 28px; background: var(--ground); color: var(--ink); cursor: pointer }
+.welcome svg { width: min(78vw, 860px); max-height: 46vh; fill: var(--link); overflow: visible }
+.welcome strong { max-width: 90vw; font-size: clamp(44px, 9vw, 132px); line-height: 1; letter-spacing: -.055em; font-weight: 680; text-align: center; color: var(--link); text-wrap: balance }
+.welcome p { font-size: 20px; color: var(--ink-muted) }
+.welcome .s-button { position: absolute; bottom: 32px; left: 50%; translate: -50% 0 }
+
+/* Under the ice. */
+:root[data-under] .deep { inset: 0; background: linear-gradient(var(--ground), var(--deep-1) 34%, var(--deep-2)) }
+:root[data-under] .deep__sheet { opacity: calc(var(--sheet-see) * .55 * (1.25 - var(--d) * .6)) }
+.above { position: absolute; inset: 0 0 auto; z-index: -1; width: 100%; height: clamp(150px, 19vw, 270px); pointer-events: none }
+.above .slab { fill: var(--sheet) }
+.above .rim { fill: none; stroke: var(--facet-light); stroke-width: 5 }
+.above .hole { fill: var(--surface) }
+.above .crack { fill: none; stroke: var(--sheet-under); stroke-width: 2 }
+.light { position: absolute; inset: 0 0 auto; height: 900px; z-index: -1; pointer-events: none; opacity: .5; background: linear-gradient(var(--surface), transparent 85%); clip-path: polygon(60% 0, 78% 0, 96% 100%, 34% 100%) }
+[data-theme$="-dark"] .light { opacity: .3 }
+.open { padding-top: clamp(170px, 19vw, 290px) }
+.open .s-ice { display: none }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme^="live"] .is-drawn path { animation: letter .5s var(--ease-settle) backwards; animation-delay: calc(var(--n) * var(--pace, 90ms)); transform-box: fill-box; transform-origin: 50% 100% }
+  [data-theme^="live"] .welcome strong span { display: inline-block; animation: letter .5s var(--ease-settle) backwards; animation-delay: calc(var(--n) * 45ms) }
+  [data-theme^="live"] .note__sign:not(.is-drawn) svg { opacity: 0 }
+  .welcome { animation: leave .5s ease-in 3.6s forwards }
+  .welcome p { animation: letter .5s 1.4s backwards }
+  html:not(.s-changing).v-dive::view-transition-old(root) { animation: v-sink .85s ease-in forwards; mix-blend-mode: normal }
+  html:not(.s-changing).v-dive::view-transition-new(root) { z-index: 1; animation: v-hole .85s cubic-bezier(.5, 0, .3, 1) both; mix-blend-mode: normal }
+  html:not(.s-changing).v-rise::view-transition-old(root) { animation: v-away .5s cubic-bezier(.5, 0, .3, 1) both; mix-blend-mode: normal }
+  html:not(.s-changing).v-rise::view-transition-new(root) { animation: v-up .5s cubic-bezier(.5, 0, .3, 1) both; mix-blend-mode: normal }
+  html:not(.s-changing):is(.v-dive, .v-rise)::view-transition-group(root) { animation-duration: .85s }
+}
+@keyframes letter { from { opacity: 0; translate: 0 14px; scale: .86 } }
+@keyframes leave { to { opacity: 0; visibility: hidden } }
+@keyframes v-sink { to { scale: 1.06 } }
+@keyframes v-away { to { translate: 0 60%; opacity: 0 } }
+@keyframes v-up { from { translate: 0 -100% } }
+
+/* Strinova turns the first screen into paper. */
+[data-paper] :is(.s-plate, .masthead) { filter: none; rotate: y 82deg; transition: rotate .5s var(--ease-settle) }
+[data-theme^="live"][data-event="strinova"] :is(.s-plate, .masthead) { transition: rotate .5s var(--ease-settle) }
+
+/* The hidden selector. */
+.sel { position: fixed; z-index: 45; right: 16px; bottom: 16px; width: min(400px, 100vw - 32px); max-height: 70svh; overflow: auto; display: grid; gap: 14px; padding: 18px 20px 20px; border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: 0 10px 40px var(--drop), inset 0 0 0 1px var(--line-strong) }
+.sel__top { display: flex; justify-content: space-between; align-items: center }
+.sel label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-muted) }
+.sel select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); font: 500 16px var(--font-sans) }
+.sel input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--mark) }
+.sel__art { font-size: 14px; color: var(--ink-muted) }

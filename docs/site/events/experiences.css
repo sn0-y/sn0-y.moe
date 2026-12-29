@@ -1,0 +1,50 @@
+/* In Live a project opens with something to try (FR-20). Frozen keeps the scene and its steps. */
+[data-theme^="live"] .open:has(.xp) :is(.scene, .steps) { display: none }
+html:not([data-theme^="live"]) .xp { display: none }
+.xp { grid-column: 1 / -1; display: grid; gap: var(--space-5) var(--space-7); margin-top: var(--space-6) }
+.xp__side { display: grid; gap: var(--space-4); align-content: start }
+.xp__phase { display: flex; gap: var(--space-5) }
+.xp__phase button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-muted); font: 600 17px var(--font-sans); cursor: pointer }
+.xp__phase button[aria-pressed=true] { color: var(--ink); text-decoration: underline 3px var(--mark); text-underline-offset: .36em }
+.xp__task { max-width: 30em; font-size: 20px; line-height: 1.4; letter-spacing: -.012em }
+.xp__say { max-width: 32em; min-height: 6.2em; padding-left: 16px; border-left: 3px solid var(--line-strong) }
+.xp__say[data-is=bad] { border-color: var(--danger) }
+.xp__say[data-is=good] { border-color: var(--mark) }
+.xp__say b { display: block }
+.xp__stage { min-width: 0; min-height: 380px; display: grid; gap: var(--space-4); align-content: start }
+.xp h3 { font-size: 15px; font-weight: 600; color: var(--ink-muted) }
+.xp .s-chip { min-height: 44px }
+@media (min-width: 900px) {
+  /* The task sits under the title, and what it is about beside both. */
+  [data-theme^="live"] .open__in:has(.xp) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; align-items: start }
+  [data-theme^="live"] .xp { display: contents }
+  .xp__side { grid-column: 1; margin-top: var(--space-5) }
+  .xp__stage { grid-column: 2; grid-row: 1 / span 2 }
+}
+.xp-cols { display: grid; gap: var(--space-5) }
+@media (min-width: 600px) { .xp-cols { grid-template-columns: 1fr 1fr } }
+.xp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line-strong) }
+.xp-row small { display: block; color: var(--ink-muted); font-size: 14px }
+.xp-row em { font-style: normal; font-size: 15px; font-weight: 600 }
+.xp-row em[data-is=bad] { color: var(--danger) }
+.xp-mono { font-variant-numeric: tabular-nums; letter-spacing: .02em }
+.xp-pic { display: block; width: 100%; border-radius: var(--radius-picture) }
+.xp-copies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 14px }
+.xp-copies figure[data-is=match] .xp-pic { outline: 4px solid var(--mark); outline-offset: 3px }
+.xp-copies figcaption { margin-top: 8px }
+.xp-msg { width: fit-content; max-width: 88%; padding: 10px 14px; border-radius: 16px; background: var(--surface) }
+.xp-msg small { display: block; color: var(--ink-muted) }
+.xp-msg[data-mine] { justify-self: end; background: var(--ink); color: var(--ground) }
+.xp-msg[data-mine] small { color: inherit }
+.xp-msg[data-note] { border: 1.5px dashed var(--line-strong); background: none }
+.xp-msg[data-gone] { border: 1.5px dashed var(--danger); background: none; color: var(--danger) }
+.xp-feed { display: grid; gap: 10px; align-content: start }
+.xp-feed .xp-pic { width: 220px; max-width: 100% }
+.xp-lane { position: relative; height: 34px; border-bottom: 1px solid var(--line-strong) }
+.xp-lane span { position: absolute; left: 0; bottom: 5px; padding: 2px 12px; border-radius: 99px; background: var(--ink); color: var(--ground); font-size: 14px }
+.xp-map { width: 100%; height: auto; border-radius: var(--radius-picture); background: var(--surface) }
+.xp-map .room { fill: var(--ice) } .xp-map .wall { stroke: var(--ice); stroke-width: 34; fill: none } .xp-map text { fill: var(--ink-muted); font: 600 15px var(--font-sans) }
+.xp-map .route { fill: none; stroke: var(--mark); stroke-width: 5; stroke-dasharray: 2 11; stroke-linecap: round }
+.xp-map .spot { cursor: pointer } .xp-map .spot circle { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5 } .xp-map .spot text { fill: var(--ink); text-anchor: middle }
+.xp-map .me { fill: var(--mark) } .xp-map .them { fill: var(--danger) }
+@media (prefers-reduced-motion: no-preference) { .xp-feed > *, .xp-copies figure, .xp-in { animation: letter .35s var(--ease-settle) backwards } .xp-lane span { transition: left var(--run, 0s) cubic-bezier(.4, .1, .5, 1) } }
