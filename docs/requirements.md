@@ -133,6 +133,7 @@ As a visitor visiting on a UAE holiday, I want the site to reflect the occasion 
 - WHILE the device asks for reduced motion (NFR-03) THE SYSTEM SHALL display the holiday's static palette, static calligraphy/visuals and personal message with no moving animations.
 - WHILE a holiday visual is off screen or the tab is hidden (NFR-06) THE SYSTEM SHALL draw nothing.
 - THE SYSTEM SHALL source every holiday greeting and personal message/story about the owner verbatim from `docs/content.md` (never invented).
+- THE SYSTEM SHALL end each message with “— snowy” as readable text. In Live the letters may appear in a single handwriting animation lasting at most five seconds. Frozen and reduced motion show the complete signature immediately.
 
 ## Should
 
@@ -247,5 +248,7 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: Which UAE holidays should be included? → A: Nine — New Year's Day, Eid Al Fitr, Arafah Day, Eid Al Adha, Islamic/Hijri New Year, Prophet Muhammad's Birthday (Mawlid Al-Nabi), Flag Day, Commemoration Day, and UAE National Day / Eid Al Etihad (29 Dec 2026, #138).
 - Q: How should holiday Easter eggs activate and appear in Frozen vs Live? → A: Auto-activate on the UAE date (`Asia/Dubai`) only. Show in both Frozen (static palette + personal message/story) and Live (highly reactive effects, site colour shifts, calligraphy welcome animations, and personal story) (29 Dec 2026, #138).
 - Q: How should Hijri dates be calculated? → A: Static `Intl.DateTimeFormat` (`islamic-umalqura`) + overrides or a small calendar package (to settle in ADR-005) (29 Dec 2026, #138).
+
+- Q: What should the nine messages say and how should they be signed? → A: Use the owner’s revisions for New Year, Eid Al Fitr, Flag Day and Commemoration Day and retain the other five drafts. Sign each “— snowy”, with optional lettering animation in Live (29 Dec 2026, #138).
 
 Open v1.1 clarify questions are on Intake issue #138.

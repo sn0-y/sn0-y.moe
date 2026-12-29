@@ -532,3 +532,110 @@ Each numbered title and description appears in Frozen. The following “Try” l
 ## Leave out
 
 Cancelled projects, private repos presented as links, and anything that points to the client under NDA.
+
+## UAE holiday messages (v1.1, FR-21)
+
+Draft for review, 29 December 2026. The New Year message is dated. Keep it as a note from 2026
+when shown in later years and ask the owner before changing the year.
+
+### New Year's Day
+
+**Hello World,**
+
+Somewhere between the things I finished, the things I abandoned, and the things I promised myself I'd get back to, another year passed.
+
+It's 2026 and I suppose I'm not too proud of where I am, but sometimes you've got to stand tall and tough it out until the very end. For people like us, giving up is never an option.
+
+This year, I hope I spend a little less time worrying about where I should be and a little more enjoying where I am.
+
+Happy New Year. I hope it's kind to you.
+
+— snowy
+
+### Eid Al Fitr
+
+**Eid Mubarak!**
+
+There's something about the morning of Eid. The unfamiliar feeling of having breakfast again, the familiar voices, new clothes and the sweets we fill ourselves up with.
+
+May Allah accept our fasts, our prayers, and the little good deeds nobody else saw.
+
+تقبل الله منا ومنكم
+
+— snowy
+
+### Arafah Day
+
+**Some days are worth slowing down for.**
+
+I spend a lot of my time thinking about what I want to build next. Today, I want to think about who I want to become.
+
+May Allah forgive our shortcomings, accept our duas, and grant us the things we haven't found the words to ask for.
+
+Remember me in yours.
+
+— snowy
+
+### Eid Al Adha
+
+**Eid Mubarak!**
+
+Growing up, I think I understood the celebration long before I understood the sacrifice.
+
+The older I get, the more I appreciate what it means to give something you genuinely care about, to trust Allah with what comes next, and to make sure someone else gets to celebrate too.
+
+May your home be full, your heart be content, and your plate never empty.
+
+— snowy
+
+### Islamic New Year
+
+**A quieter beginning.**
+
+I like that we get another moment in the year to start again. No countdown, no fireworks, just a chance to sit with ourselves and reconsider the direction we're heading.
+
+May Allah bring us closer to Him, make us better to the people around us, and put barakah in the time we're given.
+
+عام هجري مبارك
+
+— snowy
+
+### Prophet Muhammad's Birthday ﷺ
+
+**اللهم صل وسلم على نبينا محمد**
+
+I often think about how much patience it takes to be gentle when you have every reason not to be.
+
+There's so much to learn from the character of the Prophet ﷺ, especially in the way he treated people. I hope I carry more of that kindness into the way I speak, the way I work, and the way I handle disagreements.
+
+— snowy
+
+### UAE Flag Day
+
+Even though it's a country that reminds me I'm not of their blood, it's the only country I know that I can call home.
+
+— snowy
+
+### Commemoration Day
+
+**In remembrance.**
+
+Today I remember those who gave their lives in service of the UAE and the families who carry their absence every day.
+
+I think about people all over the world, too. Everyone has devoted their life to some kind of work, and I too strive for that kind of perfection.
+
+رحم الله شهداء الوطن
+
+— snowy
+
+### UAE National Day · Eid Al Etihad
+
+**Happy birthday to the place I call home. 🇦🇪**
+
+Somewhere between the late nights writing code, the communities I've become part of, and all the things I'm still figuring out, I've been building a life here.
+
+The UAE has given me room to dream a little bigger than I otherwise might have. I hope that one day, something I build gives a little of that back.
+
+كل عام والإمارات بخير
+
+— snowy
