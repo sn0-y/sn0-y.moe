@@ -141,12 +141,13 @@ As a visitor visiting on a UAE holiday, I want the site to reflect the occasion 
   - 26 April — Honkai: Star Rail
   - 23 May — Wuthering Waves
   - 4 July — Zenless Zone Zero
+  - 25 August — snowy’s birthday
   - 31 August — Hatsune Miku
   - Day 256 — Programmer's Day (12 September in leap years, 13 September otherwise)
   - 28 September — Genshin Impact
   - 22 November — Strinova global launch
 - WHILE an event is active THE SYSTEM SHALL use a static palette in Frozen and add reactive effects in Live under the same contrast, motion, local resolution and performance constraints as FR-21. Only display personal copy approved in `docs/content.md`, signed “— snowy”.
-- Pending owner input: birthday day and month. Proposed overlap rule: UAE holidays take priority. Character artwork requires a separate design-system decision before use.
+- Proposed overlap rule: UAE holidays take priority. Character artwork requires a separate design-system decision before use.
 
 ## Should
 
@@ -273,5 +274,7 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
   - Zenless Zone Zero — Astra Yao, Robin, Miyabi, Remielle, Alice
   - Strinova — Michelle
   - Hatsune Miku anniversary — Teto, Kagamine Rin and Kagamine Len alongside Miku
+
+- Q: When is the birthday event? → A: Every 25 August in Asia/Dubai (#138).
 
 Open v1.1 clarify questions are on Intake issue #138.
