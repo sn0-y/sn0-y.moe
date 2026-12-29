@@ -533,7 +533,7 @@ Each numbered title and description appears in Frozen. The following “Try” l
 
 Cancelled projects, private repos presented as links, and anything that points to the client under NDA.
 
-## UAE holiday messages (v1.1, FR-21)
+## UAE holiday messages (v1.2, FR-21)
 
 Reviewed by the owner on 29 December 2026. The New Year message names 2027, its first showing. Ask the
 owner for a new one before 1 January 2028.
