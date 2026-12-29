@@ -129,11 +129,11 @@
 }
 
 /* Questions: five independent folds with two-column summary (heading + icon). */
-.answers .s-fold summary {
+:is(.answers, .features) .s-fold summary {
 	grid-template-columns: minmax(0, 1fr) 20px;
 }
 
-.answers .s-fold summary svg {
+:is(.answers, .features) .s-fold summary svg {
 	grid-column: 2;
 }
 

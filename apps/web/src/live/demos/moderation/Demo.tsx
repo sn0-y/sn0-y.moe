@@ -1,93 +1,86 @@
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { mount } from "../../mount";
+import { Case } from "./Case";
 import css from "./Demo.module.css";
-import { rules } from "./rules";
+import { examples } from "./examples";
+import { Rules } from "./Rules";
+import { Actions, Channel, Leak, Settings, Stats } from "./Scenarios";
 
-const languages = [
-	["en", "English"],
-	["ja", "日本語"],
-	["ko", "한국어"],
-	["zh-Hant", "繁體中文"],
-] as const;
-
+type Id = (typeof examples)[number]["id"];
+const scenarios = {
+	leak: Leak,
+	actions: Actions,
+	channel: Channel,
+	settings: Settings,
+	stats: Stats,
+};
+function Scenario({ id }: { id: keyof typeof scenarios }) {
+	const [version, reset] = useState(0);
+	const Content = scenarios[id];
+	return (
+		<>
+			<Content key={version} />
+			<button type="button" onClick={() => reset(version + 1)}>
+				Reset
+			</button>
+		</>
+	);
+}
 function Demo() {
-	const [rule, choose] = useState(0);
-	const [posted, post] = useState(false);
-	const [language, reply] = useState<number | null>(null);
-	const selector = useRef<HTMLSelectElement>(null);
-	const first = useRef<HTMLButtonElement>(null);
-	const moved = useRef(false);
-	useLayoutEffect(() => {
-		if (moved.current) (posted ? first : selector).current?.focus();
-	}, [posted]);
+	const [id, go] = useState<Id>("reports");
+	const shared =
+		id === "reports" || id === "review" || id === "files" || id === "member";
 	return (
 		<div class={css.desk}>
-			{!posted && (
-				<label>
-					Rule{" "}
-					<select
-						ref={selector}
-						value={rule}
-						onChange={(e) => choose(e.currentTarget.selectedIndex)}
-					>
-						{rules.map(([name], i) => (
-							<option key={name} value={i}>
-								{name}
-							</option>
-						))}
-					</select>
-				</label>
-			)}
-			<section>
-				<strong>{posted ? "Channel" : "Preview"}</strong>
-				<p>{rules[rule][1]}</p>
-				{posted ? (
-					<div class={css.buttons}>
-						{languages.map(([code, name], i) => (
-							<button
-								key={code}
-								type="button"
-								lang={code}
-								ref={i === 0 ? first : undefined}
-								aria-pressed={language === i}
-								onClick={() => reply(i)}
-							>
-								{name}
-							</button>
-						))}
-					</div>
-				) : (
-					<button
-						type="button"
-						onClick={() => {
-							moved.current = true;
-							post(true);
-						}}
-					>
-						Post reminder
-					</button>
-				)}
-			</section>
-			<div aria-live="polite" aria-atomic="true">
-				{language !== null && (
-					<section>
-						<strong>Only you can see this</strong>
-						<p lang={languages[language][0]}>{rules[rule][language + 1]}</p>
-					</section>
-				)}
-			</div>
-			{posted && (
-				<button
-					type="button"
-					onClick={() => {
-						reply(null);
-						choose(0);
-						post(false);
-					}}
+			<label>
+				Explore
+				<select
+					value={id}
+					onChange={(e) => go(examples[e.currentTarget.selectedIndex].id)}
 				>
-					Reset
-				</button>
-			)}
+					{examples.map((example) => (
+						<option key={example.id} value={example.id}>
+							{example.title}
+						</option>
+					))}
+				</select>
+			</label>
+			<div
+				class={css.desk}
+				aria-live="polite"
+				onClickCapture={(e) => {
+					const button = (e.target as HTMLElement).closest("button");
+					if (!button) return;
+					const root = e.currentTarget;
+					requestAnimationFrame(() => {
+						if (
+							document.activeElement !== document.body &&
+							document.activeElement !== button
+						)
+							return;
+						if (
+							button.textContent === "Reset" ||
+							!button.isConnected ||
+							button.closest("[hidden]")
+						) {
+							const panel = root.querySelector(":scope > :not([hidden])");
+							panel?.querySelector<HTMLElement>("button,select")?.focus();
+						}
+					});
+				}}
+			>
+				<div hidden={!shared}>
+					<Case view={shared ? id : "reports"} go={go} />
+				</div>
+				<div hidden={id !== "rules"}>
+					<Rules />
+				</div>
+				{Object.keys(scenarios).map((key) => (
+					<div class={css.desk} key={key} hidden={id !== key}>
+						<Scenario id={key as keyof typeof scenarios} />
+					</div>
+				))}
+			</div>
 		</div>
 	);
 }
