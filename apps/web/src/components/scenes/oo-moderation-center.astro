@@ -1,0 +1,30 @@
+<svg class="scene" viewBox="0 0 560 400" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<rect x="28" y="48" width="188" height="244" rx="14"/>
+<path d="M52 88h92M52 152h116M52 210h94M52 264h120"/>
+<rect x="42" y="125" width="160" height="52" rx="9" class="chosen"/>
+<g class="sheet">
+<rect x="249" y="72" width="282" height="145" rx="14"/>
+<path d="M273 105h86M273 137h228M273 155h165"/>
+<g class="languages">{["EN","JA","KO","ZH"].map((label,i)=><text x={275+i*61} y="193">{label}</text>)}</g>
+</g>
+<g class="reply">
+<path d="M267 232v50q0 12 12 12h21m-10-10 10 10-10 10"/>
+<rect x="320" y="246" width="211" height="98" rx="12"/>
+<rect x="344" y="289" width="27" height="23" rx="4"/>
+<path d="M349 289v-9a9 9 0 0 1 18 0v9M393 283h109M393 305h82"/>
+</g></g></svg>
+<style>
+.scene{color:var(--ink)}
+.chosen,.reply{stroke:var(--link);stroke-width:3}
+.chosen{fill:var(--link);fill-opacity:.12}
+text{fill:var(--link);stroke:none;font:600 18px var(--font-sans)}
+.sheet,.languages,.reply{opacity:0}
+:global(.open:has(#step-2:checked)) .sheet{opacity:1;transform:translate(-20px,40px);stroke-dasharray:6 5}
+:global(.open:has(:is(#step-3,#step-4,#step-5):checked)) .sheet,
+:global(.open:has(:is(#step-4,#step-5):checked)) .languages,
+:global(.open:has(#step-5:checked)) .reply{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+:global([data-theme^="live"]) :is(.sheet,.languages,.reply){transition:opacity .25s,transform .25s}
+}
+</style>

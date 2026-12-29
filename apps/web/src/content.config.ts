@@ -2,7 +2,7 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-/** The six projects. The text is `docs/content.md`; change it there first. The body holds the five answers. */
+/** The seven projects. The text is `docs/content.md`; change it there first. The body holds the five answers. */
 const work = defineCollection({
 	loader: glob({ base: "./src/content/work", pattern: "*.md" }),
 	schema: ({ image }) =>

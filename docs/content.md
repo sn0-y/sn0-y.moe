@@ -38,6 +38,7 @@ The switches, **Frozen / Live** and light or dark, are at the top right of every
 | 4 | Floe Modmail | I'm building a Discord support desk where members message a bot and staff reply in private tickets. The dashboard keeps the conversation history and staff notes. | FR-08 | Own product. Staff never answer from the dashboard |
 | 5 | Prize draw | Each daily check-in earns one ticket for the shortlist. Once the finalists are chosen, everyone in each race has an equal chance, and the result is set before the carts move. | FR-07 | Made for Game Test Pilot and its event partners |
 | 6 | Map Assistant | I built the drawing tools and image layers that Strinova teams use to plan routes together. Try a smaller version here. | FR-14 | Link: [Open the real tool](https://strinova.fsltech.cn/). [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant): 143 of 393 commits on 22 December 2026, under the owner's old Git name, Mieko Hikari |
+| 7 | OO Moderation Center | I built a Discord bot for Ordinary Oddness. Moderators can review reports and keep case notes, and members can read the rules in four languages. | FR-18 | Link from Ordinary Oddness in Experience |
 
 Under each still: "Go live to use this one."
 Then a link to the project's own page: "More about Leak tracing", and so on.
@@ -412,15 +413,6 @@ drawn for this site.
 
 Links: [Open the real tool](https://strinova.fsltech.cn/),
 [Repository](https://github.com/fsltech-team/Strinova-Map-Assistant)
-
-## Seventh project for FR-18
-
-Move this row into Work and the case study into Project pages when the seventh page ships.
-The Work table above tracks the current build.
-
-| Order | Project | Copy | Demo | Notes |
-| --- | --- | --- | --- | --- |
-| 7 | OO Moderation Center | I built a Discord bot for Ordinary Oddness. Moderators can review reports and keep case notes, and members can read the rules in four languages. | FR-18 | Link from Ordinary Oddness in Experience |
 
 ### OO Moderation Center
 

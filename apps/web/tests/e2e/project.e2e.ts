@@ -65,6 +65,14 @@ const orderedProjects: ProjectSpec[] = [
 			"https://github.com/fsltech-team/Strinova-Map-Assistant",
 		],
 	},
+	{
+		slug: "oo-moderation-center",
+		title: "OO Moderation Center",
+		stepsTitle: "Follow a reminder",
+		ordered: true,
+		stepCount: 5,
+		links: [],
+	},
 ];
 
 /** A project has a scene when it has a file for one, so adding a scene changes nothing here. */
