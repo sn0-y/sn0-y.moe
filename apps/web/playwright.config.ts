@@ -23,7 +23,7 @@ export default defineConfig({
 	webServer: {
 		// Astro moves its preview to the background when an agent runs it: Playwright then stops with "exited
 		// early", and the server stays behind. --ignore-lock keeps it in front, so it ends with the tests.
-		command: `bun run build && bun run preview --ignore-lock --host 127.0.0.1 --port ${port}`,
+		command: `bun tests/e2e/build.ts && bun run preview --ignore-lock --host 127.0.0.1 --port ${port}`,
 		url,
 		reuseExistingServer: false,
 	},
