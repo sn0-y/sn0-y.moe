@@ -40,10 +40,10 @@ function countdown(event, at) {
   box.append(html(`${snowflake()}<div><b></b><span class="day__left" role="timer" aria-live="off"></span></div>`));
   box.querySelector('b').textContent = event.title;
   const svg = box.querySelector('svg'), text = box.querySelector('.day__left'), ticks = [...svg.querySelectorAll('.tick')];
-  let shown = '';
+  let shown = '', over = false;
   const draw = () => {
     const ms = at - Date.now();
-    if (ms <= 0) { window.__events.arrived?.(event.id); setup(); return; }
+    if (ms <= 0) { over = true; window.__events.arrived?.(event.id); setup(); return; }
     const t = left(ms), live = isLive();
     grow(svg, ms);
     svg.querySelector('.ticks').style.display = live ? '' : 'none';
@@ -56,12 +56,12 @@ function countdown(event, at) {
     }
   };
   draw();
-  const run = () => { clearInterval(timer); draw(); if (isLive() && !document.hidden) timer = setInterval(draw, 1000); };
+  const run = () => { clearInterval(timer); draw(); if (!over && isLive() && !document.hidden) timer = setInterval(draw, 1000); };
   const watch = new MutationObserver(run);
   watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', run);
   queueMicrotask(run);
-  stops.push(() => { clearInterval(timer); watch.disconnect(); document.removeEventListener('visibilitychange', run); });
+  stops.push(() => { over = true; clearInterval(timer); watch.disconnect(); document.removeEventListener('visibilitychange', run); });
   return box;
 }
 
@@ -80,16 +80,19 @@ function note(event) {
   return section;
 }
 
-let ending;
+let ending, asked = 0;
 export async function welcome(event) {
   ending?.();
   if (event.quiet || !isLive() || calm.matches) return;
+  const mine = ++asked;
   const { play } = await import('./welcomes.js');
   await document.fonts.load('700 100px Geologica');
-  if (isLive()) { ending?.(); ending = play(event, `Skip the welcome for ${event.title}`); }
+  // The event, the mode or the wish for less movement may have changed while it loaded.
+  if (mine === asked && isLive() && !calm.matches) { ending?.(); ending = play(event, `Skip the welcome for ${event.title}`); }
 }
 
 export function setup() {
+  asked++;
   for (const stop of stops.splice(0).reverse()) stop();
   ending?.();
   document.querySelectorAll('.day, .note, .day-canvas, .bubbles, .above, .light').forEach(node => node.remove());
@@ -138,6 +141,7 @@ export function setup() {
 }
 
 setup();
+calm.addEventListener('change', setup);
 // The page stays open past midnight.
 let last = JSON.stringify([window.__events.state().id, window.__events.state().next]);
 document.addEventListener('visibilitychange', () => {
@@ -147,7 +151,7 @@ document.addEventListener('visibilitychange', () => {
 
 // The hidden selector: a sequence of keys, or six presses on the snowflake in the menu.
 const code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-let place = 0, taps = [];
+let place = 0;
 const unlock = focus => import('./selector.js').then(({ open }) => open({ events, setup, welcome, find }, focus));
 addEventListener('keydown', event => {
   if (event.target.closest?.('input:not([type=radio]), select, textarea') || event.repeat) return;
@@ -155,8 +159,5 @@ addEventListener('keydown', event => {
   place = key === code[place] ? place + 1 : key === code[0] ? (place === 2 && key === code[0] ? 2 : 1) : 0;
   if (place === code.length) { place = 0; unlock(true); }
 });
-document.querySelector('.s-menu a')?.addEventListener('click', event => {
-  taps = [...taps.filter(t => event.timeStamp - t < 4000), event.timeStamp];
-  if (taps.length === 6) { taps = []; event.preventDefault(); unlock(true); }
-});
+addEventListener('selector-asked', () => unlock(true));
 try { if (sessionStorage.getItem('selector-open')) unlock(false); } catch { /* Storage is blocked. */ }

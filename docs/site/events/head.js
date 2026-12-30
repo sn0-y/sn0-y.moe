@@ -11,14 +11,18 @@
   /** Firefly has Miyabi's day in odd years, and Sparkle's leap day falls on 28 February in the others. */
   const character = (key, year) => (key === '6-19' && year % 2 ? 'firefly' : key === '2-28' && new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 2 ? 'sparkle' : cast[key]);
   // Dates the UAE has confirmed go here, as 'YYYY-MM-DD': 'event', and win over the calculated ones (ADR-005).
+  // A holiday of several days needs all of them.
   const confirmed = {};
+  /** Whether a confirmed date stands in for this calculated one: sightings move a holiday by a day or two. */
+  const replaced = (id, day) => Object.entries(confirmed).some(([date, event]) => event === id && Math.abs(Date.parse(date) / DAY - day) < 6);
   const hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'UTC', day: 'numeric', month: 'numeric' });
   /** The event on a day, counted in days since 1970 in the UAE. */
   function on(day) {
     const date = new Date(day * DAY), key = `${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
     const parts = Object.fromEntries(hijri.formatToParts(date).map(p => [p.type, p.value]));
     const ofYear = day - Date.UTC(date.getUTCFullYear(), 0, 0) / DAY;
-    return confirmed[date.toISOString().slice(0, 10)] ?? moon[`${+parts.month}-${+parts.day}`] ?? uae[key] ?? own[key] ?? (ofYear === 256 ? 'programmers' : character(key, date.getUTCFullYear()));
+    const moved = moon[`${+parts.month}-${+parts.day}`];
+    return confirmed[date.toISOString().slice(0, 10)] ?? (moved && !replaced(moved, day) ? moved : undefined) ?? uae[key] ?? own[key] ?? (ofYear === 256 ? 'programmers' : character(key, date.getUTCFullYear()));
   }
   function preview() { try { return JSON.parse(sessionStorage.getItem('event-preview')); } catch { return null; } }
   /** { id } while an event is on, { next, at } in the week before one, or {}. */
@@ -51,6 +55,16 @@
     const link = event.target.closest?.('a[href]');
     if (link) try { sessionStorage.setItem('fell-at', JSON.stringify([event.clientX || innerWidth / 2, event.clientY || innerHeight / 2])); } catch { /* Storage is blocked: it breaks in the middle. */ }
   }, true);
+  // Six presses on the snowflake in the menu open the selector. On a project page the first one goes home, so the
+  // count outlives the page, and it is kept here because a press can come before page.js has loaded.
+  addEventListener('click', event => {
+    if (!document.querySelector('.s-menu a')?.contains(event.target)) return;
+    try {
+      const taps = [...JSON.parse(sessionStorage.getItem('taps') ?? '[]').filter(t => Date.now() - t < 4000), Date.now()];
+      if (taps.length < 6) { sessionStorage.setItem('taps', JSON.stringify(taps)); return; }
+      sessionStorage.removeItem('taps'); sessionStorage.setItem('selector-open', '1'); event.preventDefault(); dispatchEvent(new Event('selector-asked'));
+    } catch { /* Storage is blocked: the keys still work. */ }
+  });
   addEventListener('pagereveal', event => {
     const from = window.navigation?.activation?.from?.url;
     if (!event.viewTransition || !from || !root.dataset.theme?.startsWith('live') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

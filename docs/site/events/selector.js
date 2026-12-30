@@ -27,6 +27,7 @@ export function open({ events, setup, welcome, find }, focus) {
     box.querySelector('.sel__art').textContent = quiet ? 'No countdown for this one, and nothing moves.' : art ? `Artwork still needed: ${art.join(', ')}.` : '';
   };
   const apply = () => {
+    if (find(id)?.quiet) count = false;
     save(id && (count ? { id, count, at: Date.now() + (hours ? hours * 36e5 : 1e4) } : { id }));
     if (id) try { sessionStorage.removeItem(`welcomed-${id}`); } catch { /* Storage is blocked. */ }
     show(); setup();
