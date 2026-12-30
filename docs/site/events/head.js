@@ -55,15 +55,17 @@
     const link = event.target.closest?.('a[href]');
     if (link) try { sessionStorage.setItem('fell-at', JSON.stringify([event.clientX || innerWidth / 2, event.clientY || innerHeight / 2])); } catch { /* Storage is blocked: it breaks in the middle. */ }
   }, true);
+  let taps = [];
   // Six presses on the snowflake in the menu open the selector. On a project page the first one goes home, so the
   // count outlives the page, and it is kept here because a press can come before page.js has loaded.
   addEventListener('click', event => {
     if (!document.querySelector('.s-menu a')?.contains(event.target)) return;
-    try {
-      const taps = [...JSON.parse(sessionStorage.getItem('taps') ?? '[]').filter(t => Date.now() - t < 4000), Date.now()];
-      if (taps.length < 6) { sessionStorage.setItem('taps', JSON.stringify(taps)); return; }
-      sessionStorage.removeItem('taps'); sessionStorage.setItem('selector-open', '1'); event.preventDefault(); dispatchEvent(new Event('selector-asked'));
-    } catch { /* Storage is blocked: the keys still work. */ }
+    try { taps = JSON.parse(sessionStorage.getItem('taps')) ?? taps; } catch { /* Storage is blocked: count on this page. */ }
+    taps = [...taps.filter(t => Date.now() - t < 4000), Date.now()];
+    const open = taps.length >= 6;
+    if (open) { taps = []; event.preventDefault(); }
+    try { sessionStorage.setItem('taps', JSON.stringify(taps)); if (open) sessionStorage.setItem('selector-open', '1'); } catch { /* As above. */ }
+    if (open) dispatchEvent(new Event('selector-asked'));
   });
   addEventListener('pagereveal', event => {
     const from = window.navigation?.activation?.from?.url;
