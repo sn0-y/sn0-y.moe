@@ -16,6 +16,10 @@ The homepage, project sheets, demos, navigation and assets all come from the sam
 source as the deployed site. Restart after changing the site. Reload for changes
 to `feedback.css` or `js/feedback.js`. The trial stays out of production builds.
 
+## Events, the water and the experiences (#138)
+
+The proposal for v1.1 to v1.3 has [its own preview](events/README.md).
+
 ## Original hand-written reference
 
 **Revision 7, proposed in #70.** The [design system](../design-system/README.md) pairs the masthead with a six-axis drawing around the original emblem. The Work link starts at the introduction. The numbered index and section rules carry through to the Prize draw sheet. The layout loads `components/editorial.css` after the base bundle.

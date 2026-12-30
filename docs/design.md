@@ -263,7 +263,7 @@ The full rules are in the [design system](design-system/README.md). In short:
 - **Emblem:** the owner's snowflake stands in for a portrait.
 
 Avoid: fake terminals, falling snow, skill bars, typing headlines, glow gradients, 3D scenes, and
-game characters, which belong to their studios.
+game characters, which belong to their studios, except on their own anniversary, birthday or release day with artwork that may be used (FR-22).
 
 ## Servers section
 

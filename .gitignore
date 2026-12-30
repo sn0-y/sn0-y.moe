@@ -22,3 +22,4 @@ coverage/
 .astro/
 test-results/
 playwright-report/
+docs/site/dist-events/
