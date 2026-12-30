@@ -24,8 +24,8 @@ function sparks() {
   };
 }
 
-/** A character's birthday: one large thing of theirs and a few small ones, each moving its own way. */
-function birthdayOf({ label, move, main, bit }) {
+/** A character's day: one large thing of theirs and a few small ones, each moving its own way. */
+function characterDay({ label, move, main, bit }) {
   return s => {
     const f = [], n = 15, small = Array.from({ length: n }, (_, i) => ({ i, x: 0.4 + pick(i * 3) * 0.62, y: pick(i * 7), r: 9 + pick(i * 5) * 15, v: 0.5 + pick(i * 11) })); let hit = -9;
     return { label, press(x = s.W * 0.71, y = s.H * 0.45) { hit = s.t; for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, v = rnd(330, 150); f.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, at: s.t, i }); } if (f.length > 80) f.splice(0, 16); },
@@ -230,7 +230,7 @@ const makers = {
   },
 };
 
-for (const [id, motif] of Object.entries(cast)) makers[id] = birthdayOf(motif);
+for (const [id, motif] of Object.entries(cast)) makers[id] = characterDay(motif);
 
 export function startEffect(event, hero, status) {
   if (!hero) return { stop() {} };

@@ -147,8 +147,59 @@ export function bread(c, r) { c.fillStyle = '#d3904a'; c.beginPath(); c.ellipse(
 export function orange(c, r, t) { disc(c, '#f07d12', 0, 0, r); disc(c, '#fff0cf', 0, 0, r * 0.88); for (let i = 0; i < 8; i++) at(c, 0, 0, t + (i / 8) * TAU, 1, () => { c.fillStyle = '#ff9d2e'; c.beginPath(); c.moveTo(0, -r * 0.1); c.lineTo(-r * 0.27, -r * 0.66); c.quadraticCurveTo(0, -r * 0.92, r * 0.27, -r * 0.66); c.fill(); }); }
 export function banana(c, r) { c.fillStyle = '#ffd92e'; c.beginPath(); c.moveTo(-r * 0.95, -r * 0.5); c.quadraticCurveTo(-r * 0.55, r * 0.95, r * 0.9, r * 0.35); c.quadraticCurveTo(r * 1.02, r * 0.2, r * 0.88, r * 0.12); c.quadraticCurveTo(-r * 0.1, r * 0.35, -r * 0.72, -r * 0.62); c.fill(); c.strokeStyle = '#d9a90f'; c.lineWidth = r * 0.05; c.beginPath(); c.moveTo(-r * 0.8, -r * 0.45); c.quadraticCurveTo(-r * 0.35, r * 0.62, r * 0.84, r * 0.24); c.stroke(); c.fillStyle = '#5a4210'; c.beginPath(); c.roundRect(-r * 0.98, -r * 0.8, r * 0.24, r * 0.3, r * 0.05); c.fill(); }
 export function twins(c, r, t) { at(c, -r * 0.55, Math.sin(t * 3) * r * 0.08, 0, 1, () => orange(c, r * 0.52, t * 0.6)); disc(c, '#fff6dc', r * 0.55, 0, r * 0.56); at(c, r * 0.55, -Math.sin(t * 3) * r * 0.08, Math.sin(t * 1.5) * 0.15, 1, () => banana(c, r * 0.48)); }
+export function firefly(c, r, t, open = 1) {
+  c.save(); c.globalAlpha *= 0.2 + 0.06 * Math.sin(t * 3); disc(c, '#7ff0c0', 0, r * 0.55, r * 0.85); c.restore();
+  for (const x of [-1, 1]) for (const [turn, len, color] of [[0.95, 1.15, '#49b99a'], [1.75, 0.8, '#8fdcc0']]) at(c, x * r * 0.1, -r * 0.2, x * (turn * open + Math.sin(t * 14) * 0.05), 1, () => { c.fillStyle = color; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-r * 0.4, -r * 0.4 * len, -r * 0.3, -r * len, 0, -r * len); c.bezierCurveTo(r * 0.3, -r * len, r * 0.4, -r * 0.4 * len, 0, 0); c.fill(); c.strokeStyle = 'rgba(12,52,48,.4)'; c.lineWidth = r * 0.02; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r * len * 0.85); c.stroke(); });
+  c.fillStyle = '#e8a24a'; c.beginPath(); c.ellipse(0, r * 0.4, r * 0.2, r * 0.52, 0, 0, TAU); c.fill(); c.fillStyle = '#d9ffe9'; c.beginPath(); c.ellipse(0, r * 0.6, r * 0.15, r * 0.3, 0, 0, TAU); c.fill(); c.fillStyle = '#23504c'; c.beginPath(); c.ellipse(0, -r * 0.14, r * 0.2, r * 0.26, 0, 0, TAU); c.fill(); disc(c, '#163a38', 0, -r * 0.46, r * 0.15);
+  c.strokeStyle = '#163a38'; c.lineWidth = r * 0.03; c.lineCap = 'round'; for (const x of [-1, 1]) { c.beginPath(); c.moveTo(x * r * 0.05, -r * 0.58); c.quadraticCurveTo(x * r * 0.12, -r * 0.9, x * r * 0.32, -r * 0.95); c.stroke(); }
+}
+export function queen(c, r, t, lit = 1) {
+  if (lit > 0.02) at(c, 0, -r * 0.92, 0, 1, () => flame(c, r * 0.27 * lit, t, '#2f7fe0', '#a6ecff'));
+  c.fillStyle = '#dfe9f8'; c.beginPath(); c.moveTo(-r * 0.2, -r * 0.3); c.quadraticCurveTo(-r * 0.12, r * 0.4, -r * 0.44, r * 0.72); c.lineTo(r * 0.44, r * 0.72); c.quadraticCurveTo(r * 0.12, r * 0.4, r * 0.2, -r * 0.3); c.fill();
+  c.fillStyle = '#9db4d8'; c.beginPath(); c.moveTo(r * 0.03, -r * 0.3); c.quadraticCurveTo(r * 0.02, r * 0.4, r * 0.12, r * 0.72); c.lineTo(r * 0.44, r * 0.72); c.quadraticCurveTo(r * 0.12, r * 0.4, r * 0.2, -r * 0.3); c.fill();
+  shape(c, '#1d2c5e', [[-r * 0.26, -r * 0.34], [-r * 0.48, -r * 0.86], [-r * 0.22, -r * 0.62], [0, -r * 0.98], [r * 0.22, -r * 0.62], [r * 0.48, -r * 0.86], [r * 0.26, -r * 0.34]]); for (const [x, y] of [[-0.48, -0.88], [0, -1], [0.48, -0.88]]) disc(c, '#e6bf62', x * r, y * r, r * 0.06);
+  c.fillStyle = '#e6bf62'; for (const [y, w, h] of [[-0.36, 0.32, 0.1], [0.68, 0.52, 0.12]]) { c.beginPath(); c.roundRect(-r * w, r * y, r * w * 2, r * h, r * 0.05); c.fill(); } c.fillStyle = '#1d2c5e'; c.beginPath(); c.roundRect(-r * 0.62, r * 0.8, r * 1.24, r * 0.18, r * 0.05); c.fill();
+}
+/** A stage mask. mood goes from -1 (in tears) to 1 (in stitches). */
+export function mask(c, r, mood, a = '#f7ece6', b = '#d2283c', ink = '#2a0f18') {
+  const face = () => { c.beginPath(); c.moveTo(-r * 0.78, -r * 0.72); c.quadraticCurveTo(0, -r * 1.02, r * 0.78, -r * 0.72); c.bezierCurveTo(r * 0.92, r * 0.3, r * 0.5, r * 0.8, 0, r); c.bezierCurveTo(-r * 0.5, r * 0.8, -r * 0.92, r * 0.3, -r * 0.78, -r * 0.72); };
+  c.fillStyle = a; face(); c.fill(); c.save(); face(); c.clip(); c.fillStyle = b; c.fillRect(0, -r * 1.1, r, r * 2.2); c.restore();
+  for (const x of [-1, 1]) { c.fillStyle = ink; c.beginPath(); c.moveTo(x * r * 0.16, -r * 0.14); c.quadraticCurveTo(x * r * 0.38, -r * (0.14 + 0.34 * mood), x * r * 0.62, -r * 0.14); c.quadraticCurveTo(x * r * 0.38, -r * (0.14 + 0.08 * mood), x * r * 0.16, -r * 0.14); c.fill(); }
+  c.fillStyle = ink; c.beginPath(); c.moveTo(-r * 0.4, r * (0.42 - 0.1 * mood)); c.quadraticCurveTo(0, r * (0.42 + 0.56 * mood), r * 0.4, r * (0.42 - 0.1 * mood)); c.quadraticCurveTo(0, r * (0.42 + 0.14 * mood), -r * 0.4, r * (0.42 - 0.1 * mood)); c.fill(); at(c, -r * 0.4, r * 0.18, 0, 1, () => star(c, b, r * 0.12, 4));
+}
+export const heart = (c, color, r) => { c.fillStyle = color; c.beginPath(); c.moveTo(0, r * 0.9); c.bezierCurveTo(-r * 1.5, -r * 0.1, -r * 0.75, -r * 1.15, 0, -r * 0.4); c.bezierCurveTo(r * 0.75, -r * 1.15, r * 1.5, -r * 0.1, 0, r * 0.9); c.fill(); };
+export function camera(c, r, t, k = 0) {
+  c.strokeStyle = '#3c2238'; c.lineWidth = r * 0.07; c.lineCap = 'round'; for (const x of [-0.5, 0, 0.5]) { c.beginPath(); c.moveTo(0, r * 0.5); c.lineTo(x * r, r * 1.12); c.stroke(); }
+  ring(c, '#ffd0e0', 0, -r * 0.18, r * 0.86, r * 0.17); ring(c, '#fff', 0, -r * 0.18, r * 0.86, r * 0.07); c.fillStyle = '#3c2238'; c.beginPath(); c.roundRect(-r * 0.36, -r * 0.82, r * 0.72, r * 1.28, r * 0.12); c.fill(); c.fillStyle = '#ff5c93'; c.beginPath(); c.roundRect(-r * 0.29, -r * 0.74, r * 0.58, r * 1.12, r * 0.07); c.fill();
+  at(c, 0, -r * 0.16, 0, 1 + Math.abs(Math.sin(t * 3)) * 0.12 + k * 0.5, () => heart(c, '#fff', r * 0.17)); disc(c, Math.sin(t * 4) > 0 ? '#ff2e4f' : '#8b1a35', -r * 0.17, -r * 0.62, r * 0.05);
+}
+export function halo(c, r, t, k = 1) {
+  for (const x of [-1, 1]) at(c, x * r * 0.42, 0, 0, 1, () => wing(c, r * 0.72, k * (0.86 + Math.sin(t * 2) * 0.1), x, ['#f4f2ff', '#c3c9f2', '#8f9de0']));
+  c.lineWidth = r * 0.12; c.strokeStyle = '#8a79c9'; c.beginPath(); c.ellipse(0, 0, r * 0.52, r * 0.2, 0, 0, TAU); c.stroke(); c.lineWidth = r * 0.055; c.strokeStyle = '#f3e3b0'; c.stroke(); for (let i = 0; i < 6; i++) { const a = t * 0.7 + (i / 6) * TAU; at(c, Math.cos(a) * r * 0.52, Math.sin(a) * r * 0.2, 0, 1, () => star(c, '#fff', r * 0.07)); }
+}
+/** A cut stone from above, with light walking around its facets. */
+export function gem(c, r, t, k = 1) {
+  const tint = v => ['#7f9fc4', '#a8c4e2', '#cfe1f3', '#f4faff', '#e6b6c8'][Math.floor(clamp(v, 0, 0.999) * 5)], spot = (i, q) => [Math.cos((i / 8) * TAU + TAU / 16) * r * q, Math.sin((i / 8) * TAU + TAU / 16) * r * q];
+  for (let i = 0; i < 8; i++) { const g = n => 0.5 + 0.5 * Math.sin(t * 1.6 + i * 1.9 + n), wide = 0.52 + 0.1 * k, a = spot(i, 1), b = spot(i + 1, 1), m = spot(i + 0.5, wide + 0.12), p = spot(i, wide), q = spot(i + 1, wide); shape(c, tint(g(0)), [a, b, m]); shape(c, tint(g(1.7)), [a, m, p]); shape(c, tint(g(3.1)), [b, q, m]); shape(c, tint(g(4.4)), [p, m, q, spot(i + 1, 0.36), spot(i, 0.36)]); }
+  shape(c, '#eef6ff', Array.from({ length: 8 }, (_, i) => spot(i, 0.36))); c.strokeStyle = '#5d7ba4'; c.lineWidth = r * 0.02; path(c, Array.from({ length: 8 }, (_, i) => spot(i, 1))); c.stroke();
+}
+export function sword(c, r) {
+  shape(c, '#e9f7f8', [[-r * 0.13, -r * 0.35], [0, -r * 0.35], [0, r * 1.3], [-r * 0.1, r * 1.05]]); shape(c, '#9fd0d8', [[0, -r * 0.35], [r * 0.13, -r * 0.35], [r * 0.1, r * 1.05], [0, r * 1.3]]); c.fillStyle = '#2f8a98'; c.fillRect(-r * 0.02, -r * 0.3, r * 0.04, r * 1.05);
+  c.fillStyle = '#23606e'; c.fillRect(-r * 0.055, -r * 0.95, r * 0.11, r * 0.6); disc(c, '#e3c169', 0, -r, r * 0.11);
+  // The guard is a lily.
+  c.fillStyle = '#e3c169'; for (const x of [-1, 1]) { c.beginPath(); c.moveTo(0, -r * 0.24); c.bezierCurveTo(x * r * 0.2, -r * 0.62, x * r * 0.72, -r * 0.62, x * r * 0.6, -r * 0.12); c.bezierCurveTo(x * r * 0.52, -r * 0.4, x * r * 0.26, -r * 0.34, x * r * 0.1, -r * 0.12); c.fill(); } at(c, 0, -r * 0.2, Math.PI, 1, () => petal(c, '#f3dc96', r * 0.2)); c.fillStyle = '#e3c169'; c.beginPath(); c.roundRect(-r * 0.24, -r * 0.32, r * 0.48, r * 0.09, r * 0.04); c.fill();
+}
+export function dwarf(c, r, t, k = 0) {
+  const lane = (front, i) => { c.strokeStyle = ['#c05a86', '#e79a4a', '#8a4fa8'][i]; c.lineWidth = r * 0.05; c.save(); c.rotate(0.4 + i * 1.05 + Math.sin(t * 0.4) * 0.1); c.beginPath(); c.ellipse(0, 0, r * (0.95 + k * 0.2), r * 0.3, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); c.stroke(); const a = t * (1 + i * 0.3) + i * 2; if (Math.sin(a) > 0 === front) disc(c, '#ffd9a0', Math.cos(a) * r * (0.95 + k * 0.2), Math.sin(a) * r * 0.3, r * 0.07); c.restore(); };
+  for (let i = 0; i < 3; i++) lane(false, i); c.save(); c.globalAlpha *= 0.3; disc(c, '#ff9a4d', 0, 0, r * (0.56 + Math.sin(t * 3) * 0.03)); c.restore(); disc(c, '#f27a3d', 0, 0, r * (0.42 - k * 0.2)); disc(c, '#ffd08a', -r * 0.05, -r * 0.05, r * (0.3 - k * 0.14)); disc(c, '#fffaf0', -r * 0.08, -r * 0.08, r * (0.17 - k * 0.06)); for (let i = 0; i < 3; i++) lane(true, i);
+}
+/** One echo with two halves, for the two Rovers. */
+export function echo(c, r, t, apart = 0) {
+  for (const x of [-1, 1]) { c.save(); c.translate(x * r * (0.05 + apart * 0.35), x * apart * r * 0.2); for (let i = 0; i < 5; i++) { const q = r * (0.2 + i * 0.19) * (1 + Math.sin(t * 3 - i * 0.9) * 0.03); c.strokeStyle = x < 0 ? '#c79a35' : '#7d8998'; c.lineWidth = r * (0.12 - i * 0.017); c.lineCap = 'butt'; c.beginPath(); c.arc(0, 0, q, x < 0 ? TAU / 4 : -TAU / 4, x < 0 ? TAU * 0.75 : TAU / 4); c.stroke(); } c.restore(); }
+  c.fillStyle = '#c79a35'; for (const y of [-1, 1]) at(c, 0, y * r * 1.12, 0, 1, () => star(c, '#c79a35', r * 0.13));
+}
 
-/** What each birthday draws beside the first screen: one large thing, a few small ones, and how the small ones move. */
+/** What each character's day draws beside the first screen: one large thing, a few small ones, and how the small ones move. */
 export const cast = {
   furina: { label: 'Tip the hat', move: 'rise', main: (c, r, t, k) => at(c, 0, 0, Math.sin(t) * 0.05 - k * 0.7, 1, () => hat(c, r)), bit: (c, r) => drop(c, '#5fb0f0', r * 0.7) },
   navia: { label: 'Open the parasol', move: 'fall', main: (c, r, t, k) => parasol(c, r, t * 0.25, 1 - k * 0.8), bit: (c, r, i) => petal(c, i % 2 ? '#e0a52f' : '#c98a1c', r) },
@@ -168,5 +219,14 @@ export const cast = {
   remielle: { label: 'Beat the wings', move: 'drift', main: (c, r, t, k) => { const q = 0.85 + Math.sin(t * 1.5) * 0.12 - k * 0.6; for (const x of [-1, 1]) wing(c, r * 0.98, q, x, ['#efe9ff', '#c3b1f0', '#9474dc']); star(c, '#d3a63c', r * 0.2, 8, 0.5); }, bit: (c, r, i) => feather(c, i % 2 ? '#a98be8' : '#d3a63c', r) },
   michele: { label: 'Deploy the cat', move: 'hop', main: (c, r, t, k) => at(c, 0, -Math.abs(Math.sin(k * 6)) * r * 0.2, Math.sin(t * 2) * 0.05, 0.85, () => cat(c, r, t)), bit: (c, r, i) => paw(c, i % 2 ? '#f0901c' : '#3f64b8', r) },
   teto: { label: 'Spin the drills', move: 'spin', main: (c, r, t, k) => { for (const x of [-1, 1]) at(c, x * r * 0.62, 0, x * -0.22, 1, () => drill(c, r, t + k * 6, x)); }, bit: (c, r, i) => at(c, 0, 0, -0.5, 1.3, () => bread(c, r)) },
+  firefly: { label: 'Take off', move: 'drift', main: (c, r, t, k) => at(c, 0, -k * r * 0.5, Math.sin(t) * 0.08, 0.95, () => firefly(c, r, t, 1 - Math.sin(k * 9) * 0.25)), bit: (c, r, i, t) => { c.save(); c.globalAlpha *= 0.3; disc(c, '#3fbf95', 0, 0, r * (0.8 + 0.3 * Math.sin(t * 2 + i))); c.restore(); disc(c, i % 3 ? '#2fa680' : '#e08a35', 0, 0, r * 0.32); } },
+  cerydra: { label: 'Make a move', move: 'hop', main: (c, r, t, k) => at(c, k * r * 0.3, -Math.sin(k * Math.PI) * r * 0.25, k * 0.12, 0.92, () => queen(c, r, t, 1 + k * 0.7)), bit: (c, r, i) => { c.fillStyle = i % 2 ? '#1d2c5e' : '#5a9ad8'; c.fillRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4); } },
+  sparkle: { label: 'Change the mask', move: 'spin', main: (c, r, t, k) => at(c, 0, 0, Math.sin(t * 1.3) * 0.08, 0.92, () => { c.scale(Math.max(0.04, Math.abs(Math.cos(k * Math.PI))), 1); mask(c, r, k > 0.5 ? -0.9 : 0.9); }), bit: (c, r, i) => (i % 3 ? star(c, i % 2 ? '#d2283c' : '#e09a3a', r * 0.9, 4) : mask(c, r * 0.9, i % 2 ? 1 : -1)) },
+  sparxie: { label: 'Send hearts', move: 'rise', main: (c, r, t, k) => camera(c, r * 0.9, t, k), bit: (c, r, i) => heart(c, ['#ee3f7c', '#f08a3c', '#b14fc4'][i % 3], r * 0.75) },
+  robin: { label: 'Sing', move: 'rise', main: (c, r, t, k) => at(c, 0, Math.sin(t) * r * 0.05, 0, 0.9, () => halo(c, r, t, 1 - k * 0.7)), bit: (c, r, i) => note(c, i % 2 ? '#7a6cc4' : '#3a9aa8', r) },
+  carlotta: { label: 'Turn the stone', move: 'twinkle', main: (c, r, t, k) => at(c, 0, 0, t * 0.12 + k * 1.6, 0.92, () => gem(c, r, t + k * 5)), bit: (c, r, i) => (i % 3 ? shape(c, i % 2 ? '#7f9fc4' : '#a8c4e2', [[0, -r], [r * 0.6, -r * 0.1], [0, r], [-r * 0.6, -r * 0.1]]) : petal(c, '#c85a80', r)) },
+  cartethyia: { label: 'Raise the storm', move: 'orbit', main: (c, r, t, k) => { wind(c, r * (0.72 + k * 0.2), t * (1 + k), '#4fb0bb'); at(c, 0, -r * 0.08 - k * r * 0.35, 0, 0.8, () => sword(c, r)); }, bit: (c, r, i) => petal(c, i % 2 ? '#3f9fae' : '#d0a63f', r * 0.9) },
+  denia: { label: 'Break it down', move: 'orbit', main: (c, r, t, k) => dwarf(c, r, t + k * 3, k), bit: (c, r, i) => star(c, i % 2 ? '#e0762f' : '#b04a7c', r * 0.8, 6, 0.55) },
+  rover: { label: 'Find the frequency', move: 'mirror', main: (c, r, t, k) => echo(c, r * 0.95, t, k), bit: (c, r, i) => ring(c, i % 2 ? '#c79a35' : '#7d8998', 0, 0, r * 0.7, r * 0.22) },
   'rin-len': { label: 'Swap places', move: 'mirror', main: (c, r, t, k) => at(c, 0, 0, k * Math.PI, 1, () => twins(c, r * 1.1, t)), bit: (c, r, i, t) => (i % 2 ? banana(c, r) : orange(c, r * 0.8, t)) },
 };

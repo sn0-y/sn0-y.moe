@@ -158,17 +158,22 @@ As a visitor visiting on a UAE holiday, I want the site to reflect the occasion 
   - Zenless Zone Zero — Astra Yao 31 January, Remielle Dan 14 March, Hoshimi Miyabi 19 June, Alice Thymefield 30 August
   - Strinova — Michele 25 March
   - Vocaloid and UTAU — Kasane Teto 1 April, Kagamine Rin and Len 27 December
-- THE SYSTEM SHALL draw a birthday with original drawings of things the character is known for, made for this site.
-- WHEN 28 September shows the Genshin Impact anniversary THE SYSTEM SHALL name Kamisato Ayaka's birthday beside it.
+- WHEN no FR-21 holiday and no event above is active THE SYSTEM SHALL mark these characters, who have no official birthday, on the date they were first playable, each with its own palette, welcome and Live effect:
+  - Honkai: Star Rail — Sparkle 29 February (28 February in other years), Sparxie 3 March, Robin 8 May, Firefly 19 June, Cerydra 3 September
+  - Wuthering Waves — Carlotta 2 January, Denia 21 May, Rover 23 May, Cartethyia 12 June
+- THE SYSTEM SHALL call such a day the character's release day, never a birthday.
+- WHEN 19 June comes, which is both Hoshimi Miyabi's birthday and Firefly's release day, THE SYSTEM SHALL give the day to Firefly in odd years and Hoshimi Miyabi in even years, and name the other beside it.
+- THE SYSTEM SHALL draw a character's day with original drawings of things the character is known for, made for this site.
+- WHEN 28 September shows the Genshin Impact anniversary THE SYSTEM SHALL name Kamisato Ayaka's birthday beside it. WHEN 23 May shows the Wuthering Waves anniversary THE SYSTEM SHALL name Rover's release day beside it.
 - IF an event has no message in `docs/content.md` THEN THE SYSTEM SHALL show its name, palette, welcome and effects, and no note.
-- THE SYSTEM SHALL never show an invented birthday. No official date was found for Firefly, Cerydra, Sparkle, Sparxie, Robin, Carlotta, Cartethyia, Denia or Rover, so they wait for the owner's choice of date.
+- THE SYSTEM SHALL never show an invented birthday.
 - WHEN a UAE holiday and a personal event fall on the same date THE SYSTEM SHALL show the UAE holiday.
 - WHERE the owner has supplied artwork that may be used THE SYSTEM SHALL show the event's characters on that date only, still in Frozen and moving in Live. Without artwork THE SYSTEM SHALL show no character and no empty place for one. This is the only exception to the design system's rule against game characters, and it is built last.
 
 ### FR-23 Countdown (v1.2)
 As a visitor in the week before an event, I want to see it coming, so that I have a reason to come back.
 - WHEN the next FR-21 or FR-22 event starts within seven days, and no event is active, THE SYSTEM SHALL show its name and the time left on the first screen, counted to midnight in Asia/Dubai.
-- WHEN a character's birthday and any other event both start within seven days THE SYSTEM SHALL count down to the other event.
+- WHEN a character's day and any other event both start within seven days THE SYSTEM SHALL count down to the other event.
 - THE SYSTEM SHALL draw the time left as a snowflake that grows: its centre on the first day, then one of its six arms on each day after, complete when the event starts. The time SHALL also be there as text.
 - WHILE Live is on THE SYSTEM SHALL count in seconds. WHILE the page is Frozen THE SYSTEM SHALL show days and hours, and bring them up to date when the page opens or is returned to.
 - THE SYSTEM SHALL count down only to events that have been released: the UAE holidays from v1.2, and the personal events from v1.3.
@@ -320,7 +325,7 @@ FR-08 and FR-07. A project whose demo is cut keeps its still, and one whose scen
 - Q: Who writes the personal events' messages? → A: The owner, each as their own story. The drafts are out of the repo and in #144 (30 Dec 2026).
 - Q: Do the characters get their own dates? → A: Yes, their birthdays (30 Dec 2026, #142).
 - Q: What was wrong with the first welcomes? → A: Underwhelming, and not unique. Each event now has its own (30 Dec 2026, #142).
-
-Open question: which dates should the characters without an official birthday get? Until then they belong to their game's anniversary.
+- Q: Which dates do the characters without an official birthday get? → A: Their release dates (30 Dec 2026, #142). Taken as the first day each could be played: Robin's is from Honkai: Star Rail, because the Zenless Zone Zero one, 2 December, is National Day. Sparkle's is a leap day.
+- Q: Is the look of the water, the experiences and the events approved? → A: Yes, with the merge of the prototype (30 Dec 2026, #143).
 
 Open question: whose artwork? The owner holds that a fan site may use any. The published rules differ: HoYoverse and Kuro allow new fan works but not copies of official art, while Piapro allows its official Miku, Rin and Len illustrations for non-commercial use with credit. Original or commissioned fan art settles it.

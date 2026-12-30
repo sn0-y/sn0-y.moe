@@ -3,10 +3,13 @@
   const root = document.documentElement, DAY = 864e5, ZONE = 4 * 36e5;
   const uae = { '1-1': 'new-year', '11-3': 'flag-day', '11-30': 'commemoration', '12-2': 'national-day', '12-3': 'national-day' };
   const own = { '4-26': 'star-rail', '5-23': 'wuthering-waves', '7-4': 'zenless', '8-25': 'birthday', '8-31': 'miku', '9-28': 'genshin', '11-22': 'strinova' };
-  // Characters' birthdays. They give way to everything above, so Ayaka's shares the Genshin Impact anniversary.
-  const cast = { '1-13': 'sandrone', '1-14': 'columbina', '1-20': 'citlali', '1-31': 'astra', '2-22': 'kokomi', '3-6': 'jinhsi', '3-14': 'remielle', '3-25': 'michele', '4-1': 'teto', '4-6': 'jianxin', '6-19': 'miyabi', '6-21': 'yoimiya', '6-26': 'raiden', '8-16': 'navia', '8-30': 'alice', '9-28': 'ayaka', '10-13': 'furina', '12-22': 'anastasya', '12-27': 'rin-len' };
+  // Characters' days: their birthday or, without an official one, the day they were released. They give way to
+  // everything above, so Ayaka shares the Genshin Impact anniversary and Rover the Wuthering Waves one.
+  const cast = { '1-2': 'carlotta', '1-13': 'sandrone', '1-14': 'columbina', '1-20': 'citlali', '1-31': 'astra', '2-22': 'kokomi', '2-29': 'sparkle', '3-3': 'sparxie', '3-6': 'jinhsi', '3-14': 'remielle', '3-25': 'michele', '4-1': 'teto', '4-6': 'jianxin', '5-8': 'robin', '5-21': 'denia', '5-23': 'rover', '6-12': 'cartethyia', '6-19': 'miyabi', '6-21': 'yoimiya', '6-26': 'raiden', '8-16': 'navia', '8-30': 'alice', '9-3': 'cerydra', '9-28': 'ayaka', '10-13': 'furina', '12-22': 'anastasya', '12-27': 'rin-len' };
   const moon = { '10-1': 'eid-al-fitr', '10-2': 'eid-al-fitr', '10-3': 'eid-al-fitr', '12-9': 'arafah', '12-10': 'eid-al-adha', '12-11': 'eid-al-adha', '12-12': 'eid-al-adha', '1-1': 'hijri-new-year', '3-12': 'mawlid' };
-  const born = new Set(Object.values(cast));
+  const born = new Set([...Object.values(cast), 'firefly']);
+  /** Firefly has Miyabi's day in odd years, and Sparkle's leap day falls on 28 February in the others. */
+  const character = (key, year) => (key === '6-19' && year % 2 ? 'firefly' : key === '2-28' && new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 2 ? 'sparkle' : cast[key]);
   // Dates the UAE has confirmed go here, as 'YYYY-MM-DD': 'event', and win over the calculated ones (ADR-005).
   const confirmed = {};
   const hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'UTC', day: 'numeric', month: 'numeric' });
@@ -15,7 +18,7 @@
     const date = new Date(day * DAY), key = `${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
     const parts = Object.fromEntries(hijri.formatToParts(date).map(p => [p.type, p.value]));
     const ofYear = day - Date.UTC(date.getUTCFullYear(), 0, 0) / DAY;
-    return confirmed[date.toISOString().slice(0, 10)] ?? moon[`${+parts.month}-${+parts.day}`] ?? uae[key] ?? own[key] ?? (ofYear === 256 ? 'programmers' : cast[key]);
+    return confirmed[date.toISOString().slice(0, 10)] ?? moon[`${+parts.month}-${+parts.day}`] ?? uae[key] ?? own[key] ?? (ofYear === 256 ? 'programmers' : character(key, date.getUTCFullYear()));
   }
   function preview() { try { return JSON.parse(sessionStorage.getItem('event-preview')); } catch { return null; } }
   /** { id } while an event is on, { next, at } in the week before one, or {}. */
@@ -25,15 +28,15 @@
     if (chosen) return { id: chosen.id, preview: true };
     const today = Math.floor((now + ZONE) / DAY), id = on(today);
     if (id) return { id };
-    // A birthday is only counted down to when nothing bigger falls in the same week.
-    let birthday = {};
+    // A character's day is only counted down to when nothing bigger falls in the same week.
+    let small = {};
     for (let day = today + 1; day <= today + 7; day++) {
       const next = on(day);
       if (!next) continue;
       if (!born.has(next)) return next === 'commemoration' ? {} : { next, at: day * DAY - ZONE };
-      if (!birthday.next) birthday = { next, at: day * DAY - ZONE };
+      if (!small.next) small = { next, at: day * DAY - ZONE };
     }
-    return birthday;
+    return small;
   }
   function paint() {
     const { id } = state();

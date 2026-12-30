@@ -1,6 +1,6 @@
 # Events, the water and the experiences
 
-A prototype for FR-19 to FR-24 (#138), waiting for the owner's approval. It adds a trial to the real site's
+The approved prototype for FR-19 to FR-24 (#138, #143). It adds a trial to the real site's
 build, in memory. The site itself isn't changed.
 
     .agents/bin/workspace exec bun docs/site/events/preview.mjs
@@ -16,8 +16,8 @@ or close the tab.
 ## What to look at
 
 - **Countdown.** The emblem grows its centre on the first day, then one arm a day. The ring counts seconds in Live.
-- **Events.** Thirty-six palettes and effects: nine holidays, eight personal events and nineteen characters' birthdays. The holidays have messages; the owner writes the personal ones (#144). The pointer, a press on the ice and the button under the message all do something in Live. Commemoration Day stays still.
-- **Welcomes.** Thirty-five, no two alike, each four to five seconds. Click, Escape or Skip ends one. Replay the welcome is below the first screen.
+- **Events.** Forty-five palettes and effects: nine holidays, eight personal events and twenty-eight characters' days, nineteen birthdays and nine release days. The holidays have messages; the owner writes the personal ones (#144). The pointer, a press on the ice and the button under the message all do something in Live. Commemoration Day stays still.
+- **Welcomes.** Forty-four, no two alike, each four to five seconds. Click, Escape or Skip ends one. Replay the welcome is below the first screen.
 - **Water.** In Live, follow a More about link from the home page: the page breaks where you pressed.
 - **Experiences.** In Live, each project opens with the problem, then what was built.
 
@@ -26,7 +26,7 @@ or close the tab.
 | File | What it does |
 | --- | --- |
 | `data.mjs` | The events, their hues and their effect colours. Messages come from `docs/content.md` |
-| `palettes.mjs` | Works out 292 palettes and stops if any falls below 4.5:1 for text or 3:1 for edges |
+| `palettes.mjs` | Works out 364 palettes and stops if any falls below 4.5:1 for text or 3:1 for edges |
 | `head.js` | Runs before paint: the date, the event and the break in the ice (ADR-005) |
 | `page.js`, `effects.js`, `bubbles.js` | The line on the first screen, the message and what Live draws |
 | `welcomes.js` | The welcomes, loaded only when one plays |
